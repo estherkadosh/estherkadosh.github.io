@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Esther Kadosh · AI Engineer &amp; Instructor</title>
+  <meta name="description" content="Esther Kadosh builds LLM, RAG and multi-agent systems in Python, and teaches the developers who build them next.">
+  <meta name="author" content="Esther Kadosh">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://estherkadosh.github.io/">
+
+  <!-- Open Graph / social preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://estherkadosh.github.io/">
+  <meta property="og:site_name" content="Esther Kadosh">
+  <meta property="og:title" content="Esther Kadosh · AI Engineer &amp; Instructor">
+  <meta property="og:description" content="I build LLM, RAG and multi-agent systems in Python, and I teach the people who build them next.">
+  <meta property="og:image" content="https://estherkadosh.github.io/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Esther Kadosh, AI Engineer and Instructor">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="he_IL">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <!-- Language is decided before first paint to avoid a flash of the wrong direction. -->
+  <script>
+    (function () {
+      var lang;
+      try {
+        var q = new URLSearchParams(location.search).get("lang");
+        if (q === "he" || q === "en") lang = q;
+        if (!lang) lang = localStorage.getItem("lang");
+      } catch (e) {}
+      if (lang !== "he" && lang !== "en") {
+        var langs = navigator.languages || [navigator.language || "en"];
+        lang = /^(he|iw)\b/i.test(langs[0] || "") ? "he" : "en";
+      }
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;600&family=Heebo:wght@400;500;600&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-t="ui.skip">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">EK</span>
+        <span class="brand-label" data-t="ui.topLabel">Engineer &amp; Instructor</span>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language" data-t-aria="ui.langGroup">
+        <button type="button" data-lang="he" lang="he" aria-label="עברית">HE</button>
+        <span class="sep" aria-hidden="true">|</span>
+        <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <section class="hero" aria-labelledby="name">
+      <p class="eyebrow" data-t="hero.label"></p>
+      <div class="hero-head">
+        <!-- Native file is 116x148; shown at 112px so it is never upscaled.
+             To use a higher-resolution photo later, replace assets/esther-kadosh.jpg (same name). -->
+        <img class="portrait" src="assets/esther-kadosh.jpg" width="112" height="112" alt="Esther Kadosh" data-t-alt="ui.photoAlt">
+        <h1 id="name" class="name" data-t="hero.name"></h1>
+      </div>
+      <p class="tagline">
+        <span data-t="hero.tagline1"></span>
+        <span class="accent" data-t="hero.tagline2"></span>
+      </p>
+      <ul class="roles" id="roles"></ul>
+      <p class="hero-links">
+        <a class="email-link" data-link="email"></a>
+        <a data-link="github-short"></a>
+      </p>
+    </section>
+
+    <section id="about" class="section" aria-labelledby="about-h">
+      <h2 id="about-h" data-t="about.heading"></h2>
+      <div id="about-body" class="prose"></div>
+      <p class="note" data-t="about.degrees"></p>
+    </section>
+
+    <section id="teaching" class="section" aria-labelledby="teaching-h">
+      <h2 id="teaching-h" data-t="teaching.heading"></h2>
+      <div id="teaching-list" class="rows"></div>
+    </section>
+
+    <section id="projects" class="section" aria-labelledby="projects-h">
+      <h2 id="projects-h" data-t="projects.heading"></h2>
+      <p class="intro" data-t="projects.intro"></p>
+      <ol id="project-list" class="projects"></ol>
+    </section>
+
+    <section id="skills" class="section" aria-labelledby="skills-h">
+      <h2 id="skills-h" data-t="skills.heading"></h2>
+      <dl id="skill-list" class="skills"></dl>
+    </section>
+
+    <section id="contact" class="section" aria-labelledby="contact-h">
+      <h2 id="contact-h" data-t="contact.heading"></h2>
+      <p class="intro" data-t="contact.intro"></p>
+      <p class="contact-email"><a data-link="email"></a></p>
+      <p class="contact-links">
+        <a data-link="github">GitHub</a>
+        <a data-link="linkedin">LinkedIn</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span><span data-t="footer.name"></span>, <span id="year">2026</span></span>
+    </div>
+  </footer>
+
+  <noscript>
+    <p class="wrap">This page needs JavaScript to show its content. Email: esther.kadosh@mail.huji.ac.il · GitHub: github.com/estherkadosh</p>
+  </noscript>
+
+  <script src="js/content.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
