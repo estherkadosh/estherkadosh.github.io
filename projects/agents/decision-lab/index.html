@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=b9928ea056">
+<link rel="stylesheet" href="/static/css/site.css?v=eedcfbe7d3">
 <script src="/static/js/site.js?v=d156533a84" defer></script>
 <script src="/static/js/lab.js?v=399f01b26d" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "decision-lab: plan with a model, or learn without one", "description": "Value iteration and Q-learning on grid worlds, measured exactly. What does a wrong model cost, and what does no model cost?", "codeRepository": "https://github.com/estherkadosh/decision-lab", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist | ML & AI Developer | Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}}</script>
 </head>
@@ -50,7 +50,7 @@
       <p id="b-9a886a" class="lede">Value iteration and Q-learning on grid worlds, measured exactly. What does a wrong model cost, and what does no model cost?</p>
       <p class="byline">By Esther Kadosh</p>
 
-      <div class="listen" hidden data-slug="decision-lab" data-engine="mp3" data-src="/static/audio/decision-lab.mp3?v=2f99e767f7621298" data-js="/static/js/listen.js?v=77cd909fa4"><button type="button" class="btn secondary" data-listen aria-expanded="false">Listen · 6 min</button></div>
+      <div class="listen" hidden data-slug="decision-lab" data-engine="mp3" data-src="/static/audio/decision-lab.mp3?v=2f99e767f7621298" data-js="/static/js/listen.js?v=77cd909fa4"><button type="button" class="btn secondary" data-listen aria-expanded="false">Listen · 6 min</button><a class="btn secondary" href="#questions">Questions</a></div>
       <p class="actions">
         <a class="btn secondary" href="https://github.com/estherkadosh/decision-lab" rel="noopener"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>Code on GitHub</a>
       </p>
@@ -109,6 +109,80 @@
     <aside class="sowhat" aria-label="So what"><h2 id="b-30b636">So what</h2><ul><li id="b-aba72e">Before trusting a plan, ask which assumption it rests on and how often that assumption fails.</li><li id="b-d60ffd">Measure the price of an assumption across its whole range, not at one point.</li><li id="b-965685">Learning from experience removes the model risk, but here it costs about 3,678 moves of trial and error.</li></ul></aside>
 
   </div>
+  <section class="qa" id="questions" aria-labelledby="questions-h">
+  <h2 id="questions-h">Questions about this article</h2>
+  <div class="qa-list">
+    <details class="qa-item">
+      <summary>What does a wrong model cost at a 30% slip rate?</summary>
+      <div class="qa-body">
+        <p>A planner that ignores slips steps on a pit 63% of the time; one that knows the slip rate does so 6% of the time. Both chances are solved exactly from the transition model, not sampled.</p>
+        <p class="qa-refs">In the article: <a href="#b-aecd2e">“What does an agent pay for…”</a><span aria-hidden="true"> · </span><a href="#b-7b053c">“63% → 6% · Chance of…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/decision-lab-1.mp3">Listen · 0:13</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>Is learning without a model the safer choice?</summary>
+      <div class="qa-body">
+        <p>It removes the risk of a wrong model but pays in experience. The learner needs a median of 36 episodes, about 3,678 moves of trial and error, to match the planner.</p>
+        <p class="qa-refs">In the article: <a href="#b-d38314">“Learning without a model avoids that…”</a><span aria-hidden="true"> · </span><a href="#b-2d0f06">“36 episodes · For the learner…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/decision-lab-2.mp3">Listen · 0:12</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>When does a wrong model start to cost something?</summary>
+      <div class="qa-body">
+        <p>Up to a 5% slip rate it costs nothing, because the shortcut beside the pits is still the best route for both planners. From 7.5% the price grows: 74 points a run at 20% and 216 at 40%.</p>
+        <p class="qa-refs">In the article: <a href="#b-135b53">“Up to a 5% slip rate…”</a><span aria-hidden="true"> · </span><a href="#b-26a752">“From 7.5% it grows: 24 points…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/decision-lab-3.mp3">Listen · 0:15</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>What should a company do differently?</summary>
+      <div class="qa-body">
+        <p>Before trusting a plan, ask which assumption it rests on and how often that assumption fails. Measure the price of that assumption across its whole range, not at one point. Here a wrong model is free at 5% slips and costs 216 points a run at 40%.</p>
+        <p class="qa-refs">In the article: <a href="#b-aba72e">“Before trusting a plan, ask which…”</a><span aria-hidden="true"> · </span><a href="#b-d60ffd">“Measure the price of an assumption…”</a><span aria-hidden="true"> · </span><a href="#b-dd632c">“What to remember A model&#39;s errors…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/decision-lab-4.mp3">Listen · 0:20</button>      </div>
+    </details>
+  </div>
+
+  <h3>Check yourself</h3>
+  <fieldset class="quiz" data-right="1">
+    <legend>1. How are the pit chances on this page measured?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="0"> <span>Averaged over many sampled runs</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="1"> <span>Solved exactly from the transition model</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="2"> <span>Estimated by the learning agent</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">Solved exactly from the transition model.</span> The pit chance comes from a linear system on the chain, so two policies differ by their rules, not by luck. <a href="#b-35465b">Read the passage</a></p>
+    </details>
+  </fieldset>
+  <fieldset class="quiz" data-right="0">
+    <legend>2. Up to which slip rate is the wrong model free?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="0"> <span>5%</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="1"> <span>20%</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="2"> <span>40%</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">5%.</span> Up to 5% slips, the shortcut beside the pits is still the best route for both planners. <a href="#b-135b53">Read the passage</a></p>
+    </details>
+  </fieldset>
+  <fieldset class="quiz" data-right="0">
+    <legend>3. What does the learner pay for having no model?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="0"> <span>About 3,678 moves of trial and error</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="1"> <span>A 63% chance of falling into a pit</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="2"> <span>Nothing, it matches the planner at once</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">About 3,678 moves of trial and error.</span> It needs a median of 36 episodes, about 3,678 moves, to match the planner. <a href="#b-2d0f06">Read the passage</a></p>
+    </details>
+  </fieldset>
+
+  <h3 id="ask-h">Ask your own question</h3>
+  <form class="ask" data-min="4.84" data-none="This article does not cover that.">
+    <label for="ask-q">Up to 300 characters. The closest passages of this article come back, not a written answer.</label>
+    <textarea id="ask-q" name="q" maxlength="300" rows="2" required></textarea>
+    <div class="ask-row"><button type="submit" class="btn secondary">Find passages</button><span class="ask-count" aria-hidden="true">0 / 300</span></div>
+  </form>
+  <div class="ask-out" role="status" aria-live="polite"></div>
+  <script src="/static/js/questions.js?v=35f20caed6" defer></script>
+</section>
   <section class="refs" aria-labelledby="refs"><h2 id="refs">References</h2>
     <ol><li>Bellman (1957). Dynamic Programming. Princeton University Press.</li><li>Watkins and Dayan (1992). Q-learning. Machine Learning 8, 279–292. <a href="https://doi.org/10.1007/BF00992698" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>Sutton and Barto (2018). Reinforcement Learning: An Introduction, second edition. MIT Press. <a href="http://incompleteideas.net/book/the-book-2nd.html" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li></ol>
   </section>

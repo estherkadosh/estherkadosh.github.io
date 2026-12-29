@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=b9928ea056">
+<link rel="stylesheet" href="/static/css/site.css?v=eedcfbe7d3">
 <script src="/static/js/site.js?v=d156533a84" defer></script>
 <script src="/static/js/demos.js?v=499ddf355b" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "news-desk-agents", "description": "Four CrewAI agents research, write, edit and publish a Hebrew news page, with a bounded editor loop.", "codeRepository": "https://github.com/estherkadosh/news-desk-agents", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist | ML & AI Developer | Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}}</script>
 </head>
@@ -50,7 +50,7 @@
       <p id="b-f34ae5" class="lede">Four CrewAI agents research, write, edit and publish a Hebrew news page, with a bounded editor loop.</p>
       <p class="byline">By Esther Kadosh</p>
 
-      <div class="listen" hidden data-slug="news-desk-agents" data-engine="mp3" data-src="/static/audio/news-desk-agents.mp3?v=2a1d4cee95c7db2b" data-js="/static/js/listen.js?v=77cd909fa4"><button type="button" class="btn secondary" data-listen aria-expanded="false">Listen · 5 min</button></div>
+      <div class="listen" hidden data-slug="news-desk-agents" data-engine="mp3" data-src="/static/audio/news-desk-agents.mp3?v=2a1d4cee95c7db2b" data-js="/static/js/listen.js?v=77cd909fa4"><button type="button" class="btn secondary" data-listen aria-expanded="false">Listen · 5 min</button><a class="btn secondary" href="#questions">Questions</a></div>
       <p class="actions">
         <a class="btn secondary" href="https://github.com/estherkadosh/news-desk-agents" rel="noopener"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>Code on GitHub</a>
       </p>
@@ -109,6 +109,80 @@
     <aside class="sowhat" aria-label="So what"><h2 id="b-30b636">So what</h2><ul><li id="b-57e132">Give every review loop a limit and a label for each exit.</li><li id="b-d5c361">Price the handoff to a person in rounds, and set the limit from that price.</li><li id="b-3208be">Keep a log of how often drafts pass: it tells you how much patience the loop deserves.</li></ul></aside>
 
   </div>
+  <section class="qa" id="questions" aria-labelledby="questions-h">
+  <h2 id="questions-h">Questions about this article</h2>
+  <div class="qa-list">
+    <details class="qa-item">
+      <summary>When should the editor stop sending a draft back?</summary>
+      <div class="qa-body">
+        <p>When a person costs less than another round. With nothing known in advance, the best limit is the price of a person, counted in rounds, minus two. That is 2 rounds when a person costs four, and 8 when a person costs ten.</p>
+        <p class="qa-refs">In the article: <a href="#b-945bed">“When should an editor agent stop…”</a><span aria-hidden="true"> · </span><a href="#b-de2c75">“2 rounds · The best limit…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/news-desk-agents-1.mp3">Listen · 0:14</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>Why does each rejection lower the chance of a pass?</summary>
+      <div class="qa-body">
+        <p>Every rejection is evidence that the next round will fail. With every pass chance equally likely at the start, the chance after R rejections is 1 in R + 2. That is 1 in 2 before the first round and 1 in 4 after two rejections.</p>
+        <p class="qa-refs">In the article: <a href="#b-945bed">“When should an editor agent stop…”</a><span aria-hidden="true"> · </span><a href="#b-03503c">“R counts the rejections so far…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/news-desk-agents-2.mp3">Listen · 0:16</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>What happens when the loop has no limit?</summary>
+      <div class="qa-body">
+        <p>The expected number of rounds has no ceiling, because the harmonic sum 1 + 1/2 + 1/3 + … keeps growing. A loop with no limit can run up the bill.</p>
+        <p class="qa-refs">In the article: <a href="#b-94f4ca">“No ceiling · Expected rounds without…”</a><span aria-hidden="true"> · </span><a href="#b-7677bf">“A loop with no limit can…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/news-desk-agents-3.mp3">Listen · 0:10</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>What should a company do differently?</summary>
+      <div class="qa-body">
+        <p>Give every review loop a limit and a label for each exit. Price the handoff to a person in rounds, and set the limit from that price. Keep a log of how often drafts pass: it tells you how much patience the loop deserves.</p>
+        <p class="qa-refs">In the article: <a href="#b-57e132">“Give every review loop a limit…”</a><span aria-hidden="true"> · </span><a href="#b-d5c361">“Price the handoff to a person…”</a><span aria-hidden="true"> · </span><a href="#b-3208be">“Keep a log of how often…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/news-desk-agents-4.mp3">Listen · 0:13</button>      </div>
+    </details>
+  </div>
+
+  <h3>Check yourself</h3>
+  <fieldset class="quiz" data-right="2">
+    <legend>1. After two rejections, what is the chance that the next round passes?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="0"> <span>1 in 2</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="1"> <span>1 in 3</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="2"> <span>1 in 4</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">1 in 4.</span> Before the first round the chance is 1 in 2; after two rejections it is 1 in 4. <a href="#b-03503c">Read the passage</a></p>
+    </details>
+  </fieldset>
+  <fieldset class="quiz" data-right="1">
+    <legend>2. A round costs 1 and a person costs ten rounds. What is the best limit?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="0"> <span>2 rounds</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="1"> <span>8 rounds</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="2"> <span>10 rounds</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">8 rounds.</span> The best limit is the price of a person, counted in rounds, minus two: at ten rounds it is 8. <a href="#b-de2c75">Read the passage</a></p>
+    </details>
+  </fieldset>
+  <fieldset class="quiz" data-right="2">
+    <legend>3. What does a record of three passes and one failure do to the limit?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="0"> <span>It lowers it to 0</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="1"> <span>It keeps it at 2</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="2"> <span>It raises it to 10</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">It raises it to 10.</span> With a person at four rounds, three passes and one failure give a limit of 10, against 2 with no history. <a href="#b-9202ec">Read the passage</a></p>
+    </details>
+  </fieldset>
+
+  <h3 id="ask-h">Ask your own question</h3>
+  <form class="ask" data-min="4.84" data-none="This article does not cover that.">
+    <label for="ask-q">Up to 300 characters. The closest passages of this article come back, not a written answer.</label>
+    <textarea id="ask-q" name="q" maxlength="300" rows="2" required></textarea>
+    <div class="ask-row"><button type="submit" class="btn secondary">Find passages</button><span class="ask-count" aria-hidden="true">0 / 300</span></div>
+  </form>
+  <div class="ask-out" role="status" aria-live="polite"></div>
+  <script src="/static/js/questions.js?v=35f20caed6" defer></script>
+</section>
   <section class="refs" aria-labelledby="refs"><h2 id="refs">References</h2>
     <ol><li>Madaan et al. (2023). Self-Refine: Iterative Refinement with Self-Feedback. NeurIPS 2023. <a href="https://arxiv.org/abs/2303.17651" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>Anthropic (2024). Building effective agents. <a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>Zabell (1989). The rule of succession. Erkenntnis 31, 283–321. <a href="https://doi.org/10.1007/BF01236567" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>CrewAI documentation. <a href="https://docs.crewai.com/" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li></ol>
   </section>

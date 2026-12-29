@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=b9928ea056">
+<link rel="stylesheet" href="/static/css/site.css?v=eedcfbe7d3">
 <script src="/static/js/site.js?v=d156533a84" defer></script>
 <script src="/static/js/errorflow.js?v=4c416717d9" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "ErrorFlow-Grid: how failures spread among agents that copy", "description": "A grid of agents that copy their neighbours, fail at random and get repaired. When do failures take over, and can a controller stop them?", "codeRepository": "https://github.com/estherkadosh/errorflow-grid", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist | ML & AI Developer | Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}}</script>
 </head>
@@ -50,7 +50,7 @@
       <p id="b-844142" class="lede">A grid of agents that copy their neighbours, fail at random and get repaired. When do failures take over, and can a controller stop them?</p>
       <p class="byline">By Esther Kadosh</p>
 
-      <div class="listen" hidden data-slug="errorflow-grid" data-engine="mp3" data-src="/static/audio/errorflow-grid.mp3?v=3e26e8733ced4375" data-js="/static/js/listen.js?v=77cd909fa4"><button type="button" class="btn secondary" data-listen aria-expanded="false">Listen · 8 min</button></div>
+      <div class="listen" hidden data-slug="errorflow-grid" data-engine="mp3" data-src="/static/audio/errorflow-grid.mp3?v=3e26e8733ced4375" data-js="/static/js/listen.js?v=77cd909fa4"><button type="button" class="btn secondary" data-listen aria-expanded="false">Listen · 8 min</button><a class="btn secondary" href="#questions">Questions</a></div>
       <p class="actions">
         <a class="btn secondary" href="https://github.com/estherkadosh/errorflow-grid" rel="noopener"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>Code on GitHub</a>
       </p>
@@ -109,6 +109,80 @@
     <aside class="sowhat" aria-label="So what"><h2 id="b-30b636">So what</h2><ul><li id="b-7eff74">In a chain of agents that copy each other, the share of bad inputs at the start matters more than any later fix.</li><li id="b-3b0193">Measure a controller where it acts. Failures born in one step set a floor that no repair budget can lower.</li><li id="b-bd5674">Test a heavy tail against other shapes before calling it criticality.</li></ul></aside>
 
   </div>
+  <section class="qa" id="questions" aria-labelledby="questions-h">
+  <h2 id="questions-h">Questions about this article</h2>
+  <div class="qa-list">
+    <details class="qa-item">
+      <summary>Where do failures take over?</summary>
+      <div class="qa-body">
+        <p>At 83.4% failing at the start, with a 95% interval of 82.3% to 84.2% over 20 seeds per level. That is where healthy stops being the largest of the six states, next to the 5/6 bound.</p>
+        <p class="qa-refs">In the article: <a href="#b-cf1dbf">“When agents copy their neighbours, when…”</a><span aria-hidden="true"> · </span><a href="#b-572bf3">“83.4% · Where copying turns into…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/errorflow-grid-1.mp3">Listen · 0:16</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>Does copying create the tipping point?</summary>
+      <div class="qa-body">
+        <p>No. Copying amplifies the largest state, so failures take over where healthy stops being the largest. For k error types that is k ÷ (k + 1): 74.8% with three, 80.1% with four, 83.4% with five.</p>
+        <p class="qa-refs">In the article: <a href="#b-65c05c">“What to remember Copying does not…”</a><span aria-hidden="true"> · </span><a href="#b-3a5264">“k ÷ (k + 1) ·…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/errorflow-grid-2.mp3">Listen · 0:17</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>How much failure can the controller hold?</summary>
+      <div class="qa-body">
+        <p>It holds the failing share at 10%, within two points, while p_error stays at or below 0.13. At p_error 0.2 it runs at its cap and still sits at 18.0%. Failures born in one step are counted before any repair, so they set a floor.</p>
+        <p class="qa-refs">In the article: <a href="#b-524afd">“The controller holds 10%, within two…”</a><span aria-hidden="true"> · </span><a href="#b-f507a1">“A budget ten times smaller holds…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/errorflow-grid-3.mp3">Listen · 0:18</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>What should a company do differently?</summary>
+      <div class="qa-body">
+        <p>In a chain of agents that copy each other, protect the share of good inputs at the start; it matters more than any later fix. Measure a controller where it acts. Test a heavy tail against other shapes before calling it criticality.</p>
+        <p class="qa-refs">In the article: <a href="#b-7eff74">“In a chain of agents that…”</a><span aria-hidden="true"> · </span><a href="#b-3b0193">“Measure a controller where it acts…”</a><span aria-hidden="true"> · </span><a href="#b-bd5674">“Test a heavy tail against other…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/errorflow-grid-4.mp3">Listen · 0:15</button>      </div>
+    </details>
+  </div>
+
+  <h3>Check yourself</h3>
+  <fieldset class="quiz" data-right="1">
+    <legend>1. With five error types, where should the takeover start?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="0"> <span>At 50% failing</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="1"> <span>At 5/6 failing</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="2"> <span>At 99% failing</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">At 5/6 failing.</span> Copying amplifies the largest state, and healthy stops being the largest at 5/6 when k = 5. <a href="#b-8c546c">Read the passage</a></p>
+    </details>
+  </fieldset>
+  <fieldset class="quiz" data-right="1">
+    <legend>2. Why can no repair budget push failures below a floor?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="0"> <span>Probes are too slow to find clusters</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="1"> <span>Failures born in one step are counted first</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="2"> <span>The controller saves 1% every step</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">Failures born in one step are counted first.</span> The share is measured after new failures appear and before any repair, so the failures born in one step set a floor. <a href="#b-f507a1">Read the passage</a></p>
+    </details>
+  </fieldset>
+  <fieldset class="quiz" data-right="0">
+    <legend>3. What does a repair do to a failing cluster?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="0"> <span>Resets it; five in six cells fail again</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="1"> <span>Removes it from the grid for good</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="2"> <span>Copies the healthy neighbours into it</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">Resets it; five in six cells fail again.</span> A probe resets the connected cluster, and each reset cell is refilled at random, so five in six fail again. <a href="#b-19d0a0">Read the passage</a></p>
+    </details>
+  </fieldset>
+
+  <h3 id="ask-h">Ask your own question</h3>
+  <form class="ask" data-min="4.84" data-none="This article does not cover that.">
+    <label for="ask-q">Up to 300 characters. The closest passages of this article come back, not a written answer.</label>
+    <textarea id="ask-q" name="q" maxlength="300" rows="2" required></textarea>
+    <div class="ask-row"><button type="submit" class="btn secondary">Find passages</button><span class="ask-count" aria-hidden="true">0 / 300</span></div>
+  </form>
+  <div class="ask-out" role="status" aria-live="polite"></div>
+  <script src="/static/js/questions.js?v=35f20caed6" defer></script>
+</section>
   <section class="refs" aria-labelledby="refs"><h2 id="refs">References</h2>
     <ol><li>Xie et al. (2026). From Spark to Fire: Modeling and Mitigating Error Cascades in LLM-Based Multi-Agent Collaboration. arXiv:2603.04474. <a href="https://arxiv.org/abs/2603.04474" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>Shen et al. (2025). Understanding the Information Propagation Effects of Communication Topologies in LLM-based Multi-Agent Systems. EMNLP 2025. <a href="https://aclanthology.org/2025.emnlp-main.623/" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>Wang et al. (2025). G-Safeguard: A Topology-Guided Security Lens and Treatment on LLM-based Multi-agent Systems. ACL 2025. <a href="https://aclanthology.org/2025.acl-long.359/" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>Kraidia et al. (2026). When collaboration fails: persuasion driven adversarial influence in multi agent large language model debate. Scientific Reports. <a href="https://doi.org/10.1038/s41598-026-42705-7" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>Bak, Tang and Wiesenfeld (1987). Self-organized criticality: An explanation of the 1/f noise. Physical Review Letters 59, 381. <a href="https://doi.org/10.1103/PhysRevLett.59.381" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>Clauset, Shalizi and Newman (2009). Power-law distributions in empirical data. SIAM Review 51, 661. <a href="https://doi.org/10.1137/070710111" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>Cameron and Miller (2015). A Practitioner&#39;s Guide to Cluster-Robust Inference. Journal of Human Resources 50, 317. <a href="https://doi.org/10.3368/jhr.50.2.317" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>Soft Matter Lab (2020). Simulation of Complex Systems 2020, Class 6: Cellular automata. Video lecture.</li></ol>
   </section>

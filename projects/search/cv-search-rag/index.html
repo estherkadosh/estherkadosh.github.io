@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=b9928ea056">
+<link rel="stylesheet" href="/static/css/site.css?v=eedcfbe7d3">
 <script src="/static/js/site.js?v=d156533a84" defer></script>
 <script src="/static/js/demos.js?v=499ddf355b" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "cv-search-rag", "description": "Answers questions about 5 CVs. Every citation is checked in code, or the reply is a fixed refusal.", "codeRepository": "https://github.com/estherkadosh/cv-search-rag", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist | ML & AI Developer | Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}}</script>
 </head>
@@ -50,7 +50,7 @@
       <p id="b-f14d9f" class="lede">Answers questions about 5 CVs. Every citation is checked in code, or the reply is a fixed refusal.</p>
       <p class="byline">By Esther Kadosh</p>
 
-      <div class="listen" hidden data-slug="cv-search-rag" data-engine="mp3" data-src="/static/audio/cv-search-rag.mp3?v=2bd91c8ccc80a136" data-js="/static/js/listen.js?v=77cd909fa4"><button type="button" class="btn secondary" data-listen aria-expanded="false">Listen · 5 min</button></div>
+      <div class="listen" hidden data-slug="cv-search-rag" data-engine="mp3" data-src="/static/audio/cv-search-rag.mp3?v=2bd91c8ccc80a136" data-js="/static/js/listen.js?v=77cd909fa4"><button type="button" class="btn secondary" data-listen aria-expanded="false">Listen · 5 min</button><a class="btn secondary" href="#questions">Questions</a></div>
       <p class="actions">
         <a class="btn secondary" href="https://github.com/estherkadosh/cv-search-rag" rel="noopener"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>Code on GitHub</a>
       </p>
@@ -109,6 +109,80 @@
     <aside class="sowhat" aria-label="So what"><h2 id="b-30b636">So what</h2><ul><li id="b-eac399">Measure retrieval on its own, before the model, with the proving passages marked in the gold set.</li><li id="b-553219">Choose variety only when answers are spread over many documents.</li><li id="b-c2f1f7">Check citations in code, not in a prompt. The model should not grade itself.</li></ul></aside>
 
   </div>
+  <section class="qa" id="questions" aria-labelledby="questions-h">
+  <h2 id="questions-h">Questions about this article</h2>
+  <div class="qa-list">
+    <details class="qa-item">
+      <summary>How often does each retrieval mode answer correctly?</summary>
+      <div class="qa-body">
+        <p>Plain similarity search answers 16 of 16 answerable questions correctly, and MMR answers 9 of 16. The gold set has 24 questions over five one-page CVs, so it shows the mechanism, not a general rate.</p>
+        <p class="qa-refs">In the article: <a href="#b-6052d2">“Can a CV search answer only…”</a><span aria-hidden="true"> · </span><a href="#b-dd69ef">“16 of 16 · Correct answers…”</a><span aria-hidden="true"> · </span><a href="#b-4776e1">“9 of 16 · Correct answers…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/cv-search-rag-1.mp3">Listen · 0:14</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>Why does MMR answer fewer questions?</summary>
+      <div class="qa-body">
+        <p>MMR trades relevance for variety. At k = 6 and λ = 0.5 it drops 41 chunks that similarity keeps. 9 of them hold a proving passage, and 7 questions lose their evidence. The variety it adds comes from other people&#39;s CVs.</p>
+        <p class="qa-refs">In the article: <a href="#b-1767c2">“At k = 6 and λ…”</a><span aria-hidden="true"> · </span><a href="#b-68cb54">“That is the whole gap between…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/cv-search-rag-2.mp3">Listen · 0:18</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>What do the citation checks prove?</summary>
+      <div class="qa-body">
+        <p>That every sentence cites a numbered passage that exists and belongs to the person it names. A failing answer goes back once, then is rejected. The checks prove a citation exists, not that it supports the sentence.</p>
+        <p class="qa-refs">In the article: <a href="#b-be5853">“Every sentence must cite a numbered…”</a><span aria-hidden="true"> · </span><a href="#b-a5ddfc">“The checks prove a citation exists…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/cv-search-rag-3.mp3">Listen · 0:14</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>What should a company do differently?</summary>
+      <div class="qa-body">
+        <p>Measure retrieval on its own, before the model, with the proving passages marked in the gold set. Choose variety only when answers are spread over many documents. Check citations in code, so the model does not grade itself.</p>
+        <p class="qa-refs">In the article: <a href="#b-eac399">“Measure retrieval on its own, before…”</a><span aria-hidden="true"> · </span><a href="#b-553219">“Choose variety only when answers are…”</a><span aria-hidden="true"> · </span><a href="#b-c2f1f7">“Check citations in code, not in…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/cv-search-rag-4.mp3">Listen · 0:14</button>      </div>
+    </details>
+  </div>
+
+  <h3>Check yourself</h3>
+  <fieldset class="quiz" data-right="0">
+    <legend>1. Which mode answers more of the 16 answerable questions?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="0"> <span>Similarity search: 16 of 16</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="1"> <span>MMR with λ = 0.5: 16 of 16</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="2"> <span>Both modes: 9 of 16 each</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">Similarity search: 16 of 16.</span> MMR gets 9 of 16 because it drops the passages that hold the answer. <a href="#b-4776e1">Read the passage</a></p>
+    </details>
+  </fieldset>
+  <fieldset class="quiz" data-right="2">
+    <legend>2. What can the code checks not catch?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="0"> <span>A citation number that does not exist</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="1"> <span>A passage that belongs to another person</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="2"> <span>A real citation that does not support the sentence</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">A real citation that does not support the sentence.</span> The checks prove a citation exists, not that it supports the sentence. <a href="#b-a5ddfc">Read the passage</a></p>
+    </details>
+  </fieldset>
+  <fieldset class="quiz" data-right="0">
+    <legend>3. What recovers most of the evidence MMR loses?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="0"> <span>Raising λ to 0.75</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="1"> <span>Lowering k to 2</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="2"> <span>A larger language model</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">Raising λ to 0.75.</span> Raising λ to 0.75 recovers most of it: 88% at k = 6. <a href="#b-1929e2">Read the passage</a></p>
+    </details>
+  </fieldset>
+
+  <h3 id="ask-h">Ask your own question</h3>
+  <form class="ask" data-min="4.84" data-none="This article does not cover that.">
+    <label for="ask-q">Up to 300 characters. The closest passages of this article come back, not a written answer.</label>
+    <textarea id="ask-q" name="q" maxlength="300" rows="2" required></textarea>
+    <div class="ask-row"><button type="submit" class="btn secondary">Find passages</button><span class="ask-count" aria-hidden="true">0 / 300</span></div>
+  </form>
+  <div class="ask-out" role="status" aria-live="polite"></div>
+  <script src="/static/js/questions.js?v=35f20caed6" defer></script>
+</section>
   <section class="refs" aria-labelledby="refs"><h2 id="refs">References</h2>
     <ol><li>Carbonell and Goldstein (1998). The use of MMR, diversity-based reranking for reordering documents and producing summaries. SIGIR 1998. <a href="https://doi.org/10.1145/290941.291025" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>Lewis et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS 2020. <a href="https://arxiv.org/abs/2005.11401" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>Reimers and Gurevych (2019). Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. EMNLP 2019. <a href="https://arxiv.org/abs/1908.10084" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li>Wang et al. (2020). MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers. NeurIPS 2020. <a href="https://arxiv.org/abs/2002.10957" rel="noopener">Link <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li></ol>
   </section>

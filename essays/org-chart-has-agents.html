@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=b9928ea056">
+<link rel="stylesheet" href="/static/css/site.css?v=eedcfbe7d3">
 <script src="/static/js/site.js?v=d156533a84" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The Org Chart Has Agents in It Now", "description": "A system of AI agents is an organisation. It needs owners, contracts, checkers and a person at the gate, in that order.", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist | ML & AI Developer | Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}, "inLanguage": "en", "wordCount": 1408, "image": "https://estherkadosh.github.io/static/img/og/essay-org-chart-has-agents.png", "mainEntityOfPage": "https://estherkadosh.github.io/essays/org-chart-has-agents"}</script>
 </head>
@@ -50,7 +50,7 @@
       <p id="b-1728c4" class="lede">A system of AI agents is an organisation. It needs owners, contracts, checkers and a person at the gate, in that order.</p>
       <p class="byline">By Esther Kadosh · 6 min read</p>
 
-      <div class="listen" hidden data-slug="org-chart-has-agents" data-engine="mp3" data-src="/static/audio/org-chart-has-agents.mp3?v=fde366154ff6d4a4" data-js="/static/js/listen.js?v=77cd909fa4"><button type="button" class="btn secondary" data-listen aria-expanded="false">Listen · 9 min</button></div>
+      <div class="listen" hidden data-slug="org-chart-has-agents" data-engine="mp3" data-src="/static/audio/org-chart-has-agents.mp3?v=fde366154ff6d4a4" data-js="/static/js/listen.js?v=77cd909fa4"><button type="button" class="btn secondary" data-listen aria-expanded="false">Listen · 9 min</button><a class="btn secondary" href="#questions">Questions</a></div>
     </div>
     <figure class="painting tone-fruit head-art"><div class="frame"><img src="/static/img/art/fruit-full-720.webp" srcset="/static/img/art/fruit-full-400.webp 400w, /static/img/art/fruit-full-720.webp 720w, /static/img/art/fruit-full-1200.webp 1200w, /static/img/art/fruit-full-1680.webp 1680w" sizes="(min-width: 900px) 380px, 80vw"
  width="1686" height="1396" alt="Grapes, lemons, pears and apples heaped on a pale cloth painted in swirling strokes of lilac and yellow." fetchpriority="high" decoding="async"></div>
@@ -99,6 +99,80 @@
 <p id="b-725774">Start with one model call and a set of test cases. Add a checker written in code before you add a checker that is a model. Add a second agent only when the first has a contract and a measured failure the second one can fix. Put a limit and a label on every loop. Keep the person at the gate, and move the gate later only when the logs say it is safe.</p>
 <h2 id="b-0eb877">Something to try</h2>
 <p id="b-285597">Take one agent workflow you run today. For each handoff, write three things: who owns the output, what the contract says, and what happens when the check fails. Then run the workflow ten times and count how each run ended. If you cannot fill in the three columns, or you do not know the counts, you have an org chart without an organisation.</p>
+    <section class="qa" id="questions" aria-labelledby="questions-h">
+  <h2 id="questions-h">Questions about this article</h2>
+  <div class="qa-list">
+    <details class="qa-item">
+      <summary>Why treat an agent system as an organisation?</summary>
+      <div class="qa-body">
+        <p>Because it fails the way organisations fail: every agent can do its job and the result is still wrong. The repairs are old ones: one owner per outcome, written contracts, checking kept apart from building, a person at the gate, and a watched budget.</p>
+        <p class="qa-refs">In the article: <a href="#b-38f350">“That is not a failure of…”</a><span aria-hidden="true"> · </span><a href="#b-54de0b">“Without a limit, the writer and…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/org-chart-has-agents-1.mp3">Listen · 0:17</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>When is another agent worth adding?</summary>
+      <div class="qa-body">
+        <p>When the specialisation it brings is worth more than the handoff it creates. Every handoff spends tokens and time, and adds a chance that the second agent misreads the first.</p>
+        <p class="qa-refs">In the article: <a href="#b-4ca237">“Every handoff between two agents is…”</a><span aria-hidden="true"> · </span><a href="#b-d4543c">“In 1937 Ronald Coase asked a…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/org-chart-has-agents-2.mp3">Listen · 0:11</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>Why do handoffs matter even with better models?</summary>
+      <div class="qa-body">
+        <p>Each step becomes more reliable, but handoffs still multiply. If five steps each succeed 95% of the time and their errors are independent, the chain finishes cleanly only 77% of the time.</p>
+        <p class="qa-refs">In the article: <a href="#b-a496f1">“Better models move the line. They…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/org-chart-has-agents-3.mp3">Listen · 0:14</button>      </div>
+    </details>
+    <details class="qa-item">
+      <summary>Where does the person enter?</summary>
+      <div class="qa-body">
+        <p>Four times: they write the contracts, set the budget, hold the gate and read the evaluation, and they own any outcome no agent owns. They should not approve every intermediate step, or they become the slowest agent in the system.</p>
+        <p class="qa-refs">In the article: <a href="#b-468311">“People usually picture the human at…”</a><span aria-hidden="true"> · </span><a href="#b-251a17">“What the person should not do…”</a></p>
+<button type="button" class="btn secondary qa-play" data-src="/static/audio/answers/org-chart-has-agents-4.mp3">Listen · 0:15</button>      </div>
+    </details>
+  </div>
+
+  <h3>Check yourself</h3>
+  <fieldset class="quiz" data-right="1">
+    <legend>1. Where does copying turn failures into a takeover in ErrorFlow-Grid?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="0"> <span>At 50% failing</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="1"> <span>At 83.4% failing</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-1" value="2"> <span>At 99% failing</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">At 83.4% failing.</span> The turn is sharp: 83.4% failing at the start, where healthy stops being the largest of the six states. <a href="#b-391986">Read the passage</a></p>
+    </details>
+  </fieldset>
+  <fieldset class="quiz" data-right="0">
+    <legend>2. What matters more than the limit in a review loop?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="0"> <span>The label on each exit</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="1"> <span>The number of agents</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-2" value="2"> <span>The size of the model</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">The label on each exit.</span> The checker gets a fixed number of rounds and two labelled exits, and the label matters more than the limit. <a href="#b-b89cf4">Read the passage</a></p>
+    </details>
+  </fieldset>
+  <fieldset class="quiz" data-right="1">
+    <legend>3. What does the quoted advice on building agents recommend?</legend>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="0"> <span>Seven agents for every task</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="1"> <span>The simplest solution possible</span></label>
+<label class="quiz-opt"><input type="radio" name="quiz-3" value="2"> <span>A model checking every model</span></label>
+    <p class="quiz-fb" role="status"></p>
+    <details class="quiz-reveal"><summary>Show the answer</summary>
+      <p class="quiz-why"><span class="quiz-right">The simplest solution possible.</span> Find the simplest solution possible and add complexity only when needed; the structure is a way to follow that. <a href="#b-ce3bf3">Read the passage</a></p>
+    </details>
+  </fieldset>
+
+  <h3 id="ask-h">Ask your own question</h3>
+  <form class="ask" data-min="4.84" data-none="This article does not cover that.">
+    <label for="ask-q">Up to 300 characters. The closest passages of this article come back, not a written answer.</label>
+    <textarea id="ask-q" name="q" maxlength="300" rows="2" required></textarea>
+    <div class="ask-row"><button type="submit" class="btn secondary">Find passages</button><span class="ask-count" aria-hidden="true">0 / 300</span></div>
+  </form>
+  <div class="ask-out" role="status" aria-live="polite"></div>
+  <script src="/static/js/questions.js?v=35f20caed6" defer></script>
+</section>
     <section class="refs" aria-labelledby="sources"><h2 id="sources">Sources</h2>
       <ol><li><a href="http://www.melconway.com/Home/Committees_Paper.html" rel="noopener">Conway · How Do Committees Invent? (Datamation, 1968) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener">Anthropic · Building effective agents (2024) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://www.nber.org/papers/w31161" rel="noopener">Brynjolfsson, Li &amp; Raymond · Generative AI at Work (NBER, 2023) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1111/j.1468-0335.1937.tb00002.x" rel="noopener">Coase · The Nature of the Firm (Economica, 1937) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li></ol>
     </section>
