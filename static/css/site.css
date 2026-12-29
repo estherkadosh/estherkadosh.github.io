@@ -4,6 +4,7 @@
 @font-face { font-family: "Inter"; src: url("../fonts/inter.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("../fonts/inter-italic.woff2") format("woff2"); font-weight: 400 700; font-style: italic; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("../fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("../fonts/caveat-sketch.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "Inter Fallback"; src: local("Arial"); size-adjust: 107%; ascent-override: 90%; descent-override: 22%; line-gap-override: 0%; }
 @font-face { font-family: "Serif Fallback"; src: local("Georgia"); size-adjust: 104%; ascent-override: 92%; descent-override: 24%; line-gap-override: 0%; }
 @font-face { font-family: "Mono Fallback"; src: local("Courier New"); size-adjust: 100%; }
@@ -182,6 +183,20 @@ thead th { font: 600 .85rem/1.4 var(--sans); color: var(--muted); }
 .essay-body > * + * { margin-top: 1rem; }
 .essay-body h2 { margin-top: 2.6rem; }
 .essay-body img { max-width: 360px; height: auto; border-radius: 8px; }
+/* Essay sketches (V6 7): chalk lines on the dark page, one amber element, no movement */
+.sketch { margin: 0 0 var(--s8); }
+.sketch svg { width: 100%; height: auto; overflow: visible; }
+.sketch .sk-narrow { display: none; }
+@media (max-width: 40rem) { .sketch .sk-wide { display: none; } .sketch .sk-narrow { display: block; } }
+@media print { .sketch .sk-wide { display: block; } .sketch .sk-narrow { display: none; } }
+.sketch path { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sketch path.a { stroke: var(--warm); }
+.sketch path.w4 { stroke-width: 4; }
+.sketch path.dots { stroke-dasharray: 1 7; }
+.sketch path.fade { opacity: .5; }
+.sketch text { font-family: "Caveat", "Fraunces", serif; font-weight: 500; fill: var(--text); }
+.sketch text.a { fill: var(--warm); }
+.sketch figcaption { margin-top: var(--s2); font-size: var(--t-14); line-height: 1.5; color: var(--muted); }
 .quote { margin: 2rem 0; padding: .3rem 0 .3rem 1.6rem; border-left: 3px solid var(--warm); }
 .quote blockquote p { font: italic 400 clamp(1.2rem, 1.05rem + .6vw, 1.45rem)/1.45 var(--serif); color: var(--text); }
 .quote figcaption { margin-top: var(--s3); font-size: var(--t-14); color: var(--muted); }
