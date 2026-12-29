@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js")</script>
+<title>When mistakes spread · See the Art in Data · Esther Kadosh</title>
+<meta name="description" content="10,000 agents copy their neighbours. Find the point where failures take over.">
+<link rel="canonical" href="https://www.estherkadosh.com/lab/spreading-mistakes">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="See the Art in Data">
+<meta property="og:title" content="When mistakes spread · See the Art in Data · Esther Kadosh">
+<meta property="og:description" content="10,000 agents copy their neighbours. Find the point where failures take over.">
+<meta property="og:url" content="https://www.estherkadosh.com/lab/spreading-mistakes">
+<meta property="og:image" content="https://www.estherkadosh.com/static/img/og/lab.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0A14">
+<link rel="icon" href="/static/img/favicon.svg?v=80dc74a632" type="image/svg+xml">
+<link rel="icon" href="/static/img/favicon-32.png?v=708410d641" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
+<link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/site.css?v=0799a7a77f">
+<script src="/static/js/site.js?v=a8ec9d0090" defer></script>
+<script src="/static/js/errorflow.js?v=47a56515ff" defer></script><script src="/static/js/x.js?v=693df9bbf0" defer></script>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">
+    <svg class="mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+<rect x="1" y="1" width="8" height="8" rx="2.2" class="o"/><rect x="11" y="1" width="8" height="8" rx="2.2" class="o"/><rect x="21" y="1" width="8" height="8" rx="2.2" class="w"/><rect x="1" y="11" width="8" height="8" rx="2.2" class="o"/><rect x="11" y="11" width="8" height="8" rx="2.2" class="c"/><rect x="21" y="11" width="8" height="8" rx="2.2" class="o"/><rect x="1" y="21" width="8" height="8" rx="2.2" class="k"/><rect x="11" y="21" width="8" height="8" rx="2.2" class="o"/><rect x="21" y="21" width="8" height="8" rx="2.2" class="o"/>    </svg><span>See the <em>Art</em> in Data</span></a>
+  <nav aria-label="Main"><ul>
+    <li><a href="/projects">Projects</a></li>
+    <li><a href="/lab" aria-current="true">Lab</a></li>
+    <li><a href="/essays">Essays</a></li>
+    <li><a href="/cv">CV</a></li>
+  </ul></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<article class="wrap xp" data-x="spreading-mistakes" data-failed="The data did not load. Reload the page to try again.">
+  <a class="back" href="/lab">All experiments</a>
+  <h1>When mistakes spread</h1>
+  <p class="x-see">Each small square is one of 10,000 agents. Dark squares work. Coloured squares have failed, and each colour is a different mistake. In every step, each agent copies what is most common around it.</p>
+  <noscript><p class="x-noscript">This experiment runs in your browser and needs JavaScript. The article has every result.</p></noscript>
+  <div class="x-grid">
+    <div class="x-step s1"><span class="n" aria-hidden="true">1</span><div><p id="q1">Choose how many agents have failed at the start.</p><div class="x-range"><label for="x-start" data-start-label>Failed at the start: 80%</label><input type="range" id="x-start" min="50" max="95" step="1" value="80" data-start></div></div></div>
+    <div class="x-step s2"><span class="n" aria-hidden="true">2</span><div><p id="q2">Let them copy each other, 20 times.</p><button type="button" class="btn" data-go>Let them copy</button></div></div>
+    <div class="x-pic"><div class="x-spread"><canvas width="100" height="100" data-grid role="img" aria-label="The grid of 10,000 agents. Dark squares work, coloured squares have failed, one colour per mistake."></canvas><div data-line></div></div></div>
+    <div class="x-res" aria-live="polite"><h2>What happened</h2><p class="x-say" data-say>Press Let them copy.</p></div>
+    <div class="x-step s3"><span class="n" aria-hidden="true">3</span><div><p id="q3">Did the line go up or down? Find the start where it turns.</p></div></div>
+  </div>
+  <div class="x-try"><h2>Try this</h2><button type="button" class="btn quiet" data-try="0.5">Half have failed</button><button type="button" class="btn quiet" data-try="0.9">Nine in ten have failed</button><button type="button" class="btn quiet" data-try="0.83">Show the turning point</button></div>
+<details class="x-extra" data-more><summary>Add new failures and repairs</summary><div>
+  <p>From step 20 on, healthy agents can fail again, and repair probes look at random agents and reset the whole patch of the same mistake.</p>
+  <div class="x-more">
+    <div class="x-range"><label for="x-err" data-err-label>New failures in each step (p_error): 5%</label><input type="range" id="x-err" min="0" max="60" step="1" value="5" data-err></div>
+    <div class="x-range"><label for="x-fix" data-fix-label>Repair probes in each step (p_fix): 5</label><input type="range" id="x-fix" min="1" max="300" step="1" value="5" data-fix></div>
+    <p class="x-check"><input type="checkbox" id="x-ctl" data-ctl><label for="x-ctl">Adjust the repairs automatically (controller)</label></p>
+    <div class="x-range" data-target-row hidden><label for="x-target" data-target-label>Target: 10% failed</label><input type="range" id="x-target" min="5" max="30" step="1" value="10" data-target></div>
+    <p class="x-actions"><button type="button" class="btn" data-run>Run</button><button type="button" class="btn quiet" data-one>One step</button><button type="button" class="btn quiet" data-restart>Start again</button></p>
+  </div>
+  <div class="x-spread"><canvas width="100" height="100" data-grid2 role="img" aria-label="The grid of 10,000 agents with new failures and repairs."></canvas><div data-line2></div></div>
+  <p class="x-say" aria-live="polite" data-say2>Press Run to simulate 400 steps.</p>
+</div></details><details class="x-words"><summary>The technical words</summary><div><p>This is a cellular automaton: each agent takes the most common state among itself and four neighbours. With k kinds of error, the turning point is k ÷ (k + 1). Here k is five.</p></div></details>  <p class="x-next"><a href="/projects/agents/errorflow-grid">Read the article: When does copying turn a few failures into a takeover?</a><a href="/lab/unseen-tickets">Next experiment: What the model never saw</a></p>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>© 2026 Esther Kadosh</p>
+    <ul>
+      <li><a href="mailto:esther.kadosh@mail.huji.ac.il"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Email</a></li>
+      <li><a href="https://github.com/estherkadosh" rel="me noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/esther-kadosh-942377199" rel="me noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a></li>
+      <li><a href="/credits">Credits</a></li>
+    </ul>
+  </div>
+<div class="robots" aria-hidden="true">
+  <svg class="robot r1" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+
+  <div class="pair"><svg class="robot r2" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+<svg class="robot r3 watchdog" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+<path class="scan" d="M5 13.5 L-14 7 L-14 20 Z"/></svg>
+</div>
+  <svg class="robot r4" width="26" height="36" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+
+</div></footer>
+</body>
+</html>

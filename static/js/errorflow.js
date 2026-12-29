@@ -101,6 +101,7 @@ function organize(n, initial, steps, seed) {
 
 const core = { rng32, newGrid, step, probes, repair, watchdog, share, adjust, organize, HEALTHY, ORGANIZE };
 if (typeof module !== "undefined") module.exports = core;
+else window.errorflowCore = core; // /lab/spreading-mistakes
 
 // 6- The page
 if (typeof document !== "undefined") {

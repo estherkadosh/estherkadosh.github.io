@@ -29,10 +29,11 @@ function showTip(mark, x, y) {
   tip.style.left = `${Math.min(innerWidth - w - 8, Math.max(8, x - w / 2))}px`;
   tip.style.top = `${Math.max(8, y - tip.offsetHeight - 12)}px`;
 }
-for (const mark of document.querySelectorAll("[data-tip]")) {
-  mark.addEventListener("pointermove", (e) => showTip(mark, e.clientX, e.clientY));
-  mark.addEventListener("pointerleave", () => { if (tip) tip.hidden = true; });
-}
+document.addEventListener("pointermove", (e) => {  // one listener for every mark, also those a script draws later
+  const mark = e.target instanceof Element && e.target.closest("[data-tip]");
+  if (mark) showTip(mark, e.clientX, e.clientY);
+  else if (tip && !tip.hidden) tip.hidden = true;
+}, { passive: true });
 
 // 3- Card spotlight follows the pointer
 if (!calm) {
@@ -69,10 +70,14 @@ if (listen) {
 const sideways = document.querySelectorAll(".math, .scroll");
 const fade = (el) => el.classList.toggle("fades", el.scrollWidth - el.clientWidth - el.scrollLeft > 2);
 for (const el of sideways) el.addEventListener("scroll", () => fade(el), { passive: true });
-const fadeAll = () => sideways.forEach(fade);
-addEventListener("resize", fadeAll);
+let fading = 0;
+const fadeAll = () => {  // all reads first, then all writes: one layout, not one per formula
+  fading = 0;
+  const on = [...sideways].map((el) => el.scrollWidth - el.clientWidth - el.scrollLeft > 2);
+  sideways.forEach((el, i) => el.classList.toggle("fades", on[i]));
+};
+addEventListener("resize", () => { if (!fading) fading = requestAnimationFrame(fadeAll); });
 addEventListener("load", fadeAll);
-fadeAll();
 
 // 6- Tables a script builds get the same stacked rows below 640 px: each cell carries its column name
 function stack(table) {
@@ -89,3 +94,7 @@ const restack = () => { queued = false; for (const t of unstacked) if (!t.classL
 restack();
 new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(restack); } })
   .observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
+
+// 7- Old Lab anchors (/lab#x-decision-lab) open the experiment's own page
+const old = location.hash.length > 1 && document.querySelector(`.xlist a[data-old="${CSS.escape(location.hash.slice(1))}"]`);
+if (old) location.replace(old.href);
