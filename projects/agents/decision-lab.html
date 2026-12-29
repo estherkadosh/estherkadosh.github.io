@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js")</script>
+<title>What does a wrong model cost an agent? · See the Art in Data · Esther Kadosh</title>
+<meta name="description" content="Value iteration and Q-learning on grid worlds, measured exactly. What does a wrong model cost, and what does no model cost?">
+<link rel="canonical" href="https://estherkadosh.github.io/projects/agents/decision-lab">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="See the Art in Data">
+<meta property="og:title" content="What does a wrong model cost an agent? · See the Art in Data · Esther Kadosh">
+<meta property="og:description" content="Value iteration and Q-learning on grid worlds, measured exactly. What does a wrong model cost, and what does no model cost?">
+<meta property="og:url" content="https://estherkadosh.github.io/projects/agents/decision-lab">
+<meta property="og:image" content="https://estherkadosh.github.io/static/img/og/project-decision-lab.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0A14">
+<link rel="icon" href="/static/img/favicon.svg?v=60578d095e" type="image/svg+xml">
+<link rel="icon" href="/static/img/favicon-32.png?v=708410d641" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
+<link rel="preload" href="/static/fonts/fraunces.woff2?v=cd65e5abba" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/inter.woff2?v=d9a7e97d1e" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/site.css?v=e716577ff7">
+<script src="/static/js/site.js?v=2780bf6938" defer></script>
+<script src="/static/js/lab.js?v=399f01b26d" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "decision-lab: plan with a model, or learn without one", "description": "Value iteration and Q-learning on grid worlds, measured exactly. What does a wrong model cost, and what does no model cost?", "codeRepository": "https://github.com/estherkadosh/decision-lab", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist, ML & AI Developer & Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}}</script>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">
+    <svg class="mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+<rect x="1" y="1" width="8" height="8" rx="2.2" class="o"/><rect x="11" y="1" width="8" height="8" rx="2.2" class="o"/><rect x="21" y="1" width="8" height="8" rx="2.2" class="w"/><rect x="1" y="11" width="8" height="8" rx="2.2" class="o"/><rect x="11" y="11" width="8" height="8" rx="2.2" class="c"/><rect x="21" y="11" width="8" height="8" rx="2.2" class="o"/><rect x="1" y="21" width="8" height="8" rx="2.2" class="k"/><rect x="11" y="21" width="8" height="8" rx="2.2" class="o"/><rect x="21" y="21" width="8" height="8" rx="2.2" class="o"/>    </svg><span>See the <em>Art</em> in Data</span></a>
+  <nav aria-label="Main"><ul>
+    <li><a href="/projects" aria-current="true">Projects</a></li>
+    <li><a href="/lab">Lab</a></li>
+    <li><a href="/essays">Essays</a></li>
+    <li><a href="/cv">CV</a></li>
+  </ul></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<article class="wrap paper-wrap">
+  <header class="page-head">
+    <div class="head-text">
+      <p class="kicker"><a href="/projects#g-agents">Agents and decisions</a> · decision-lab</p>
+      <h1>What does a wrong model cost an agent?</h1>
+      <p class="lede">Value iteration and Q-learning on grid worlds, measured exactly. What does a wrong model cost, and what does no model cost?</p>
+      <p class="byline">By Esther Kadosh</p>
+
+      <p class="actions">
+        <a class="btn secondary" href="https://github.com/estherkadosh/decision-lab" rel="noopener"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>Code on GitHub</a>
+      </p>
+    </div>
+    <figure class="painting tone-lozenge head-art"><div class="frame"><img src="/static/img/art/lozenge-full-720.webp" srcset="/static/img/art/lozenge-full-400.webp 400w, /static/img/art/lozenge-full-720.webp 720w, /static/img/art/lozenge-full-1200.webp 1200w, /static/img/art/lozenge-full-1680.webp 1680w" sizes="(min-width: 900px) 380px, 80vw"
+ width="1686" height="1686" alt="A diamond-shaped canvas divided by black lines into pale fields, with a yellow triangle at the top left, a black square and a blue triangle on the right." fetchpriority="high" decoding="async"></div>
+<figcaption><a href="https://www.artic.edu/artworks/109819/lozenge-composition-with-yellow-black-blue-red-and-gray" rel="noopener">Piet Mondrian, <i>Lozenge Composition with Yellow, Black, Blue, Red, and Gray</i>, 1921</a>. The Art Institute of Chicago, CC0.</figcaption></figure>
+
+  </header>
+
+  <div class="paper article">
+  <section class="abstract" aria-labelledby="abstract">
+    <h2 id="abstract">Abstract</h2>
+<dl class="tldr"><dt>Problem</dt><dd>An agent must cross a grid with pits, and its moves can fail. Planning needs a model, learning needs experience.</dd><dt>What I built</dt><dd>A tested package from my value iteration and Q-learning code: fixed seeds, exact measures, three experiments.</dd><dt>Result</dt><dd>At a 30% slip rate, a wrong model steps on a pit 63% of the time, the right one 6%. <span class="badge">21 tests, fixed seeds</span></dd><dt>Stack</dt><dd>Python, no dependencies, pytest, GitHub Actions</dd></dl>  </section>
+
+
+  <section aria-labelledby="method">
+    <h2 id="method">Method</h2>
+    <figure class="figure diagram"><div class="panel-in"><svg class="dg wide" viewBox="-1 -1 962 110" role="img" aria-label="A grid world with walls, pits and moves that slip. A policy comes from value iteration with the right or the wrong model, or from Q-learning with no model. Expected steps and pit chance are solved exactly, then compared."><g class="fade d1"><rect class="dg-box" x="0" y="8" width="168" height="92" rx="8"/><text class="dg-t" x="84" y="43" text-anchor="middle">grid world</text><text class="dg-s" x="84" y="61" text-anchor="middle">walls, pits</text><text class="dg-s" x="84" y="77" text-anchor="middle">moves that slip</text></g><path class="dg-line draw d2" pathLength="1" d="M170 54h21"/><path class="dg-head" d="M196 54l-8-4.5v9z"/><g class="fade d3"><rect class="dg-box" x="198" y="8" width="168" height="92" rx="8"/><text class="dg-t" x="282" y="43" text-anchor="middle">model</text><text class="dg-s" x="282" y="61" text-anchor="middle">right, wrong</text><text class="dg-s" x="282" y="77" text-anchor="middle">or none</text></g><path class="dg-line draw d4" pathLength="1" d="M368 54h21"/><path class="dg-head" d="M394 54l-8-4.5v9z"/><g class="fade d5"><rect class="dg-box" x="396" y="8" width="168" height="92" rx="8"/><text class="dg-t" x="480" y="43" text-anchor="middle">policy</text><text class="dg-s" x="480" y="61" text-anchor="middle">value iteration</text><text class="dg-s" x="480" y="77" text-anchor="middle">or Q-learning</text></g><path class="dg-line draw d6" pathLength="1" d="M566 54h21"/><path class="dg-head" d="M592 54l-8-4.5v9z"/><g class="fade d7 dg-hot"><rect class="dg-box" x="594" y="8" width="168" height="92" rx="8"/><text class="dg-t" x="678" y="43" text-anchor="middle">exact measure</text><text class="dg-s" x="678" y="61" text-anchor="middle">expected steps</text><text class="dg-s" x="678" y="77" text-anchor="middle">pit chance</text></g><path class="dg-line draw d8" pathLength="1" d="M764 54h21"/><path class="dg-head" d="M790 54l-8-4.5v9z"/><g class="fade d9"><rect class="dg-box" x="792" y="8" width="168" height="92" rx="8"/><text class="dg-t" x="876" y="43" text-anchor="middle">compare</text><text class="dg-s" x="876" y="61" text-anchor="middle">planner, learner</text><text class="dg-s" x="876" y="77" text-anchor="middle">20 seeds</text></g></svg><svg class="dg tall" viewBox="-1 -1 342 444" role="img" aria-label="A grid world with walls, pits and moves that slip. A policy comes from value iteration with the right or the wrong model, or from Q-learning with no model. Expected steps and pit chance are solved exactly, then compared."><g class="fade d1"><rect class="dg-box" x="0" y="4" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="34" text-anchor="middle">grid world</text><text class="dg-s" x="170" y="52" text-anchor="middle">walls, pits moves that slip</text></g><path class="dg-line draw d2" pathLength="1" d="M170 72v16"/><path class="dg-head" d="M170 94l-4.5-8h9z"/><g class="fade d3"><rect class="dg-box" x="0" y="96" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="126" text-anchor="middle">model</text><text class="dg-s" x="170" y="144" text-anchor="middle">right, wrong or none</text></g><path class="dg-line draw d4" pathLength="1" d="M170 164v16"/><path class="dg-head" d="M170 186l-4.5-8h9z"/><g class="fade d5"><rect class="dg-box" x="0" y="188" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="218" text-anchor="middle">policy</text><text class="dg-s" x="170" y="236" text-anchor="middle">value iteration or Q-learning</text></g><path class="dg-line draw d6" pathLength="1" d="M170 256v16"/><path class="dg-head" d="M170 278l-4.5-8h9z"/><g class="fade d7 dg-hot"><rect class="dg-box" x="0" y="280" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="310" text-anchor="middle">exact measure</text><text class="dg-s" x="170" y="328" text-anchor="middle">expected steps pit chance</text></g><path class="dg-line draw d8" pathLength="1" d="M170 348v16"/><path class="dg-head" d="M170 370l-4.5-8h9z"/><g class="fade d9"><rect class="dg-box" x="0" y="372" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="402" text-anchor="middle">compare</text><text class="dg-s" x="170" y="420" text-anchor="middle">planner, learner 20 seeds</text></g></svg></div><figcaption>From a world to a measured policy</figcaption></figure>
+      <ol class="steps-list"><li><p>Value iteration sweeps the grid until no value changes much. Here that takes 37 sweeps.</p></li><li><p>The best move in each cell follows from the values. Ties go to the first move, as in my original code.</p></li><li><p>Expected steps and pit chance are solved from the transition model, so policies compare without sampling noise.</p></li><li><p>Q-learning gets no model. It explores, updates its table after each move, and is scored with the same exact measures.</p></li><li><p>Two fixes to my original code: the goal&#39;s reward now reaches the Q-table, and the planner&#39;s stopping rule is tighter at low discount.</p></li></ol>
+  </section>
+
+<section class="sim" aria-labelledby="demo" data-demo="gridlab" data-src="/demos/decision-lab.json">
+  <h2 id="demo">Build a world and watch the agent decide</h2><p class="muted">The planner and the learner run in your browser. Click a cell to add a wall or a pit, then plan, learn or run.</p>
+  <div class="stage"><noscript><p>The experiment needs JavaScript. The results on the page do not.</p></noscript></div>
+</section>
+
+  <section aria-labelledby="results">
+    <h2 id="results">Results</h2>
+<p>Two planners cross the same shortcut beside a row of pits. One knows how often a move slides sideways, the other assumes it never does.</p>    <div class="metrics"><div class="metric"><p class="value">63% → 6%</p><p class="label">Chance of a pit, wrong model → right model</p><p class="caveat">30% slip rate. Exact from the transition model, not sampled.</p></div>
+<div class="metric"><p class="value">36 episodes</p><p class="label">For the learner to match the planner</p><p class="caveat">Median of 20 seeds, about 3,678 moves of trial and error. γ = 0.9, p = 0.8.</p></div>
+<div class="metric"><p class="value">22.53 vs 22.50</p><p class="label">Sampled steps against the exact answer</p><p class="caveat">10,000 runs. The exact answer is 18 moves ÷ 0.8.</p></div>
+</div>
+    <figure class="figure chart">
+      <p class="fig-title">Knowing the slip rate cuts the risk of a pit</p>
+      <p class="legend" aria-hidden="true"><span><i class="k-accent"></i>Right model: knows the slip rate</span><span><i class="k-context"></i>Wrong model: assumes no slips</span></p><svg class="wide" viewBox="0 0 720 270" role="img" aria-label="Line chart of pit chance by slip rate. At a 30% slip rate: wrong model 63%, right model 6%. The table below has the values."><path class="grid" d="M44 224H570"/><text class="" x="36" y="228" text-anchor="end">0%</text><path class="grid" d="M44 164H570"/><text class="" x="36" y="168" text-anchor="end">20%</text><path class="grid" d="M44 104H570"/><text class="" x="36" y="108" text-anchor="end">40%</text><path class="grid" d="M44 44H570"/><text class="" x="36" y="48" text-anchor="end">60%</text><text class="" x="44" y="244" text-anchor="middle">0%</text><text class="" x="219.333" y="244" text-anchor="middle">10%</text><text class="" x="394.667" y="244" text-anchor="middle">20%</text><text class="" x="570" y="244" text-anchor="middle">30%</text><text class="" x="307" y="264" text-anchor="middle">Slip rate</text><path class="l-context" d="M44.0 224.0L131.7 167.5L219.3 126.9L307.0 96.3L394.7 72.1L482.3 52.0L570.0 34.8"/><circle class="dot ctx" cx="44.0" cy="224.0" r="4"/><circle class="hit" cx="44.0" cy="224.0" r="12" data-tip="Wrong model, slip rate 0%: pit chance 0%"/><circle class="dot ctx" cx="131.7" cy="167.5" r="4"/><circle class="hit" cx="131.7" cy="167.5" r="12" data-tip="Wrong model, slip rate 5%: pit chance 19%"/><circle class="dot ctx" cx="219.3" cy="126.9" r="4"/><circle class="hit" cx="219.3" cy="126.9" r="12" data-tip="Wrong model, slip rate 10%: pit chance 32%"/><circle class="dot ctx" cx="307.0" cy="96.3" r="4"/><circle class="hit" cx="307.0" cy="96.3" r="12" data-tip="Wrong model, slip rate 15%: pit chance 43%"/><circle class="dot ctx" cx="394.7" cy="72.1" r="4"/><circle class="hit" cx="394.7" cy="72.1" r="12" data-tip="Wrong model, slip rate 20%: pit chance 51%"/><circle class="dot ctx" cx="482.3" cy="52.0" r="4"/><circle class="hit" cx="482.3" cy="52.0" r="12" data-tip="Wrong model, slip rate 25%: pit chance 57%"/><circle class="dot ctx" cx="570.0" cy="34.8" r="4"/><circle class="hit" cx="570.0" cy="34.8" r="12" data-tip="Wrong model, slip rate 30%: pit chance 63%"/><text class="val" x="580" y="39.76" text-anchor="start">63%</text><text class="" x="616" y="39.76" text-anchor="start">Wrong model</text><path class="l-accent" d="M44.0 224.0L131.7 167.5L219.3 202.3L307.0 191.4L394.7 181.2L482.3 207.2L570.0 205.6"/><circle class="dot " cx="44.0" cy="224.0" r="4"/><circle class="hit" cx="44.0" cy="224.0" r="12" data-tip="Right model, slip rate 0%: pit chance 0%"/><circle class="dot " cx="131.7" cy="167.5" r="4"/><circle class="hit" cx="131.7" cy="167.5" r="12" data-tip="Right model, slip rate 5%: pit chance 19%"/><circle class="dot " cx="219.3" cy="202.3" r="4"/><circle class="hit" cx="219.3" cy="202.3" r="12" data-tip="Right model, slip rate 10%: pit chance 7%"/><circle class="dot " cx="307.0" cy="191.4" r="4"/><circle class="hit" cx="307.0" cy="191.4" r="12" data-tip="Right model, slip rate 15%: pit chance 11%"/><circle class="dot " cx="394.7" cy="181.2" r="4"/><circle class="hit" cx="394.7" cy="181.2" r="12" data-tip="Right model, slip rate 20%: pit chance 14%"/><circle class="dot " cx="482.3" cy="207.2" r="4"/><circle class="hit" cx="482.3" cy="207.2" r="12" data-tip="Right model, slip rate 25%: pit chance 6%"/><circle class="dot " cx="570.0" cy="205.6" r="4"/><circle class="hit" cx="570.0" cy="205.6" r="12" data-tip="Right model, slip rate 30%: pit chance 6%"/><text class="val" x="580" y="210.58" text-anchor="start">6%</text><text class="" x="616" y="210.58" text-anchor="start">Right model</text></svg><svg class="narrow" viewBox="0 0 340 270" role="img" aria-label="Line chart of pit chance by slip rate. At a 30% slip rate: wrong model 63%, right model 6%. The table below has the values."><path class="grid" d="M44 224H276"/><text class="" x="36" y="228" text-anchor="end">0%</text><path class="grid" d="M44 164H276"/><text class="" x="36" y="168" text-anchor="end">20%</text><path class="grid" d="M44 104H276"/><text class="" x="36" y="108" text-anchor="end">40%</text><path class="grid" d="M44 44H276"/><text class="" x="36" y="48" text-anchor="end">60%</text><text class="" x="44" y="244" text-anchor="middle">0%</text><text class="" x="121.333" y="244" text-anchor="middle">10%</text><text class="" x="198.667" y="244" text-anchor="middle">20%</text><text class="" x="276" y="244" text-anchor="middle">30%</text><text class="" x="160" y="264" text-anchor="middle">Slip rate</text><path class="l-context" d="M44.0 224.0L82.7 167.5L121.3 126.9L160.0 96.3L198.7 72.1L237.3 52.0L276.0 34.8"/><circle class="dot ctx" cx="44.0" cy="224.0" r="4"/><circle class="hit" cx="44.0" cy="224.0" r="12" data-tip="Wrong model, slip rate 0%: pit chance 0%"/><circle class="dot ctx" cx="82.7" cy="167.5" r="4"/><circle class="hit" cx="82.7" cy="167.5" r="12" data-tip="Wrong model, slip rate 5%: pit chance 19%"/><circle class="dot ctx" cx="121.3" cy="126.9" r="4"/><circle class="hit" cx="121.3" cy="126.9" r="12" data-tip="Wrong model, slip rate 10%: pit chance 32%"/><circle class="dot ctx" cx="160.0" cy="96.3" r="4"/><circle class="hit" cx="160.0" cy="96.3" r="12" data-tip="Wrong model, slip rate 15%: pit chance 43%"/><circle class="dot ctx" cx="198.7" cy="72.1" r="4"/><circle class="hit" cx="198.7" cy="72.1" r="12" data-tip="Wrong model, slip rate 20%: pit chance 51%"/><circle class="dot ctx" cx="237.3" cy="52.0" r="4"/><circle class="hit" cx="237.3" cy="52.0" r="12" data-tip="Wrong model, slip rate 25%: pit chance 57%"/><circle class="dot ctx" cx="276.0" cy="34.8" r="4"/><circle class="hit" cx="276.0" cy="34.8" r="12" data-tip="Wrong model, slip rate 30%: pit chance 63%"/><text class="val" x="286" y="39.76" text-anchor="start">63%</text><path class="l-accent" d="M44.0 224.0L82.7 167.5L121.3 202.3L160.0 191.4L198.7 181.2L237.3 207.2L276.0 205.6"/><circle class="dot " cx="44.0" cy="224.0" r="4"/><circle class="hit" cx="44.0" cy="224.0" r="12" data-tip="Right model, slip rate 0%: pit chance 0%"/><circle class="dot " cx="82.7" cy="167.5" r="4"/><circle class="hit" cx="82.7" cy="167.5" r="12" data-tip="Right model, slip rate 5%: pit chance 19%"/><circle class="dot " cx="121.3" cy="202.3" r="4"/><circle class="hit" cx="121.3" cy="202.3" r="12" data-tip="Right model, slip rate 10%: pit chance 7%"/><circle class="dot " cx="160.0" cy="191.4" r="4"/><circle class="hit" cx="160.0" cy="191.4" r="12" data-tip="Right model, slip rate 15%: pit chance 11%"/><circle class="dot " cx="198.7" cy="181.2" r="4"/><circle class="hit" cx="198.7" cy="181.2" r="12" data-tip="Right model, slip rate 20%: pit chance 14%"/><circle class="dot " cx="237.3" cy="207.2" r="4"/><circle class="hit" cx="237.3" cy="207.2" r="12" data-tip="Right model, slip rate 25%: pit chance 6%"/><circle class="dot " cx="276.0" cy="205.6" r="4"/><circle class="hit" cx="276.0" cy="205.6" r="12" data-tip="Right model, slip rate 30%: pit chance 6%"/><text class="val" x="286" y="210.58" text-anchor="start">6%</text></svg>
+      <figcaption>Shortcut world, eight pits along the shortest path. Exact chance of stepping on a pit before the goal, by slip rate.</figcaption>
+    </figure>
+    <div class="scroll results-table" tabindex="0" role="region" aria-label="Results table"><table>
+      <thead><tr><th scope="col">Slip rate</th><th scope="col">Right model: steps</th><th scope="col" class="hot">Right model: pit chance</th><th scope="col">Wrong model: steps</th><th scope="col" class="hot">Wrong model: pit chance</th></tr></thead>
+      <tbody><tr><th scope="row">0%</th><td>11.0</td><td class="hot">0%</td><td>11.0</td><td class="hot">0%</td></tr><tr><th scope="row">10%</th><td>15.0</td><td class="hot">7%</td><td>13.0</td><td class="hot">32%</td></tr><tr><th scope="row">20%</th><td>17.8</td><td class="hot">14%</td><td>15.5</td><td class="hot">51%</td></tr><tr><th scope="row">30%</th><td>26.8</td><td class="hot">6%</td><td>18.8</td><td class="hot">63%</td></tr></tbody>
+    </table></div>
+  </section>
+
+
+  <aside class="finding" aria-label="What to remember"><p class="kicker">What to remember</p><p class="big">At a 30% slip rate, a planner with the wrong model falls into a pit 63% of the time. With the right model: 6%.</p></aside>
+
+
+  <div class="two-col">
+    <aside class="limits" aria-label="Limits"><h2>Limits</h2><ul><li>Small worlds and tabular methods. Nothing here scales to large state spaces as written.</li><li>Rewards and penalties are chosen, not estimated. A pit costs 100 and the agent goes on.</li><li>20 seeds per setting. The medians are stable, the tails are not.</li><li>The learner&#39;s route can drift after it is found, so the score is measured after every episode.</li><li>The browser lab plans exactly like the package. Its learner uses a different random source, so its counts differ.</li></ul></aside>
+
+    <aside class="sowhat" aria-label="What comes next"><h2>What comes next</h2><ul><li>Learn the slip rate from experience, then plan with it.</li><li>Compare with a learner that builds its own model as it goes.</li><li>Larger worlds with a function approximator, against the same exact measures.</li></ul></aside>
+
+  </div>
+  <p class="code-line"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><a href="https://github.com/estherkadosh/decision-lab" rel="noopener">github.com/estherkadosh/decision-lab</a> <span class="badge">21 tests, fixed seeds</span></p>
+  </div>
+
+  <nav class="pager" aria-label="More exhibits">
+<a class="next" href="/projects/agents/news-desk-agents"><span class="dir">Next exhibit<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>When should two AI agents stop arguing?</a></nav>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>© 2026 Esther Kadosh</p>
+    <ul>
+      <li><a href="mailto:esther.kadosh@mail.huji.ac.il"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Email</a></li>
+      <li><a href="https://github.com/estherkadosh" rel="me noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/esther-kadosh-942377199" rel="me noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a></li>
+      <li><a href="/credits">Credits</a></li>
+    </ul>
+  </div>
+<div class="robots" aria-hidden="true">
+  <svg class="robot r1" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+
+  <div class="pair"><svg class="robot r2" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+<svg class="robot r3 watchdog" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+<path class="scan" d="M5 13.5 L-14 7 L-14 20 Z"/></svg>
+</div>
+  <svg class="robot r4" width="26" height="36" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+
+</div></footer>
+</body>
+</html>

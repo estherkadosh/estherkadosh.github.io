@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js")</script>
+<title>Does news sentiment predict tomorrow’s returns? · See the Art in Data · Esther Kadosh</title>
+<meta name="description" content="A sentiment backtest on the S&amp;P 500 looked strong. Moving the trade by a few hours shows why.">
+<link rel="canonical" href="https://estherkadosh.github.io/projects/markets/news-signals">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="See the Art in Data">
+<meta property="og:title" content="Does news sentiment predict tomorrow’s returns? · See the Art in Data · Esther Kadosh">
+<meta property="og:description" content="A sentiment backtest on the S&amp;P 500 looked strong. Moving the trade by a few hours shows why.">
+<meta property="og:url" content="https://estherkadosh.github.io/projects/markets/news-signals">
+<meta property="og:image" content="https://estherkadosh.github.io/static/img/og/project-news-signals.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0A14">
+<link rel="icon" href="/static/img/favicon.svg?v=60578d095e" type="image/svg+xml">
+<link rel="icon" href="/static/img/favicon-32.png?v=708410d641" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
+<link rel="preload" href="/static/fonts/fraunces.woff2?v=cd65e5abba" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/inter.woff2?v=d9a7e97d1e" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/site.css?v=e716577ff7">
+<script src="/static/js/site.js?v=2780bf6938" defer></script>
+<script src="/static/js/demos.js?v=390c645939" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Does news sentiment predict next-day returns?", "description": "A sentiment backtest on the S&P 500 looked strong. Moving the trade by a few hours shows why.", "codeRepository": "https://github.com/estherkadosh/news-signals-Esther", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist, ML & AI Developer & Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}}</script>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">
+    <svg class="mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+<rect x="1" y="1" width="8" height="8" rx="2.2" class="o"/><rect x="11" y="1" width="8" height="8" rx="2.2" class="o"/><rect x="21" y="1" width="8" height="8" rx="2.2" class="w"/><rect x="1" y="11" width="8" height="8" rx="2.2" class="o"/><rect x="11" y="11" width="8" height="8" rx="2.2" class="c"/><rect x="21" y="11" width="8" height="8" rx="2.2" class="o"/><rect x="1" y="21" width="8" height="8" rx="2.2" class="k"/><rect x="11" y="21" width="8" height="8" rx="2.2" class="o"/><rect x="21" y="21" width="8" height="8" rx="2.2" class="o"/>    </svg><span>See the <em>Art</em> in Data</span></a>
+  <nav aria-label="Main"><ul>
+    <li><a href="/projects" aria-current="true">Projects</a></li>
+    <li><a href="/lab">Lab</a></li>
+    <li><a href="/essays">Essays</a></li>
+    <li><a href="/cv">CV</a></li>
+  </ul></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<article class="wrap paper-wrap">
+  <header class="page-head">
+    <div class="head-text">
+      <p class="kicker"><a href="/projects#g-markets">Markets and signals</a> · news-signals</p>
+      <h1>Does news sentiment predict tomorrow’s returns?</h1>
+      <p class="lede">A sentiment backtest on the S&amp;P 500 looked strong. Moving the trade by a few hours shows why.</p>
+      <p class="byline">By Esther Kadosh</p>
+
+      <p class="actions">
+        <a class="btn secondary" href="https://github.com/estherkadosh/news-signals-Esther" rel="noopener"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>Code on GitHub</a>
+      </p>
+    </div>
+    <figure class="painting tone-two-poplars head-art"><div class="frame"><img src="/static/img/art/two-poplars-full-720.webp" srcset="/static/img/art/two-poplars-full-400.webp 400w, /static/img/art/two-poplars-full-720.webp 720w, /static/img/art/two-poplars-full-1200.webp 1200w, /static/img/art/two-poplars-full-1680.webp 1680w" sizes="(min-width: 900px) 380px, 80vw"
+ width="1686" height="1328" alt="Blue and green trees rise between red, yellow and teal patches of a village landscape." fetchpriority="high" decoding="async"></div>
+<figcaption><a href="https://www.artic.edu/artworks/8980/landscape-with-two-poplars" rel="noopener">Vasily Kandinsky, <i>Landscape with Two Poplars</i>, 1912</a>. The Art Institute of Chicago, CC0.</figcaption></figure>
+
+  </header>
+
+  <div class="paper article">
+  <section class="abstract" aria-labelledby="abstract">
+    <h2 id="abstract">Abstract</h2>
+<dl class="tldr"><dt>Problem</dt><dd>News sentiment seemed to predict next-day returns, with t = 2.16.</dd><dt>What I built</dt><dd>An NLP pipeline over 131,148 articles, and a backtest at four trading times.</dd><dt>Result</dt><dd>The whole gain sits between the close and the next open. From the open, t = −0.68. <span class="badge">Rerun from the repository data</span></dd><dt>Stack</dt><dd>Python, Qwen3-4B, pandas, yfinance, Streamlit, pytest</dd></dl>  </section>
+
+
+  <section aria-labelledby="method">
+    <h2 id="method">Method</h2>
+    <figure class="figure diagram"><div class="panel-in"><svg class="dg wide" viewBox="-1 -1 962 110" role="img" aria-label="Articles from five sources get a sentiment score, become one signal per company per day, and are backtested at four trading times."><g class="fade d1"><rect class="dg-box" x="0" y="8" width="217.5" height="92" rx="8"/><text class="dg-t" x="108.75" y="51" text-anchor="middle">articles</text><text class="dg-s" x="108.75" y="69" text-anchor="middle">five sources</text></g><path class="dg-line draw d2" pathLength="1" d="M219.5 54h21"/><path class="dg-head" d="M245.5 54l-8-4.5v9z"/><g class="fade d3"><rect class="dg-box" x="247.5" y="8" width="217.5" height="92" rx="8"/><text class="dg-t" x="356.25" y="51" text-anchor="middle">sentiment</text><text class="dg-s" x="356.25" y="69" text-anchor="middle">−1 to +1</text></g><path class="dg-line draw d4" pathLength="1" d="M467 54h21"/><path class="dg-head" d="M493 54l-8-4.5v9z"/><g class="fade d5"><rect class="dg-box" x="495" y="8" width="217.5" height="92" rx="8"/><text class="dg-t" x="603.75" y="51" text-anchor="middle">daily signal</text><text class="dg-s" x="603.75" y="69" text-anchor="middle">company × day</text></g><path class="dg-line draw d6" pathLength="1" d="M714.5 54h21"/><path class="dg-head" d="M740.5 54l-8-4.5v9z"/><g class="fade d7 dg-hot"><rect class="dg-box" x="742.5" y="8" width="217.5" height="92" rx="8"/><text class="dg-t" x="851.25" y="43" text-anchor="middle">backtest</text><text class="dg-s" x="851.25" y="61" text-anchor="middle">four trading</text><text class="dg-s" x="851.25" y="77" text-anchor="middle">times</text></g></svg><svg class="dg tall" viewBox="-1 -1 342 352" role="img" aria-label="Articles from five sources get a sentiment score, become one signal per company per day, and are backtested at four trading times."><g class="fade d1"><rect class="dg-box" x="0" y="4" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="34" text-anchor="middle">articles</text><text class="dg-s" x="170" y="52" text-anchor="middle">five sources</text></g><path class="dg-line draw d2" pathLength="1" d="M170 72v16"/><path class="dg-head" d="M170 94l-4.5-8h9z"/><g class="fade d3"><rect class="dg-box" x="0" y="96" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="126" text-anchor="middle">sentiment</text><text class="dg-s" x="170" y="144" text-anchor="middle">−1 to +1</text></g><path class="dg-line draw d4" pathLength="1" d="M170 164v16"/><path class="dg-head" d="M170 186l-4.5-8h9z"/><g class="fade d5"><rect class="dg-box" x="0" y="188" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="218" text-anchor="middle">daily signal</text><text class="dg-s" x="170" y="236" text-anchor="middle">company × day</text></g><path class="dg-line draw d6" pathLength="1" d="M170 256v16"/><path class="dg-head" d="M170 278l-4.5-8h9z"/><g class="fade d7 dg-hot"><rect class="dg-box" x="0" y="280" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="310" text-anchor="middle">backtest</text><text class="dg-s" x="170" y="328" text-anchor="middle">four trading times</text></g></svg></div><figcaption>News to signal</figcaption></figure>
+      <ol class="steps-list"><li><p>Five sources are merged, cleaned and deduplicated.</p></li><li><p>Qwen3-4B gives each article one score from −1 to +1. Eight rules tag the event type.</p></li><li><p>Articles become one signal per company per day.</p></li><li><p>Each day, the test buys the top fifth by news tone and sells the bottom fifth.</p></li><li><p>The same test runs at four trading times, with costs and split halves.</p></li></ol>
+  </section>
+
+<section class="sim" aria-labelledby="demo" data-demo="signals" data-src="/demos/news-signals.json">
+  <h2 id="demo">Move the trade, add the costs</h2><p class="muted">Daily results from the repository, added up. This page downloads no prices.</p>
+  <div class="stage"><noscript><p>The experiment needs JavaScript. The results on the page do not.</p></noscript></div>
+</section>
+
+  <section aria-labelledby="results">
+    <h2 id="results">Results</h2>
+<p>The strength of this project is the check. One timing test turned a significant result into a leak.</p>    <div class="metrics"><div class="metric"><p class="value">2.16</p><p class="label">t-statistic, close to next close</p><p class="caveat">The original test. 154 trading days, before costs.</p></div>
+<div class="metric"><p class="value">3.47</p><p class="label">t-statistic, close to next open</p><p class="caveat">Articles have no clock time, so news after the close leaks in.</p></div>
+<div class="metric"><p class="value">−0.68</p><p class="label">t-statistic, next open to close</p><p class="caveat">The first trade surely after the news. 154 trading days.</p></div>
+<div class="metric"><p class="value">1.05</p><p class="label">t-statistic with a 2 bp cost</p><p class="caveat">Original timing, 2 bp per trade. At 5 bp: −0.62.</p></div>
+</div>
+    <figure class="figure chart">
+      <p class="fig-title">The whole gain comes overnight</p>
+      <svg class="wide" viewBox="0 0 720 232" role="img" aria-label="Bar chart of t-statistics by trading time. Close to next close: 2.16. Close to next open: 3.47. Next open to close: −0.68. One day later: −2.28."><path class="grid" d="M200 6V182"/><text class="" x="200" y="200" text-anchor="middle">−3</text><path class="grid" d="M267.429 6V182"/><text class="" x="267.429" y="200" text-anchor="middle">−2</text><path class="grid" d="M334.857 6V182"/><text class="" x="334.857" y="200" text-anchor="middle">−1</text><path class="grid" d="M402.286 6V182"/><text class="" x="402.286" y="200" text-anchor="middle">0</text><path class="grid" d="M469.714 6V182"/><text class="" x="469.714" y="200" text-anchor="middle">1</text><path class="grid" d="M537.143 6V182"/><text class="" x="537.143" y="200" text-anchor="middle">2</text><path class="grid" d="M604.571 6V182"/><text class="" x="604.571" y="200" text-anchor="middle">3</text><path class="grid" d="M672 6V182"/><text class="" x="672" y="200" text-anchor="middle">4</text><text class="" x="402.286" y="224" text-anchor="middle">t-statistic of the daily long-short result</text><text class="val" x="188" y="24" text-anchor="end">Close to next close</text><text class="" x="188" y="40" text-anchor="end">the original test</text><path class="m-context" d="M402.286 14H543.931Q547.931 14 547.931 18V32Q547.931 36 543.931 36H402.286Z" data-tip="Close to next close: t = 2.16, mean +15.5 bp a day, 56.5% days with a gain"/><text class="val" x="555.931" y="30" text-anchor="start">2.16</text><text class="val" x="188" y="68" text-anchor="end">Close to next open</text><path class="m-context" d="M402.286 58H632.263Q636.263 58 636.263 62V76Q636.263 80 632.263 80H402.286Z" data-tip="Close to next open: t = 3.47, mean +19.0 bp a day, 61.7% days with a gain"/><text class="val" x="644.263" y="74" text-anchor="start">3.47</text><text class="val" x="188" y="112" text-anchor="end">Next open to close</text><text class="" x="188" y="128" text-anchor="end">first trade surely after the news</text><path class="m-accent" d="M402.286 102H360.434Q356.434 102 356.434 106V120Q356.434 124 360.434 124H402.286Z" data-tip="Next open to close: t = −0.68, mean −3.8 bp a day, 48.7% days with a gain"/><text class="val" x="348.434" y="118" text-anchor="end">−0.68</text><text class="val" x="188" y="156" text-anchor="end">One day later</text><path class="m-context" d="M402.286 146H252.549Q248.549 146 248.549 150V164Q248.549 168 252.549 168H402.286Z" data-tip="One day later: t = −2.28, mean −13.8 bp a day, 39.0% days with a gain"/><text class="val" x="240.549" y="162" text-anchor="end">−2.28</text><path class="zero" d="M402.286 6V182"/></svg><svg class="narrow" viewBox="0 0 340 312" role="img" aria-label="Bar chart of t-statistics by trading time. Close to next close: 2.16. Close to next open: 3.47. Next open to close: −0.68. One day later: −2.28."><path class="grid" d="M34 6V262"/><text class="" x="34" y="280" text-anchor="middle">−3</text><path class="grid" d="M72.8571 6V262"/><text class="" x="72.8571" y="280" text-anchor="middle">−2</text><path class="grid" d="M111.714 6V262"/><text class="" x="111.714" y="280" text-anchor="middle">−1</text><path class="grid" d="M150.571 6V262"/><text class="" x="150.571" y="280" text-anchor="middle">0</text><path class="grid" d="M189.429 6V262"/><text class="" x="189.429" y="280" text-anchor="middle">1</text><path class="grid" d="M228.286 6V262"/><text class="" x="228.286" y="280" text-anchor="middle">2</text><path class="grid" d="M267.143 6V262"/><text class="" x="267.143" y="280" text-anchor="middle">3</text><path class="grid" d="M306 6V262"/><text class="" x="306" y="280" text-anchor="middle">4</text><text class="" x="150.571" y="304" text-anchor="middle">t-statistic of the daily long-short result</text><text class="val" x="0" y="24" text-anchor="start">Close to next close</text><path class="m-context" d="M150.571 32H230.503Q234.503 32 234.503 36V50Q234.503 54 230.503 54H150.571Z" data-tip="Close to next close: t = 2.16, mean +15.5 bp a day, 56.5% days with a gain"/><text class="val" x="242.503" y="48" text-anchor="start">2.16</text><text class="val" x="0" y="88" text-anchor="start">Close to next open</text><path class="m-context" d="M150.571 96H281.406Q285.406 96 285.406 100V114Q285.406 118 281.406 118H150.571Z" data-tip="Close to next open: t = 3.47, mean +19.0 bp a day, 61.7% days with a gain"/><text class="val" x="293.406" y="112" text-anchor="start">3.47</text><text class="val" x="0" y="152" text-anchor="start">Next open to close</text><path class="m-accent" d="M150.571 160H128.149Q124.149 160 124.149 164V178Q124.149 182 128.149 182H150.571Z" data-tip="Next open to close: t = −0.68, mean −3.8 bp a day, 48.7% days with a gain"/><text class="val" x="116.149" y="176" text-anchor="end">−0.68</text><text class="val" x="0" y="216" text-anchor="start">One day later</text><path class="m-context" d="M150.571 224H65.9771Q61.9771 224 61.9771 228V242Q61.9771 246 65.9771 246H150.571Z" data-tip="One day later: t = −2.28, mean −13.8 bp a day, 39.0% days with a gain"/><text class="val" x="53.9771" y="240" text-anchor="end">−2.28</text><path class="zero" d="M150.571 6V262"/></svg>
+      <figcaption>154 trading days, 2026-01-02 to 2026-08-13. Each day: long the top fifth by news tone, short the bottom fifth.</figcaption>
+    </figure>
+    <div class="scroll results-table" tabindex="0" role="region" aria-label="Results table"><table>
+      <thead><tr><th scope="col">Position held</th><th scope="col">Mean per day</th><th scope="col">t-statistic</th><th scope="col">Days with a gain</th></tr></thead>
+      <tbody><tr><th scope="row">Close of the news day to next close</th><td>+15.5 bp</td><td>2.16</td><td>56.5%</td></tr><tr><th scope="row">Close of the news day to next open</th><td>+19.0 bp</td><td>3.47</td><td>61.7%</td></tr><tr class="hot"><th scope="row">Next open to next close</th><td>−3.8 bp</td><td>−0.68</td><td>48.7%</td></tr><tr><th scope="row">One day later, close to close</th><td>−13.8 bp</td><td>−2.28</td><td>39.0%</td></tr></tbody>
+    </table></div>
+  </section>
+
+
+  <aside class="finding" aria-label="What to remember"><p class="kicker">What to remember</p><p class="big">Close to close, the signal looks strong (t = 2.16). Traded at the next open, when you could act, it is gone (t = −0.68).</p></aside>
+
+
+  <div class="two-col">
+    <aside class="limits" aria-label="Limits"><h2>Limits</h2><ul><li>154 days in one market period is a small sample.</li><li>Articles have a date but no clock time.</li><li>Weights, prompt and model were chosen on these same days.</li><li>The company list is one snapshot, so past members are missing.</li><li>9 of 505 companies have no prices today.</li><li>A backtest is not a forecast or investment advice.</li></ul></aside>
+
+    <aside class="sowhat" aria-label="What comes next"><h2>What comes next</h2><ul><li>Collect publication times. Without them, the main question stays open.</li><li>Fix the prompt and weights, then test them on new days.</li></ul></aside>
+
+  </div>
+  <p class="code-line"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><a href="https://github.com/estherkadosh/news-signals-Esther" rel="noopener">github.com/estherkadosh/news-signals-Esther</a> <span class="badge">Rerun from the repository data</span></p>
+  </div>
+
+  <nav class="pager" aria-label="More exhibits">
+<a href="/projects/search/llm-rerank-eval"><span class="dir"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Previous exhibit</span>Does an LLM reranker put the right ticket in the top five?</a></nav>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>© 2026 Esther Kadosh</p>
+    <ul>
+      <li><a href="mailto:esther.kadosh@mail.huji.ac.il"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Email</a></li>
+      <li><a href="https://github.com/estherkadosh" rel="me noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/esther-kadosh-942377199" rel="me noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a></li>
+      <li><a href="/credits">Credits</a></li>
+    </ul>
+  </div>
+<div class="robots" aria-hidden="true">
+  <svg class="robot r1" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+
+  <div class="pair"><svg class="robot r2" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+<svg class="robot r3 watchdog" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+<path class="scan" d="M5 13.5 L-14 7 L-14 20 Z"/></svg>
+</div>
+  <svg class="robot r4" width="26" height="36" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js")</script>
+<title>Does an LLM reranker put the right ticket in the top five? · See the Art in Data · Esther Kadosh</title>
+<meta name="description" content="Ranks Hebrew support tickets with BM25, reranks them with an LLM, and measures the gain.">
+<link rel="canonical" href="https://estherkadosh.github.io/projects/search/llm-rerank-eval">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="See the Art in Data">
+<meta property="og:title" content="Does an LLM reranker put the right ticket in the top five? · See the Art in Data · Esther Kadosh">
+<meta property="og:description" content="Ranks Hebrew support tickets with BM25, reranks them with an LLM, and measures the gain.">
+<meta property="og:url" content="https://estherkadosh.github.io/projects/search/llm-rerank-eval">
+<meta property="og:image" content="https://estherkadosh.github.io/static/img/og/project-llm-rerank-eval.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0A14">
+<link rel="icon" href="/static/img/favicon.svg?v=60578d095e" type="image/svg+xml">
+<link rel="icon" href="/static/img/favicon-32.png?v=708410d641" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
+<link rel="preload" href="/static/fonts/fraunces.woff2?v=cd65e5abba" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/inter.woff2?v=d9a7e97d1e" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/site.css?v=e716577ff7">
+<script src="/static/js/site.js?v=2780bf6938" defer></script>
+<script src="/static/js/demos.js?v=390c645939" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "llm-rerank-eval", "description": "Ranks Hebrew support tickets with BM25, reranks them with an LLM, and measures the gain.", "codeRepository": "https://github.com/estherkadosh/llm-rerank-eval", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist, ML & AI Developer & Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}}</script>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">
+    <svg class="mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+<rect x="1" y="1" width="8" height="8" rx="2.2" class="o"/><rect x="11" y="1" width="8" height="8" rx="2.2" class="o"/><rect x="21" y="1" width="8" height="8" rx="2.2" class="w"/><rect x="1" y="11" width="8" height="8" rx="2.2" class="o"/><rect x="11" y="11" width="8" height="8" rx="2.2" class="c"/><rect x="21" y="11" width="8" height="8" rx="2.2" class="o"/><rect x="1" y="21" width="8" height="8" rx="2.2" class="k"/><rect x="11" y="21" width="8" height="8" rx="2.2" class="o"/><rect x="21" y="21" width="8" height="8" rx="2.2" class="o"/>    </svg><span>See the <em>Art</em> in Data</span></a>
+  <nav aria-label="Main"><ul>
+    <li><a href="/projects" aria-current="true">Projects</a></li>
+    <li><a href="/lab">Lab</a></li>
+    <li><a href="/essays">Essays</a></li>
+    <li><a href="/cv">CV</a></li>
+  </ul></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<article class="wrap paper-wrap">
+  <header class="page-head">
+    <div class="head-text">
+      <p class="kicker"><a href="/projects#g-search">Search and retrieval</a> · llm-rerank-eval</p>
+      <h1>Does an LLM reranker put the right ticket in the top five?</h1>
+      <p class="lede">Ranks Hebrew support tickets with BM25, reranks them with an LLM, and measures the gain.</p>
+      <p class="byline">By Esther Kadosh</p>
+
+      <p class="actions">
+        <a class="btn secondary" href="https://github.com/estherkadosh/llm-rerank-eval" rel="noopener"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>Code on GitHub</a>
+      </p>
+    </div>
+    <figure class="painting tone-green-center head-art"><div class="frame"><img src="/static/img/art/green-center-full-720.webp" srcset="/static/img/art/green-center-full-400.webp 400w, /static/img/art/green-center-full-720.webp 720w, /static/img/art/green-center-full-1200.webp 1200w, /static/img/art/green-center-full-1680.webp 1680w" sizes="(min-width: 900px) 380px, 80vw"
+ width="1686" height="1570" alt="A green shape sits in the middle of crossing lines and patches of red, blue, ochre and white." fetchpriority="high" decoding="async"></div>
+<figcaption><a href="https://www.artic.edu/artworks/8987/painting-with-green-center" rel="noopener">Vasily Kandinsky, <i>Painting with Green Center</i>, 1913</a>. The Art Institute of Chicago, CC0.</figcaption></figure>
+
+  </header>
+
+  <div class="paper article">
+  <section class="abstract" aria-labelledby="abstract">
+    <h2 id="abstract">Abstract</h2>
+<dl class="tldr"><dt>Problem</dt><dd>Keyword search misses rephrased Hebrew complaints, and readers see only five results.</dd><dt>What I built</dt><dd>A two-stage pipeline, BM25 then an LLM reranker, scored against a hand-labelled gold set.</dd><dt>Result</dt><dd>Recall@5 rose from 0.783 to 1.000 with 15 candidates (10 queries, 21 tickets, 3 runs). <span class="badge">Rerun 3 times on 2026-12-15</span></dd><dt>Stack</dt><dd>Python, rank-bm25, OpenAI API, Streamlit, pytest</dd></dl>  </section>
+
+
+  <section aria-labelledby="method">
+    <h2 id="method">Method</h2>
+    <figure class="figure diagram"><div class="panel-in"><svg class="dg wide" viewBox="-1 -1 962 166" role="img" aria-label="BM25 ranks all 21 tickets. The top N go to an LLM, which returns ticket IDs in order. Only real candidate IDs are accepted. A broken reply keeps the BM25 order and is counted. Recall@5 and MRR@5 score the result."><g class="fade d1"><rect class="dg-box" x="0" y="8" width="135" height="92" rx="8"/><text class="dg-t" x="67.5" y="51" text-anchor="middle">tickets</text><text class="dg-s" x="67.5" y="69" text-anchor="middle">21, in Hebrew</text></g><path class="dg-line draw d2" pathLength="1" d="M137 54h21"/><path class="dg-head" d="M163 54l-8-4.5v9z"/><g class="fade d3"><rect class="dg-box" x="165" y="8" width="135" height="92" rx="8"/><text class="dg-t" x="232.5" y="51" text-anchor="middle">BM25</text><text class="dg-s" x="232.5" y="69" text-anchor="middle">ranks all</text></g><path class="dg-line draw d4" pathLength="1" d="M302 54h21"/><path class="dg-head" d="M328 54l-8-4.5v9z"/><g class="fade d5"><rect class="dg-box" x="330" y="8" width="135" height="92" rx="8"/><text class="dg-t" x="397.5" y="51" text-anchor="middle">top N</text><text class="dg-s" x="397.5" y="69" text-anchor="middle">N = 5, 10, 15</text></g><path class="dg-line draw d6" pathLength="1" d="M467 54h21"/><path class="dg-head" d="M493 54l-8-4.5v9z"/><g class="fade d7 dg-hot"><rect class="dg-box" x="495" y="8" width="135" height="92" rx="8"/><text class="dg-t" x="562.5" y="51" text-anchor="middle">LLM rerank</text><text class="dg-s" x="562.5" y="69" text-anchor="middle">returns IDs</text></g><path class="dg-line draw d8" pathLength="1" d="M632 54h21"/><path class="dg-head" d="M658 54l-8-4.5v9z"/><g class="fade d9"><rect class="dg-box" x="660" y="8" width="135" height="92" rx="8"/><text class="dg-t" x="727.5" y="51" text-anchor="middle">check</text><text class="dg-s" x="727.5" y="69" text-anchor="middle">real IDs only</text></g><path class="dg-line draw d10" pathLength="1" d="M797 54h21"/><path class="dg-head" d="M823 54l-8-4.5v9z"/><g class="fade d11"><rect class="dg-box" x="825" y="8" width="135" height="92" rx="8"/><text class="dg-t" x="892.5" y="43" text-anchor="middle">score</text><text class="dg-s" x="892.5" y="61" text-anchor="middle">Recall@5</text><text class="dg-s" x="892.5" y="77" text-anchor="middle">MRR@5</text></g><path class="dg-dash fade d11" d="M727.5 102v24"/><path class="dg-head" d="M727.5 134l-4.5-8h9z"/><text class="dg-l" x="727.5" y="152" text-anchor="middle">broken reply: keep BM25 order, count it</text></svg><svg class="dg tall" viewBox="-1 -1 342 558" role="img" aria-label="BM25 ranks all 21 tickets. The top N go to an LLM, which returns ticket IDs in order. Only real candidate IDs are accepted. A broken reply keeps the BM25 order and is counted. Recall@5 and MRR@5 score the result."><g class="fade d1"><rect class="dg-box" x="0" y="4" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="34" text-anchor="middle">tickets</text><text class="dg-s" x="170" y="52" text-anchor="middle">21, in Hebrew</text></g><path class="dg-line draw d2" pathLength="1" d="M170 72v16"/><path class="dg-head" d="M170 94l-4.5-8h9z"/><g class="fade d3"><rect class="dg-box" x="0" y="96" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="126" text-anchor="middle">BM25</text><text class="dg-s" x="170" y="144" text-anchor="middle">ranks all</text></g><path class="dg-line draw d4" pathLength="1" d="M170 164v16"/><path class="dg-head" d="M170 186l-4.5-8h9z"/><g class="fade d5"><rect class="dg-box" x="0" y="188" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="218" text-anchor="middle">top N</text><text class="dg-s" x="170" y="236" text-anchor="middle">N = 5, 10, 15</text></g><path class="dg-line draw d6" pathLength="1" d="M170 256v16"/><path class="dg-head" d="M170 278l-4.5-8h9z"/><g class="fade d7 dg-hot"><rect class="dg-box" x="0" y="280" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="310" text-anchor="middle">LLM rerank</text><text class="dg-s" x="170" y="328" text-anchor="middle">returns IDs</text></g><path class="dg-line draw d8" pathLength="1" d="M170 348v16"/><path class="dg-head" d="M170 370l-4.5-8h9z"/><g class="fade d9"><rect class="dg-box" x="0" y="372" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="402" text-anchor="middle">check</text><text class="dg-s" x="170" y="420" text-anchor="middle">real IDs only</text></g><path class="dg-line draw d10" pathLength="1" d="M170 440v16"/><path class="dg-head" d="M170 462l-4.5-8h9z"/><g class="fade d11"><rect class="dg-box" x="0" y="464" width="340" height="66" rx="8"/><text class="dg-t" x="170" y="494" text-anchor="middle">score</text><text class="dg-s" x="170" y="512" text-anchor="middle">Recall@5 MRR@5</text></g><text class="dg-l" x="0" y="550" text-anchor="start">broken reply: keep BM25 order, count it</text></svg></div><figcaption>Two-stage retrieval</figcaption></figure>
+      <ol class="steps-list"><li><p>BM25 scores all 21 tickets against the query. It matches words, not meaning.</p></li><li><p>The top N go to the model, which returns ticket IDs in order. Only real candidate IDs count.</p></li><li><p>A broken reply falls back to the BM25 order and is counted.</p></li><li><p>Recall@5 asks whether the relevant tickets reach the top five. MRR@5 asks how high the first one is.</p></li></ol>
+  </section>
+
+<section class="sim" aria-labelledby="demo" data-demo="rerank" data-src="/demos/llm-rerank-eval.json">
+  <h2 id="demo">Move the cut-off and watch one query</h2><p class="muted">Saved rankings from run 1. The labels are short English topics. The tickets themselves are in Hebrew.</p>
+  <div class="stage"><noscript><p>The experiment needs JavaScript. The results on the page do not.</p></noscript></div>
+</section>
+
+  <section aria-labelledby="results">
+    <h2 id="results">Results</h2>
+    <div class="metrics"><div class="metric"><p class="value">1.000</p><p class="label">Recall@5 after reranking 15 candidates</p><p class="caveat">BM25 alone: 0.783. 10 queries, 21 tickets.</p></div>
+<div class="metric"><p class="value">1.000</p><p class="label">MRR@5 after reranking</p><p class="caveat">BM25 alone: 0.767. The same at N = 5, 10 and 15.</p></div>
+<div class="metric"><p class="value">3 of 3</p><p class="label">Runs with identical scores</p><p class="caveat">90 model calls, gpt-6-luna, temperature 0, no fallbacks.</p></div>
+</div>
+    <figure class="figure chart">
+      <p class="fig-title">Recall@5 grows with the candidate pool</p>
+      <p class="legend" aria-hidden="true"><span><i class="k-ref"></i>BM25 alone</span><span><i class="k-accent"></i>After LLM rerank</span></p><svg class="wide" viewBox="0 0 720 280" role="img" aria-label="Line chart. Recall@5 after reranking is 0.783, 0.900, 1.000 for N = 5, 10 and 15. BM25 alone stays at 0.783."><path class="grid" d="M40 230H602"/><text class="" x="32" y="234" text-anchor="end">0.6</text><path class="grid" d="M40 175.5H602"/><text class="" x="32" y="179.5" text-anchor="end">0.7</text><path class="grid" d="M40 121H602"/><text class="" x="32" y="125" text-anchor="end">0.8</text><path class="grid" d="M40 66.5H602"/><text class="" x="32" y="70.5" text-anchor="end">0.9</text><path class="grid" d="M40 12H602"/><text class="" x="32" y="16" text-anchor="end">1.0</text><text class="" x="48" y="250" text-anchor="middle">N = 5</text><text class="" x="321" y="250" text-anchor="middle">N = 10</text><text class="" x="594" y="250" text-anchor="middle">N = 15</text><text class="" x="321" y="274" text-anchor="middle">Candidates sent to the reranker</text><path class="ref" d="M40 130.265H602"/><path class="l-accent" d="M48 130.265 L321 66.5 L594 12"/><circle class="dot" cx="48" cy="130.265" r="5" data-tip="N = 5: Recall@5 0.783, BM25 alone 0.783"/><circle class="dot" cx="321" cy="66.5" r="5" data-tip="N = 10: Recall@5 0.900, BM25 alone 0.783"/><circle class="dot" cx="594" cy="12" r="5" data-tip="N = 15: Recall@5 1.000, BM25 alone 0.783"/><text class="" x="614" y="134.265" text-anchor="start">BM25 alone 0.783</text><text class="val" x="614" y="16" text-anchor="start">Reranked 1.000</text></svg><svg class="narrow" viewBox="0 0 340 280" role="img" aria-label="Line chart. Recall@5 after reranking is 0.783, 0.900, 1.000 for N = 5, 10 and 15. BM25 alone stays at 0.783."><path class="grid" d="M40 230H320"/><text class="" x="32" y="234" text-anchor="end">0.6</text><path class="grid" d="M40 175.5H320"/><text class="" x="32" y="179.5" text-anchor="end">0.7</text><path class="grid" d="M40 121H320"/><text class="" x="32" y="125" text-anchor="end">0.8</text><path class="grid" d="M40 66.5H320"/><text class="" x="32" y="70.5" text-anchor="end">0.9</text><path class="grid" d="M40 12H320"/><text class="" x="32" y="16" text-anchor="end">1.0</text><text class="" x="48" y="250" text-anchor="middle">N = 5</text><text class="" x="180" y="250" text-anchor="middle">N = 10</text><text class="" x="312" y="250" text-anchor="middle">N = 15</text><text class="" x="180" y="274" text-anchor="middle">Candidates sent to the reranker</text><path class="ref" d="M40 130.265H320"/><path class="l-accent" d="M48 130.265 L180 66.5 L312 12"/><circle class="dot" cx="48" cy="130.265" r="5" data-tip="N = 5: Recall@5 0.783, BM25 alone 0.783"/><circle class="dot" cx="180" cy="66.5" r="5" data-tip="N = 10: Recall@5 0.900, BM25 alone 0.783"/><circle class="dot" cx="312" cy="12" r="5" data-tip="N = 15: Recall@5 1.000, BM25 alone 0.783"/><text class="" x="312" y="148.265" text-anchor="end">BM25 0.783</text><text class="val" x="302" y="16" text-anchor="end">1.000</text></svg>
+      <figcaption>10 queries over 21 tickets, mean of 3 runs, gpt-6-luna, 2026-12-15. The dashed line is BM25 alone.</figcaption>
+    </figure>
+    <div class="scroll results-table" tabindex="0" role="region" aria-label="Results table"><table>
+      <thead><tr><th scope="col">Candidates</th><th scope="col">Recall@5, BM25</th><th scope="col">Recall@5, best possible</th><th scope="col" class="hot">Recall@5, reranked</th><th scope="col">MRR@5, BM25</th><th scope="col" class="hot">MRR@5, reranked</th></tr></thead>
+      <tbody><tr><th scope="row">5</th><td>0.783</td><td>0.783</td><td class="hot">0.783</td><td>0.767</td><td class="hot">1.000</td></tr><tr><th scope="row">10</th><td>0.783</td><td>0.900</td><td class="hot">0.900</td><td>0.767</td><td class="hot">1.000</td></tr><tr><th scope="row">15</th><td>0.783</td><td>1.000</td><td class="hot">1.000</td><td>0.767</td><td class="hot">1.000</td></tr></tbody>
+    </table></div>
+  </section>
+
+
+  <aside class="finding" aria-label="What to remember"><p class="kicker">What to remember</p><p class="big">Reranking 15 BM25 candidates raised Recall@5 from 0.783 to 1.000, on 10 queries.</p></aside>
+
+
+  <div class="two-col">
+    <aside class="limits" aria-label="Limits"><h2>Limits</h2><ul><li>With 15 candidates, the model reads 71% of the collection.</li><li>Some relevant tickets scored zero in BM25 and entered by list order.</li><li>One annotator labelled the gold set in one pass.</li><li>10 queries show the shape of the effect, not its size.</li><li>The reranker cannot add a ticket that BM25 did not hand over.</li></ul></aside>
+
+    <aside class="sowhat" aria-label="What comes next"><h2>What comes next</h2><ul><li>A collection where 15 candidates are a small slice.</li><li>A second annotator, with agreement reported next to the score.</li><li>Embeddings as a second first stage, for tickets BM25 scores at zero.</li></ul></aside>
+
+  </div>
+  <p class="code-line"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><a href="https://github.com/estherkadosh/llm-rerank-eval" rel="noopener">github.com/estherkadosh/llm-rerank-eval</a> <span class="badge">Rerun 3 times on 2026-12-15</span></p>
+  </div>
+
+  <nav class="pager" aria-label="More exhibits">
+<a href="/projects/search/cv-search-rag"><span class="dir"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Previous exhibit</span>Can a CV search answer only from what the CVs say?</a><a class="next" href="/projects/markets/news-signals"><span class="dir">Next exhibit<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>Does news sentiment predict tomorrow’s returns?</a></nav>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>© 2026 Esther Kadosh</p>
+    <ul>
+      <li><a href="mailto:esther.kadosh@mail.huji.ac.il"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Email</a></li>
+      <li><a href="https://github.com/estherkadosh" rel="me noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/esther-kadosh-942377199" rel="me noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a></li>
+      <li><a href="/credits">Credits</a></li>
+    </ul>
+  </div>
+<div class="robots" aria-hidden="true">
+  <svg class="robot r1" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+
+  <div class="pair"><svg class="robot r2" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+<svg class="robot r3 watchdog" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+<path class="scan" d="M5 13.5 L-14 7 L-14 20 Z"/></svg>
+</div>
+  <svg class="robot r4" width="26" height="36" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+
+</div></footer>
+</body>
+</html>
