@@ -259,6 +259,7 @@ thead th { font: 600 var(--t-13)/1.4 var(--mono); color: var(--muted); }
 .chart .l-accent { stroke: var(--warm); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .chart .dot { fill: var(--warm); stroke: var(--surface); stroke-width: 2; }
 .chart .dot.ctx { fill: var(--context); }
+.chart .dot.sub { fill: var(--teal); }
 .chart .l-context { stroke: var(--context); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .chart .hit { fill: transparent; cursor: default; }
 .chart .band { fill: var(--warm); opacity: .2; }
@@ -269,6 +270,7 @@ thead th { font: 600 var(--t-13)/1.4 var(--mono); color: var(--muted); }
 .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .legend .k-accent { background: var(--warm); }
 .legend .k-context { background: var(--context); }
+.legend .k-sub { background: var(--teal); }
 .legend .k-band { background: var(--warm); opacity: .35; }
 .legend .k-ref { height: 0; border-top: 2px dashed var(--faint); border-radius: 0; width: 18px; }
 /* 16a Stock map: three sector families, validated for colour-blind separation on the surface */
@@ -332,6 +334,9 @@ mark { background: var(--accent-soft); color: inherit; font-weight: 600; border-
 .plot text { font: 400 12px var(--sans); fill: var(--muted); }
 .plot text.on { fill: var(--text); font-weight: 600; }
 .plot .hair { stroke: var(--faint); }
+.plot .fl { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.plot .f-sub { stroke: var(--teal); } .plot .f-rec { stroke: var(--warm); } .plot .f-pre { stroke: var(--violet); }
+.plot .floor { stroke: var(--muted); stroke-dasharray: 4 4; }
 .plot .pt { fill: var(--warm); stroke: var(--surface); stroke-width: 2; }
 .tip { position: absolute; top: 0; left: 0; pointer-events: none; background: var(--text); color: var(--bg); padding: var(--s2) var(--s3); border-radius: 8px; font-size: var(--t-14); line-height: 1.5; white-space: nowrap; }
 .tip b { font-weight: 600; }

@@ -275,8 +275,81 @@ function signals(stage, data) {
   }).observe(plot);
 }
 
-// 6- Start each demo when it comes near the screen
-const DEMOS = { rerank, rag, loop, signals };
+// 6- earnings-call-filter: move the threshold, count what is kept and what is skipped
+function cut(y, p, thr) {
+  let tp = 0, fn = 0, fp = 0, tn = 0;
+  y.forEach((v, i) => {
+    const flag = p[i] >= thr;
+    if (v === 1) { if (flag) tp += 1; else fn += 1; } else if (flag) fp += 1; else tn += 1;
+  });
+  const r = (a, b) => (b ? a / b : 0);
+  return { tp, fn, fp, tn, subRecall: r(tn, tn + fp), bpRecall: r(tp, tp + fn), bpPrecision: r(tp, tp + fp), skipped: r(tp + fp, y.length) };
+}
+
+function filter(stage, data) {
+  const state = { thr: data.thr };
+  const grid = [];
+  for (let k = 5; k <= 94; k += 1) grid.push(k / 100);
+  const curves = grid.map((g) => cut(data.y, data.p, g));
+  const LINES = [["subRecall", "real content kept", "f-sub", "k-sub"], ["bpRecall", "boilerplate caught", "f-rec", "k-accent"], ["bpPrecision", "flags that are right", "f-pre", "k-sen"]];
+  let W = 900, R = 150;
+  const H = 320, L = 48, T = 14, B = 34;
+  const keys = el("p", { class: "legend", "aria-hidden": "true" }, ...LINES.map(([, name, , k]) => el("span", {}, el("i", { class: k }), name)),
+    el("span", {}, el("i", { class: "k-ref" }), "96% floor"));
+  const plot = el("div", { class: "plot" });
+  const out = el("dl", { class: "stats", "aria-live": "polite" });
+  const note = el("p", { class: "verdict" });
+  const table = el("details", {});
+  const pct = (v) => `${(100 * v).toFixed(1)}%`;
+
+  function draw() {
+    W = Math.max(300, Math.min(1000, plot.clientWidth || 900));
+    const wide = W >= 560; // phones: the legend names the lines
+    R = wide ? 150 : 14;
+    const x = (g) => L + ((g - 0.05) / 0.89) * (W - L - R);
+    const y = (v) => T + (1 - v) * (H - T - B);
+    const c = cut(data.y, data.p, state.thr);
+    const art = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Three rates against the threshold. At ${state.thr.toFixed(2)}, ${pct(c.subRecall)} of real content is kept and ${pct(c.bpRecall)} of boilerplate is caught.` });
+    for (const v of [0, 0.25, 0.5, 0.75, 1]) art.append(svg("path", { class: "axis", d: `M${L} ${y(v)}H${W - R}` }), svg("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, `${v * 100}%`));
+    for (const g of wide ? [0.1, 0.3, 0.5, 0.7, 0.9] : [0.1, 0.5, 0.9]) art.append(svg("text", { x: x(g), y: H - 8, "text-anchor": "middle" }, g.toFixed(1)));
+    art.append(svg("path", { class: "floor", d: `M${L} ${y(data.floor)}H${W - R}` }));
+    const ends = LINES.map(([k, name, cls]) => ({ k, name, cls, y: y(curves.at(-1)[k]) })).sort((a, b) => a.y - b.y);
+    ends.forEach((e, i) => { if (i && e.y - ends[i - 1].y < 16) e.y = ends[i - 1].y + 16; });
+    for (const e of ends) {
+      art.append(svg("path", { class: `fl ${e.cls}`, d: `M${curves.map((v, i) => `${x(grid[i]).toFixed(1)} ${y(v[e.k]).toFixed(1)}`).join("L")}` }));
+      if (wide) art.append(svg("text", { x: W - R + 8, y: e.y + 4 }, e.name));
+    }
+    art.append(svg("path", { class: "hair", d: `M${x(state.thr)} ${T}V${H - B}` }));
+    plot.replaceChildren(art);
+    const real = c.tn + c.fp, bp = c.tp + c.fn;
+    out.replaceChildren(stat(`${c.tn} of ${real}`, "Real sentences kept"), stat(`${c.tp} of ${bp}`, "Boilerplate caught"), stat(pct(c.skipped), "Share of the text skipped"));
+    note.textContent = c.subRecall >= data.floor
+      ? `Above the ${pct(data.floor)} floor. ${c.fp} real ${c.fp === 1 ? "sentence is" : "sentences are"} lost, and ${c.fn} stock ${c.fn === 1 ? "phrase stays" : "phrases stay"} in.`
+      : `Below the ${pct(data.floor)} floor: ${c.fp} real sentences would be lost.`;
+    const open = table.open;
+    table.replaceChildren(el("summary", {}, "Show as a table"), el("table", {},
+      el("thead", {}, el("tr", {}, el("td", {}), el("th", { scope: "col" }, "Flagged as boilerplate"), el("th", { scope: "col" }, "Kept"))),
+      el("tbody", {}, el("tr", {}, el("th", { scope: "row" }, "Boilerplate (gold label)"), el("td", {}, String(c.tp)), el("td", {}, String(c.fn))),
+        el("tr", {}, el("th", { scope: "row" }, "Real content (gold label)"), el("td", {}, String(c.fp)), el("td", {}, String(c.tn))))));
+    table.open = open;
+  }
+
+  const label = el("label", { class: "label", for: "thr" }, `Threshold: ${state.thr.toFixed(2)}`);
+  const range = el("input", { type: "range", id: "thr", min: "5", max: "94", step: "1", value: String(Math.round(100 * state.thr)),
+    oninput: (e) => { state.thr = Number(e.target.value) / 100; label.textContent = `Threshold: ${state.thr.toFixed(2)}`; draw(); } });
+  const reset = el("button", { type: "button", class: "btn secondary", onclick: () => { state.thr = data.thr; range.value = String(Math.round(100 * data.thr)); label.textContent = `Threshold: ${state.thr.toFixed(2)}`; draw(); } }, "Back to the tuned value");
+  stage.replaceChildren(el("div", { class: "controls" }, el("div", { class: "field" }, label, range), reset), note, keys, plot, out, table);
+  draw();
+  let width = plot.clientWidth;
+  new ResizeObserver(() => {
+    if (Math.abs(plot.clientWidth - width) < 8) return;
+    width = plot.clientWidth;
+    draw();
+  }).observe(plot);
+}
+
+// 7- Start each demo when it comes near the screen
+const DEMOS = { rerank, rag, loop, signals, filter };
 async function start(section) {
   const stage = section.querySelector(".stage");
   try {
@@ -287,7 +360,8 @@ async function start(section) {
     stage.textContent = "The demo could not load. The results above do not depend on it.";
   }
 }
-document.querySelectorAll("[data-demo]").forEach((section) => {
+if (typeof module !== "undefined") module.exports = { cut }; // tests
+else document.querySelectorAll("[data-demo]").forEach((section) => {
   const near = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     near.disconnect();
