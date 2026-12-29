@@ -166,7 +166,7 @@ thead th { font: 600 var(--t-13)/1.4 var(--mono); color: var(--muted); }
 .page-head.plain { display: block; width: fit-content; max-width: min(100% + var(--s12), 52rem); }
 .page-head .head-text { display: grid; gap: var(--s4); }
 .page-head .lede, .page-head.plain .lede { font-size: var(--t-20); color: var(--muted); max-width: 44rem; line-height: 1.55; }
-.page-head.plain .lede { margin-top: var(--s4); }
+.page-head.plain .lede, .page-head.plain .actions { margin-top: var(--s4); }
 .page-head.plain { margin-top: clamp(2rem, 5vw, 4rem); margin-bottom: var(--s10); }
 @media (max-width: 55rem) { .page-head { grid-template-columns: minmax(0, 1fr); gap: var(--s6); } }
 .paper { background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: clamp(1.25rem, 4vw, 3.5rem); box-shadow: var(--shadow); }
