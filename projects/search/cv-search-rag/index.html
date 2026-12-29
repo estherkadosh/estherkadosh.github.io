@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=eedcfbe7d3">
+<link rel="stylesheet" href="/static/css/site.css?v=c214e04a18">
 <script src="/static/js/site.js?v=d156533a84" defer></script>
 <script src="/static/js/demos.js?v=499ddf355b" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "cv-search-rag", "description": "Answers questions about 5 CVs. Every citation is checked in code, or the reply is a fixed refusal.", "codeRepository": "https://github.com/estherkadosh/cv-search-rag", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist | ML & AI Developer | Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}}</script>
 </head>
@@ -50,7 +50,7 @@
       <p id="b-f14d9f" class="lede">Answers questions about 5 CVs. Every citation is checked in code, or the reply is a fixed refusal.</p>
       <p class="byline">By Esther Kadosh</p>
 
-      <div class="listen" hidden data-slug="cv-search-rag" data-engine="mp3" data-src="/static/audio/cv-search-rag.mp3?v=2bd91c8ccc80a136" data-js="/static/js/listen.js?v=77cd909fa4"><button type="button" class="btn secondary" data-listen aria-expanded="false">Listen · 5 min</button><a class="btn secondary" href="#questions">Questions</a></div>
+      <div class="listen" hidden data-slug="cv-search-rag" data-engine="mp3" data-src="/static/audio/cv-search-rag.mp3?v=f9aea8261bac98b4" data-js="/static/js/listen.js?v=77cd909fa4"><button type="button" class="btn secondary" data-listen aria-expanded="false">Listen · 5 min</button><a class="btn secondary" href="#questions">Questions</a></div>
       <p class="actions">
         <a class="btn secondary" href="https://github.com/estherkadosh/cv-search-rag" rel="noopener"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>Code on GitHub</a>
       </p>
@@ -93,7 +93,7 @@
       <thead><tr><th scope="col">Measure</th><th scope="col" class="hot">Similarity search</th><th scope="col">MMR</th></tr></thead>
       <tbody><tr><th scope="row">Passage with the answer retrieved</th><td class="hot">16 of 16</td><td>9 of 16</td></tr><tr><th scope="row">Correct answers</th><td class="hot">16 of 16</td><td>9 of 16</td></tr><tr><th scope="row">Refused although the answer is there</th><td class="hot">0 of 16</td><td>5 of 16</td></tr><tr><th scope="row">Correct refusals</th><td class="hot">7 of 8</td><td>8 of 8</td></tr></tbody>
     </table></div>
-  </section>
+<p id="b-8bb8b9" class="table-note">With a second model, gpt-6-luna, similarity search answers 16 of 16 and MMR 9 of 16.</p>  </section>
 
 
   <section aria-labelledby="further">
@@ -175,7 +175,7 @@
   </fieldset>
 
   <h3 id="ask-h">Ask your own question</h3>
-  <form class="ask" data-min="4.84" data-none="This article does not cover that.">
+  <form class="ask" data-min="4.88" data-none="This article does not cover that.">
     <label for="ask-q">Up to 300 characters. The closest passages of this article come back, not a written answer.</label>
     <textarea id="ask-q" name="q" maxlength="300" rows="2" required></textarea>
     <div class="ask-row"><button type="submit" class="btn secondary">Find passages</button><span class="ask-count" aria-hidden="true">0 / 300</span></div>

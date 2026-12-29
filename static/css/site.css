@@ -218,6 +218,7 @@ thead th { font: 600 var(--t-13)/1.4 var(--mono); color: var(--muted); }
 .results-table { border: 1px solid var(--border); border-radius: 14px; background: rgb(0 0 0 / .18); }
 .results-table th.hot, .results-table td.hot { color: var(--warm); font-weight: 600; }
 .results-table tr:last-child > * { border-bottom: 0; }
+.table-note { margin-top: var(--s3); font-size: var(--t-14, .875rem); color: var(--muted); }
 .figure { margin: var(--s8) 0 0; }
 .figure .panel-in { padding: var(--s6); border-radius: 14px; background: rgb(0 0 0 / .2); border: 1px solid var(--border); }
 .figure figcaption { margin-top: var(--s3); font-size: var(--t-14); color: var(--muted); max-width: var(--measure); }
