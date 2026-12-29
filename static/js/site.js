@@ -90,7 +90,7 @@ function stack(table) {
 }
 const unstacked = document.getElementsByTagName("table");  // live list, no query per change
 let queued = false;
-const restack = () => { queued = false; for (const t of unstacked) if (!t.classList.contains("stack")) stack(t); };
+const restack = () => { queued = false; for (const t of unstacked) if (!t.classList.contains("stack") && !t.hasAttribute("data-flat")) stack(t); };
 restack();
 new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(restack); } })
   .observe(document.querySelector("main") || document.body, { childList: true, subtree: true });

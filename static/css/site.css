@@ -514,42 +514,102 @@ details summary { cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--warm); }
 @media (max-width: 40rem) { .ef-view { grid-template-columns: 1fr; } .ef-grid { max-width: 320px; } }
 
-/* 15c- Market School game */
-.g-note { display: flex; gap: var(--s2); align-items: flex-start; color: var(--muted); font-size: var(--t-16); margin-top: var(--s3); }
-.g-note .icon { margin-top: .2em; color: var(--warm); }
-.g-bar { margin: var(--s6) 0 var(--s4); font: 600 var(--t-14) var(--mono); color: var(--muted); }
-.g-loading { color: var(--muted); }
-#lv-noise .stage { min-height: 22rem; }
-.g-level { margin-bottom: var(--s8); padding: var(--s6); border-radius: var(--radius); background: var(--panel); border: 1px solid var(--border); max-width: 860px; }
-.g-level h2 { margin-bottom: var(--s3); }
-.g-level h2:focus, .g-level h3:focus { outline: none; }
-.g-level .g-reveal { margin-top: var(--s6); padding-top: var(--s6); border-top: 1px solid var(--border); }
-.g-level .g-reveal h3 { margin-bottom: var(--s3); }
-.g-level .what p, .g-level .pts { margin-bottom: var(--s3); max-width: var(--measure); }
-.g-level .pts { font-weight: 600; color: var(--warm); }
-.g-level .what .results-table { margin-bottom: var(--s4); }
-.g-level .g-reveal > .btn { margin-top: var(--s4); }
-.g-q { margin: var(--s4) 0 var(--s3); max-width: var(--measure); }
-.g-chart { margin: var(--s3) 0; padding: var(--s3); border-radius: var(--radius-s); background: rgb(0 0 0 / .25); border: 1px solid var(--border); }
-.g-line { display: block; width: 100%; height: 160px; }
-.g-line polyline { fill: none; stroke-width: 2px; stroke-linejoin: round; }
-.g-line polyline.a { stroke: var(--warm); }
-.g-line polyline.c { stroke: var(--context); stroke-width: 1.5px; }
-.g-actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
-.g-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--s3); margin: var(--s4) 0; }
-.g-card { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s3); align-items: center; padding: var(--s3); border-radius: var(--radius-s);
-  border: 1px solid var(--border-strong); background: rgb(255 255 255 / .03); cursor: pointer; }
-.g-card:has(input:checked) { border-color: var(--warm); background: var(--accent-soft); }
-.g-card input { width: 22px; height: 22px; accent-color: var(--warm); }
-.g-card .g-line { grid-column: 1 / -1; height: 70px; }
-.g-name { font-size: var(--t-16); }
-.g-sliders { display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr; gap: var(--s1) var(--s4); align-items: center; margin: var(--s4) 0; }
-.g-sliders label { display: flex; justify-content: space-between; gap: var(--s2); font-size: var(--t-16); }
-.g-sliders output { font: 600 var(--t-14) var(--mono); color: var(--text); }
-.g-sliders input[type="range"] { width: 100%; }
-.g-total { font: 600 var(--t-32) var(--serif); color: var(--text); }
-.g-data { max-width: var(--measure); color: var(--muted); }
-@media (max-width: 47.99rem) { .g-level { padding: var(--s4); } .g-sliders { grid-template-columns: 1fr; } .g-line { height: 130px; } }
+/* 15c- Market School (V5 section 4): the start screen, one level at a time */
+.wrap.game { width: min(100% - 2.5rem, 980px); }
+.g-start { padding-top: clamp(1.25rem, 3vw, 2.4rem); }
+.g-start { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 3rem; align-items: start; }
+.g-start h1 { font-size: clamp(2.2rem, 6vw, 3rem); }
+.g-start h1:focus, .g-play h1:focus, .g-wait:focus { outline: none; }
+.g-start .lede { margin-top: var(--s3); color: var(--muted); max-width: 60ch; }
+.g-how { list-style: decimal; padding-left: 1.3rem; margin: var(--s4) 0 0; } .g-how li { margin: .3rem 0; }
+.g-levels { list-style: none; padding: 0; margin: 1.4rem 0 1.8rem; border-top: 1px solid var(--border); }
+.g-levels li { display: grid; grid-template-columns: 34px 1fr; gap: .8rem; padding: .7rem 0; border-bottom: 1px solid var(--border); }
+.g-levels span { color: var(--warm); font-weight: 600; }
+.g-levels p { color: var(--muted); font-size: .9rem; margin-top: .1rem; }
+.g-small { margin-top: var(--s4); color: var(--muted); font-size: .9rem; }
+.g-art { margin: .6rem 0 0; }
+.g-art img { width: 100%; height: auto; border-radius: 10px; display: block; }
+.g-art figcaption { margin-top: var(--s2); font-size: .8rem; color: var(--muted); }
+.g-art figcaption a { color: inherit; }
+.g-play { max-width: 760px; margin-inline: auto; padding-top: .6rem; scroll-margin-top: 80px; }
+.g-wait { color: var(--muted); min-height: 30rem; }
+.g-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; color: var(--muted); font-size: .95rem; margin-bottom: .9rem; }
+.g-where { color: var(--text); font-weight: 600; }
+.g-link { background: none; border: 0; padding: .5rem 0; min-height: 44px; color: var(--cool); font: inherit; text-decoration: underline; cursor: pointer; }
+.g-marks { display: flex; gap: .35rem; }
+.g-marks i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border-strong); display: grid; place-items: center; font: 600 .75rem var(--sans); font-style: normal; }
+.g-marks i.now { border-color: var(--warm); }
+.g-marks i.ok { background: var(--teal); border-color: var(--teal); color: #06201c; }
+.g-marks i.no { border-color: var(--pit); color: var(--pit); }
+.g-marks i.flat { border-color: var(--muted); color: var(--muted); }
+.g-ask { font: 600 1.35rem/1.3 var(--serif); letter-spacing: 0; }
+.g-how1 { margin-top: .45rem; color: var(--muted); font-size: .95rem; max-width: 64ch; }
+.g-pic { margin: .9rem 0 1rem; min-height: 1px; }
+.g-plot { display: block; width: 100%; height: auto; fill: var(--muted); font-family: var(--sans); font-variant-numeric: tabular-nums; overflow: visible; }
+.g-plot polyline { fill: none; stroke-width: 2.6px; stroke-linejoin: round; stroke-linecap: round; }
+.g-plot polyline.a { stroke: var(--warm); } .g-plot circle.a { fill: var(--warm); }
+.g-plot polyline.c { stroke: #6E6990; stroke-width: 1.6px; } .g-plot circle.c { fill: #6E6990; }
+.g-plot polyline.you { stroke: var(--cool); } .g-plot circle.you { fill: var(--cool); }
+.g-plot polyline.ok { stroke: var(--teal); stroke-width: 4px; } .g-plot circle.ok { fill: var(--teal); }
+.g-plot polyline.no { stroke: var(--pit); stroke-width: 4px; } .g-plot circle.no { fill: var(--pit); }
+.g-plot polyline.jump { stroke: var(--muted); stroke-width: 2px; stroke-dasharray: 2 5; } .g-plot circle.jump { fill: var(--text); }
+.g-plot path.base { stroke: var(--border-strong); stroke-dasharray: 4 4; }
+.g-plot path.tick { stroke: var(--border); }
+.g-plot text.end { fill: var(--text); font-weight: 600; }
+.g-plot text.faint { fill: var(--muted); font-weight: 500; }
+.g-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.g-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.g-pair .btn, .g-three .btn { width: 100%; padding-inline: .6rem; font-size: 1.02rem; }
+.g-fb { min-height: 6.5rem; }
+.g-say { font-size: 1.15rem; margin-bottom: .9rem; max-width: 60ch; }
+.g-say .ok { color: var(--teal); font-weight: 600; } .g-say .no { color: #FF8A8E; font-weight: 600; }
+.g-say:empty { display: none; }
+.g-go { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.6rem; margin-top: 1rem; }
+.g-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: .9rem 0 .4rem; }
+.g-card { display: block; text-align: left; padding: .55rem .6rem .4rem; border-radius: 10px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: inherit; cursor: pointer; min-width: 0; }
+.g-card:hover:not(:disabled) { border-color: var(--muted); }
+.g-card[aria-pressed="true"] { border-color: var(--warm); background: rgb(235 174 104 / .08); box-shadow: 0 0 0 1px var(--warm) inset; }
+.g-card:disabled { cursor: default; }
+.g-card:disabled:not([aria-pressed="true"]) { opacity: .6; }
+.g-name { display: block; font-weight: 600; font-size: .92rem; }
+.g-sec { display: block; color: var(--muted); font-size: .8rem; line-height: 1.25; }
+@media (min-width: 40.01rem) { .g-sec { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+.g-mini { display: block; margin-top: .2rem; }
+.g-swing { display: block; margin-top: .15rem; font-size: .9rem; font-weight: 600; }
+.g-coins { margin: .4rem 0 0; }
+.g-coin { display: grid; grid-template-columns: minmax(0, 1fr) 44px 4.6rem 44px; align-items: center; gap: .35rem; padding: 0; border-bottom: 1px solid var(--border); }
+.g-cname { font-weight: 600; line-height: 1.25; } .g-cname span { font-weight: 400; color: var(--muted); font-size: .85rem; }
+.g-coin output { text-align: center; font-variant-numeric: tabular-nums; }
+.g-step { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: 600 1.2rem var(--sans); cursor: pointer; }
+.g-step:hover:not(:disabled) { border-color: var(--muted); }
+.g-step:disabled { opacity: .4; cursor: default; }
+.g-cashline { padding: .55rem 0 0; color: var(--muted); }
+.g-cash { color: var(--text); font-weight: 600; }
+.g-table { margin: .2rem 0 .4rem; }
+.g-table table { width: 100%; }
+.g-table th, .g-table td { padding: .45rem .5rem; } .g-table td { text-align: right; font-variant-numeric: tabular-nums; }
+.g-table tr.hot th, .g-table tr.hot td { color: var(--text); font-weight: 600; }
+.g-result { font-size: clamp(2rem, 6vw, 2.6rem); }
+.g-lede { margin-top: var(--s3); font-size: 1.1rem; color: var(--muted); max-width: 60ch; }
+.g-play h2 { margin-top: 1.8rem; font-size: 1.35rem; }
+.g-shows { margin-top: .5rem; max-width: 60ch; }
+.g-closed { margin-top: 1.6rem; }
+.g-closed details { border-top: 1px solid var(--border); }
+.g-closed details:last-child { border-bottom: 1px solid var(--border); }
+.g-closed summary { padding: .95rem 0; font-weight: 600; min-height: 48px; }
+.g-closed details > div { padding: 0 0 1.2rem; color: var(--muted); }
+.g-closed .formula { margin: 0; }
+.g-closed .formula .math { overflow: hidden; }
+.g-list { list-style: none; padding: 0; margin: 0 0 .6rem; }
+.g-list li { padding: .35rem 0; }
+.g-rows { list-style: none; padding: 0; margin: 1.4rem 0 1rem; border-top: 1px solid var(--border); }
+.g-rows li { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--border); }
+.g-data { margin-top: 3rem; max-width: 72ch; font-size: .85rem; color: var(--muted); }
+@media (max-width: 56rem) { .g-start { grid-template-columns: 1fr; } .g-art { display: none; } }
+@media (max-width: 40rem) {
+  .g-wide { display: none; } .g-ask { font-size: 1.18rem; } .g-pic { margin: .7rem 0 .8rem; } .g-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-three .btn { font-size: .95rem; padding-inline: .3rem; } .g-closed .formula .math { overflow-x: auto; }
+}
 
 /* 16- Lab page, groups, essays index, contact, CV, credits, news */
 .lab-index ul { display: flex; flex-wrap: wrap; gap: var(--s2); }

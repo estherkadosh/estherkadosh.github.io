@@ -83,6 +83,31 @@ const core = {
       index: win.index[end] / win.index[win.start] - 1, indexHalf: win.index[win.mid] / win.index[win.start] - 1 };
   },
   yearPoints(r) { return Math.min(20, Math.max(0, 10 + 50 * (r.total - r.index))); },
+  // pictures of the answers (V5): the same rules, step by step
+  path(close, warm, every, c) {  // level 3: the rule's money after costs, 100 at the start
+    let pos = 0, net = 1;
+    const out = [100];
+    for (let t = warm; t < close.length - 1; t++) {
+      if ((t - warm) % every === 0) {
+        let sma = 0;
+        for (let k = t - warm + 1; k <= t; k++) sma += close[k] / warm;
+        const want = close[t] > sma ? 1 : 0;
+        if (want !== pos) { net *= 1 - c; pos = want; }
+      }
+      if (pos) net *= close[t + 1] / close[t];
+      out.push(100 * net);
+    }
+    return out;
+  },
+  track(win, w0, w1, upto) {  // level 5: the player's money from the start to `upto`, 100 at the start
+    const out = [];
+    for (let t = win.start; t <= upto; t++) {
+      out.push(100 * (t <= win.mid ? core.grow(win.lines, w0, win.start, t)
+        : core.grow(win.lines, w0, win.start, win.mid) * core.grow(win.lines, w1, win.mid, t)));
+    }
+    return out;
+  },
+  swing(cov, k) { return Math.sqrt(cov[k][k]); },  // level 2: one stock's yearly swing
 };
 if (typeof module !== "undefined") module.exports = core;
 if (typeof document === "undefined") return;
@@ -91,248 +116,390 @@ if (typeof document === "undefined") return;
 const root = document.querySelector("[data-game]");
 if (!root) return;
 const $ = (sel, el = root) => el.querySelector(sel);
-const pct = (x, d = 1) => `${x >= 0 ? "+" : "−"}${Math.abs(100 * x).toFixed(d)}%`;
-const LETTERS = "ABCDEF";
+const play = $("[data-play]"), home = $("[data-start]");
 const SVG = "http://www.w3.org/2000/svg";
-function el(tag, attrs = {}, text = "") {
+const LETTERS = "ABCDEF";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const day = (s) => { const [y, m, d] = s.split("-"); return `${Number(d)} ${MONTHS[Number(m) - 1]} ${y}`; };
+const abs = (x, d = 1) => Math.abs(100 * x).toFixed(d);  // a share as a plain percent number
+const pct = (x, d = 1) => `${x >= 0 ? "+" : "−"}${abs(x, d)}%`;
+const kept = (x) => `${x < 0 ? "−" : ""}${abs(x)}%`;
+const fmt = (x) => (Number.isInteger(x) ? String(x) : x.toFixed(1));
+const name = (t) => `${data.names[t] || t} (${t})`;
+function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text) e.textContent = text;
+  for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined) e.setAttribute(k, v);
+  e.append(...kids.filter((k) => k !== null && k !== undefined && k !== ""));
   return e;
 }
-function button(text, onClick, cls = "btn") {
-  const b = el("button", { type: "button", class: cls }, text);
+function button(text, onClick, cls = "btn quiet", attrs = {}) {
+  const b = el("button", { type: "button", class: cls, ...attrs }, text);
   b.addEventListener("click", onClick);
   return b;
 }
-function line(series, label, upto) {  // series: [{v: [...], cls}], drawn on a shared scale
-  const all = series.flatMap((x) => x.v.slice(0, upto ?? x.v.length));
-  const svg = document.createElementNS(SVG, "svg");
-  const lo = Math.min(...all), hi = Math.max(...all), n = Math.max(...series.map((x) => x.v.length));
-  svg.setAttribute("viewBox", "0 0 300 100");
-  svg.setAttribute("preserveAspectRatio", "none");
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", label);
-  svg.setAttribute("class", "g-line");
-  for (const x of series) {
-    const v = x.v.slice(0, upto ?? x.v.length);
-    const p = document.createElementNS(SVG, "polyline");
-    p.setAttribute("points", v.map((y, i) => `${(300 * i / (n - 1)).toFixed(1)},${(96 - 92 * (y - lo) / ((hi - lo) || 1)).toFixed(1)}`).join(" "));
-    p.setAttribute("class", x.cls || "");
-    p.setAttribute("vector-effect", "non-scaling-stroke");
-    svg.append(p);
+const p = (...kids) => el("p", {}, ...kids);
+function sv(tag, attrs, text) {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// 3- Price charts (review note 5): 100 dashed, highest and lowest as ticks, the last value at its marker, time under the axis
+function plot({ w, h, n, series, xl, label, fs = w > 560 ? 14 : 13 }) {
+  w = Math.max(160, Math.round(w || 340));
+  const wide = Math.max(0, ...series.map((x) => (x.end ? String(x.end).length : 0)));
+  const L = fs * 2.4 + 8, R = fs * 0.62 * wide + 14, T = fs * 0.8, B = fs * 2.1;
+  const vals = series.flatMap((x) => x.v).concat(100), lo = Math.min(...vals), hi = Math.max(...vals);
+  const X = (i) => L + (i / (n - 1)) * (w - L - R), Y = (v) => T + ((hi - v) / ((hi - lo) || 1)) * (h - T - B);
+  const svg = sv("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": label, class: "g-plot" });
+  svg.style.fontSize = `${fs}px`;
+  const used = [];
+  for (const [v, cls] of [[100, "base"], [hi, "tick"], [lo, "tick"]]) {
+    const y = Y(v);
+    svg.append(sv("path", { d: `M${L} ${y.toFixed(1)}H${(w - R).toFixed(1)}`, class: cls }));
+    if (used.some((u) => Math.abs(u - y) < fs + 4)) continue;
+    used.push(y);
+    svg.append(sv("text", { x: L - 6, y: (y + fs * 0.35).toFixed(1), "text-anchor": "end" }, String(Math.round(v))));
   }
+  for (const [i, text, anchor, edge] of xl) svg.append(sv("text", { x: (edge ? w - 2 : X(i)).toFixed(1), y: h - fs * 0.4, "text-anchor": anchor }, text));
+  const ends = [];
+  for (const x of series) {
+    const from = x.from || 0, pts = x.v.map((v, k) => `${X(from + k).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+    svg.append(sv("polyline", { points: pts, class: x.cls }));
+    if (!x.end) continue;
+    const i = from + x.v.length - 1, v = x.v.at(-1);
+    svg.append(sv("circle", { cx: X(i).toFixed(1), cy: Y(v).toFixed(1), r: x.dot || 4.5, class: x.cls }));
+    ends.push({ x: X(i) + 8, y: Y(v) + fs * 0.35, text: x.end, cls: x.endCls || "end" });
+  }
+  ends.sort((a, b) => a.y - b.y);  // push the end labels apart
+  for (let k = 1; k < ends.length; k++) ends[k].y = Math.max(ends[k].y, ends[k - 1].y + fs + 1);
+  const over = ends.length ? ends.at(-1).y - (h - B + fs * 0.4) : 0;
+  if (over > 0) for (const e of ends) e.y -= over;
+  for (const e of ends) svg.append(sv("text", { x: e.x.toFixed(1), y: e.y.toFixed(1), class: e.cls }, e.text));
   return svg;
 }
-function say(text) { $("[data-status]").textContent = text; }
+const range = (v) => `Lowest ${Math.round(Math.min(...v))}, highest ${Math.round(Math.max(...v))}.`;
+const width = (box) => box.clientWidth || play.clientWidth;
 
-// 3- State and flow
-let data, rand, state;
-const LEVELS = ["noise", "mix", "costs", "gap", "year"];
-function start() {
-  rand = core.rng((Date.now() ^ (Math.random() * 1e9)) >>> 0);
-  state = { level: 0, points: [], yearResult: null };
-  for (const id of LEVELS) { const s = $(`#lv-${id}`); s.hidden = id !== "noise"; $(".g-reveal", s).hidden = true; $(".stage", s).replaceChildren(); }
-  $("#final").hidden = true;
-  open(0);
+// 4- State and the frame of every level
+let data = null, rand, points = [];
+const LEVELS = [...$("[data-levels]").content.querySelectorAll("[data-level]")].map((x) => ({ id: x.dataset.level, title: x.dataset.title, maths: x }));
+const END = $("[data-end-line]").content.textContent.trim();
+const total = () => points.reduce((a, b) => a + b, 0);
+function top(i, marks = null) {
+  const t = Math.round(total());
+  return el("div", { class: "g-top" },
+    el("p", { class: "g-where" }, `Level ${i + 1} of 5`, el("span", { class: "g-wide" }, `: ${LEVELS[i].title}`)),
+    marks,
+    el("p", { class: "g-points" }, `${t} ${t === 1 ? "point" : "points"} · `, button("Start again", back, "g-link")));
 }
-function open(i) {
-  state.level = i;
-  const sec = $(`#lv-${LEVELS[i]}`);
-  sec.hidden = false;
-  $("[data-progress]").textContent = `Level ${i + 1} of 5 · ${Math.round(state.points.reduce((a, b) => a + b, 0))} points so far`;
-  ({ noise, mix, costs, gap, year })[LEVELS[i]]($(".stage", sec));
-  if (i > 0 || state.points.length) sec.querySelector("h2").focus();
+function marks(done, n, label) {
+  const sign = { ok: "✓", no: "✕", flat: "–" };
+  return el("div", { class: "g-marks", role: "img", "aria-label": label },
+    ...Array.from({ length: n }, (_, k) => el("i", { class: k < done.length ? done[k] : k === done.length ? "now" : "" }, k < done.length ? sign[done[k]] : "")));
 }
-function finish(points, html) {
-  state.points.push(points);
-  const sec = $(`#lv-${LEVELS[state.level]}`), rev = $(".g-reveal", sec);
-  $(".what", rev).replaceChildren(...html);
-  $(".pts", rev).textContent = `${Math.round(points)} of 20 points.`;
-  rev.hidden = false;
-  const next = state.level < 4 ? button("Next level", () => { next.remove(); open(state.level + 1); }) : button("See your score", () => { next.remove(); final(); });
-  rev.append(next);
-  say(`Level ${state.level + 1} done: ${Math.round(points)} of 20 points.`);
-  rev.querySelector("h3").focus();
+function show(h) {  // a new screen: its top in view, focus on its heading
+  if (play.getBoundingClientRect().top < 0) play.scrollIntoView({ block: "start" });
+  h.focus({ preventScroll: true });
 }
-function p(text) { return el("p", {}, text); }
+function screen(i, m, ask, how, pic, choices) {
+  const h = el("h1", { class: "g-ask", tabindex: "-1" }, ask), fb = el("div", { class: "g-fb", "aria-live": "polite" }, ...choices);
+  play.replaceChildren(top(i, m), h, el("p", { class: "g-how1" }, how), pic, fb);
+  show(h);
+  return fb;
+}
+function answer(fb, words, next, extra = []) {  // the answer takes the place of the choices
+  fb.replaceChildren(el("p", { class: "g-say" }, ...words), ...extra, el("p", { class: "g-go" }, next));
+  next.focus({ preventScroll: true });
+}
+function closed(title, kids) {
+  return el("details", {}, el("summary", {}, title), el("div", {}, ...kids));
+}
+function end(i, { head, lede, shows, link, stocks }) {
+  const last = i === LEVELS.length - 1;
+  const h = el("h1", { class: "g-result", tabindex: "-1" }, head);
+  const maths = LEVELS[i].maths.cloneNode(true).firstElementChild;
+  play.replaceChildren(...[top(i), h, el("p", { class: "g-lede" }, lede), el("h2", {}, "What this shows"), el("p", { class: "g-shows" }, shows),
+    link ? el("p", {}, el("a", { class: "more", href: link[0] }, link[1])) : null,
+    el("div", { class: "g-closed" }, closed("Which stocks were these?", stocks), closed("Show the maths", [maths])),
+    el("p", { class: "g-go" }, button(last ? "See your score" : "Next level", () => (last ? final() : open(i + 1)), "btn"))].filter(Boolean));
+  show(h);
+}
+const rows = (items) => [el("ul", { class: "g-list" }, ...items.map((x) => el("li", {}, x)))];
 
-// 4- Level 1: noise or signal
-function noise(stage) {
-  const pool = data.noise.pool, rounds = core.pick(rand, pool.length, 8).map((i) => pool[i]), calls = [];
-  const box = el("div", { class: "g-round" }), info = el("p", { class: "g-q" }), chart = el("div", { class: "g-chart" });
-  const row = el("p", { class: "g-actions" });
-  const ask = () => {
+// 5- Level 1: luck or skill
+function noise(i) {
+  const pool = data.noise.pool, rounds = core.pick(rand, pool.length, 8).map((k) => pool[k]), calls = [], res = [];
+  let fb, pic;
+  const draw = (r, next, ok) => {
+    const v = r.past, s = [{ v, cls: "a", end: next === undefined ? v[40].toFixed(1) : null }];
+    if (next !== undefined) s.push({ v: [v[40], next], from: 40, cls: ok ? "ok" : "no", end: next.toFixed(1), dot: 5.5 });
+    const all = next === undefined ? v : [...v, next];
+    pic.replaceChildren(plot({ w: width(pic), h: width(pic) > 560 ? 270 : 232, n: 42, series: s, xl: [[0, "40 days ago", "start"], [40, "today", "end"]],
+      label: `Price over 40 trading days, from 100 to ${v[40].toFixed(1)}. ${range(all)}${next === undefined ? "" : ` Tomorrow: ${next.toFixed(1)}.`}` }));
+  };
+  const round = () => {
     const r = rounds[calls.length];
-    info.textContent = `Round ${calls.length + 1} of 8. Forty sessions of one stock. Will the next session close higher or lower?`;
-    chart.replaceChildren(line([{ v: r.past, cls: "a" }], `Price over 41 sessions, from 100 to ${r.past[40].toFixed(1)}`));
+    pic = el("div", { class: "g-pic" });
+    fb = screen(i, marks(res, 8, `Stock ${calls.length + 1} of 8`), "Will this stock close higher or lower tomorrow?",
+      "The line starts at 100, so 110 means 10% more than 40 trading days ago.", pic,
+      [el("div", { class: "g-pair" }, button("Higher", () => call("up")), button("Lower", () => call("down")))]);
+    draw(r);
   };
   const call = (c) => {
-    const r = rounds[calls.length];
+    const r = rounds[calls.length], up = r.next > r.past[40], ok = (c === "up") === up;
     calls.push(c);
-    const up = r.next > r.past[40], move = r.next / r.past[40] - 1;
-    say(`${(c === "up") === up ? "Right" : "Wrong"}: it closed ${pct(move)}.`);
-    if (calls.length < 8) { ask(); return; }
-    row.replaceChildren();
-    info.textContent = "All eight calls are in.";
-    const hits = core.hits(calls, rounds), ups = rounds.filter((x) => x.next > x.past[40]).length, se = core.se(0.5, 8);
-    finish(core.noisePoints(hits), [
-      p(`You called ${hits} of 8. Saying “higher” every time would have called ${ups} of 8.`),
-      p(`Across ${data.noise.n_days.toLocaleString("en-US")} stock-days since ${data.meta.first.slice(0, 4)}, ${(100 * data.noise.up_share).toFixed(1)}% closed higher. With 8 calls, luck alone moves a hit rate by about ±${Math.round(100 * se)} points.`),
-      p(`The stocks: ${rounds.map((x) => `${x.t} on ${x.d}`).join(", ")}.`),
-    ]);
+    res.push(ok ? "ok" : "no");
+    play.querySelector(".g-top").replaceWith(top(i, marks(res, 8, `Stock ${calls.length} of 8: ${ok ? "right" : "wrong"}`)));
+    draw(r, r.next, ok);
+    const done = calls.length === 8;
+    answer(fb, [el("span", { class: ok ? "ok" : "no" }, ok ? "Right. " : "Wrong. "), `It closed ${abs(r.next / r.past[40] - 1)}% ${up ? "higher" : "lower"}.`],
+      button(done ? "See what this shows" : "Next stock", () => (done ? finish() : round()), "btn"));
   };
-  row.append(button("Higher", () => call("up")), button("Lower", () => call("down"), "btn secondary"));
-  box.append(info, chart, row);
-  stage.append(box);
-  ask();
+  const finish = () => {
+    const hits = core.hits(calls, rounds), ups = rounds.filter((x) => x.next > x.past[40]).length, pts = core.noisePoints(hits);
+    points.push(pts);
+    end(i, { head: `${hits} of 8`,
+      lede: `That is ${fmt(pts)} of 20 points, 2.5 for each right call. Saying “higher” every time would have given ${ups} of 8.`,
+      shows: "One day is mostly noise. Flip a coin eight times and you usually get three, four or five right. One player in seven gets six or more by luck alone, so a good score here proves nothing yet.",
+      stocks: rows(rounds.map((x) => `${name(x.t)}, the 40 trading days up to ${day(x.d)}. The next day it closed ${pct(x.next / x.past[40] - 1)}.`)) });
+  };
+  round();
 }
 
-// 5- Level 2: diversification
-function mix(stage) {
-  const win = data.mix.pool[Math.floor(rand() * data.mix.pool.length)], chosen = new Set();
-  const grid = el("div", { class: "g-cards", role: "group", "aria-label": "Six stocks: choose three" });
-  const go = button("Build this basket", () => done());
+// 6- Level 2: a calm basket
+function mix(i) {
+  const win = data.mix.pool[Math.floor(rand() * data.mix.pool.length)], chosen = [], n = win.lines[0].length;
+  const grid = el("div", { class: "g-cards", role: "group", "aria-label": "Six stocks, one year each" });
+  const go = button("Choose 3 more", () => build(), "btn");
   go.disabled = true;
-  win.s.forEach((sec, i) => {
-    const card = el("label", { class: "g-card" }), box = el("input", { type: "checkbox", value: i });
-    box.addEventListener("change", () => {
-      if (box.checked) chosen.add(i); else chosen.delete(i);
-      for (const b of grid.querySelectorAll("input")) b.disabled = !b.checked && chosen.size >= 3;
-      go.disabled = chosen.size !== 3;
-    });
-    card.append(box, el("span", { class: "g-name" }, `Stock ${LETTERS[i]} · ${sec}`),
-      line([{ v: win.lines[i], cls: "a" }], `Stock ${LETTERS[i]}, one year: from 100 to ${win.lines[i].at(-1).toFixed(0)}`));
-    grid.append(card);
+  const cards = win.s.map((sec, k) => {
+    const b = el("button", { type: "button", class: "g-card", "aria-pressed": "false" }, el("span", { class: "g-name" }, `Stock ${LETTERS[k]}`), el("span", { class: "g-sec" }, sec),
+      el("span", { class: "g-mini" }));
+    b.addEventListener("click", () => toggle(k));
+    grid.append(b);
+    return b;
   });
-  const done = () => {
-    go.disabled = true;
-    for (const b of grid.querySelectorAll("input")) b.disabled = true;
-    const idx = [...chosen].sort(), mine = core.basketVol(win.cov, idx), all = core.baskets(win.cov, 3);
-    const single = idx.reduce((s, i) => s + Math.sqrt(win.cov[i][i]), 0) / 3;
-    finish(core.mixPoints(win.cov, idx), [
-      p(`Your basket swung ${(100 * mine).toFixed(1)}% a year (standard deviation). Its three stocks alone swung ${(100 * single).toFixed(1)}% on average.`),
-      p(`Of the ${all.length} possible baskets, the calmest swung ${(100 * all[0].vol).toFixed(1)}% and the wildest ${(100 * all.at(-1).vol).toFixed(1)}%.`),
-      p(`The stocks: ${win.t.map((t, i) => `${LETTERS[i]} = ${t}`).join(", ")}, from ${win.from} to ${win.to}.`),
-    ]);
+  const toggle = (k) => {
+    const at = chosen.indexOf(k);
+    if (at >= 0) chosen.splice(at, 1); else if (chosen.length < 3) chosen.push(k);
+    cards.forEach((c, j) => { c.setAttribute("aria-pressed", String(chosen.includes(j))); c.disabled = chosen.length === 3 && !chosen.includes(j); });
+    const left = 3 - chosen.length;
+    go.textContent = left ? `Choose ${left} more` : "Build the basket";
+    go.disabled = left > 0;
   };
-  stage.append(p("Here is one real year of six stocks from six sectors. Pick the three you would hold together for the calmest ride."), grid, el("p", { class: "g-actions" }));
-  stage.lastChild.append(go);
+  const fb = screen(i, null, "Which three stocks make the calmest basket?",
+    "Each line is one real year. Choose three that do not move the same way, so one can hold when another falls.", grid, [el("p", { class: "g-go" }, go)]);
+  cards.forEach((c, k) => {
+    const box = $(".g-mini", c), v = win.lines[k];
+    box.append(plot({ w: width(box), h: width(box) > 200 ? 104 : 86, n, fs: 12, series: [{ v, cls: "a", end: String(Math.round(v.at(-1))) }],
+      xl: [[0, "a year ago", "start"], [n - 1, "today", "end", true]],
+      label: `Stock ${LETTERS[k]}, one year: from 100 to ${Math.round(v.at(-1))}. ${range(v)}` }));
+  });
+  const build = () => {
+    const idx = [...chosen].sort((a, b) => a - b), mine = core.basketVol(win.cov, idx), all = core.baskets(win.cov, 3);
+    const single = idx.reduce((s, k) => s + core.swing(win.cov, k), 0) / 3, pts = Math.round(core.mixPoints(win.cov, idx));
+    cards.forEach((c, k) => { c.disabled = true; c.append(el("span", { class: "g-swing" }, `Swing ${Math.round(100 * core.swing(win.cov, k))}%`)); });
+    answer(fb, [`Your basket swung ${abs(mine)}% over the year. On their own, its three stocks swung ${abs(single)}%. Of all ${all.length} baskets, the calmest swung ${abs(all[0].vol)}% and the wildest ${abs(all.at(-1).vol)}%.`],
+      button("See what this shows", () => {
+        points.push(pts);
+        end(i, { head: `Your basket swung ${abs(mine)}%`, lede: `That is ${pts} of 20 points: 20 for the calmest basket, 0 for the wildest.`,
+          shows: "Stocks that do not move together cancel part of each other's swings. The basket is calmer than its parts.",
+          link: ["/lab/market-map", "See which stocks move together"],
+          stocks: [...rows(win.t.map((t, k) => `${LETTERS[k]}: ${name(t)}, ${win.s[k]}, swing ${Math.round(100 * core.swing(win.cov, k))}%${idx.includes(k) ? ", in your basket" : ""}.`)),
+            p(`One year, from ${day(win.from)} to ${day(win.to)}.`)] });
+      }, "btn"));
+  };
 }
 
-// 6- Level 3: costs
-function costs(stage) {
+// 7- Level 3: every trade costs
+function costs(i) {
   const win = data.costs.pool[Math.floor(rand() * data.costs.pool.length)], c = data.costs.cost_bp / 1e4, warm = data.costs.warm;
-  const opts = [["Every day", 1], ["Every week", 5], ["Every month", 21]];
-  stage.append(p(`The rule: own the stock while its price is above its ${warm}-day average, else hold cash. Each trade costs ${(100 * c).toFixed(2)}%. How often do you check the rule?`),
-    el("div", { class: "g-chart" }));
-  stage.lastChild.append(line([{ v: win.close.slice(warm), cls: "a" }], `The stock over one year: from 100 to ${(100 * win.close.at(-1) / win.close[warm]).toFixed(0)}`));
-  const row = el("p", { class: "g-actions" });
-  opts.forEach(([name], k) => row.append(button(name, () => done(k), k ? "btn secondary" : "btn")));
-  stage.append(row);
-  const done = (k) => {
-    row.replaceChildren();
-    const res = opts.map(([, every]) => core.rule(win.close, warm, every, c)), h = core.hold(win.close, warm, c);
-    const tbl = el("table");
-    tbl.innerHTML = "<thead><tr><th scope='col'>Check</th><th scope='col'>Trades</th><th scope='col'>Before costs</th><th scope='col'>After costs</th></tr></thead>";
+  const close = win.close, price = close.slice(warm).map((v) => (100 * v) / close[warm]), n = price.length;
+  const speeds = [["Check every day", "checking every day", 1], ["Every week", "checking every week", 5], ["Every month", "checking every month", 21]];
+  const pic = el("div", { class: "g-pic" });
+  const draw = (k) => {
+    const s = [{ v: price, cls: "a", end: k === undefined ? price.at(-1).toFixed(1) : `Price ${price.at(-1).toFixed(1)}` }];
+    let label = `The stock over one year, from 100 to ${price.at(-1).toFixed(1)}. ${range(price)}`;
+    if (k !== undefined) {
+      const path = core.path(close, warm, speeds[k][2], c);
+      s.push({ v: path, cls: "you", end: `Rule ${path.at(-1).toFixed(1)}` });
+      label += ` The rule, ${speeds[k][1]}, after costs: from 100 to ${path.at(-1).toFixed(1)}.`;
+    }
+    pic.replaceChildren(plot({ w: width(pic), h: width(pic) > 560 ? 260 : 224, n, series: s, xl: [[0, "a year ago", "start"], [n - 1, "today", "end"]], label }));
+  };
+  const fb = screen(i, null, "How often should this rule trade?",
+    `The rule owns the stock while its price is above its average of the last ${warm} days. Otherwise it holds cash. Every trade costs ${(100 * c).toFixed(2)}%.`, pic,
+    [el("div", { class: "g-three" }, ...speeds.map(([label], k) => button(label, () => pick(k))))]);
+  draw();
+  const pick = (k) => {
+    const res = speeds.map((x) => core.rule(close, warm, x[2], c)), h = core.hold(close, warm, c), nets = res.map((r) => r.net);
+    const best = nets.indexOf(Math.max(...nets)), pts = core.costPoints(nets, k);
+    draw(k);
+    const tbl = el("table", { "data-flat": "" }, el("thead", {}, el("tr", {}, ...["Speed", "Trades", "Lost to costs (points)", "Kept"].map((x) => el("th", { scope: "col" }, x)))));
     const body = el("tbody");
-    res.forEach((r, i) => {
-      const tr = el("tr", i === k ? { class: "hot" } : {});
-      tr.append(el("th", { scope: "row" }, opts[i][0]), el("td", {}, String(r.trades)), el("td", {}, pct(r.gross)), el("td", {}, pct(r.net)));
-      body.append(tr);
-    });
-    const tr = el("tr");
-    tr.append(el("th", { scope: "row" }, "Buy and hold"), el("td", {}, "1"), el("td", {}, pct(h.gross)), el("td", {}, pct(h.net)));
-    body.append(tr);
+    const row = (label, r, cls) => body.append(el("tr", cls ? { class: cls } : {}, el("th", { scope: "row" }, label), el("td", {}, String(r.trades)),
+      el("td", {}, abs(r.gross - r.net)), el("td", {}, kept(r.net))));
+    const short = ["Every day", "Every week", "Every month"];
+    res.forEach((r, j) => row(j === k ? `${short[j]} (yours)` : short[j], r, j === k ? "hot" : ""));
+    row("Buy once and hold", h);
     tbl.append(body);
-    const wrap = el("div", { class: "scroll results-table", tabindex: "0", role: "region", "aria-label": "The rule at three speeds" });
-    wrap.append(tbl);
-    finish(core.costPoints(res.map((r) => r.net), k), [wrap,
-      p(`Each trade cost ${(100 * c).toFixed(2)}%. The fast rule made ${res[0].trades} trades, so costs alone took about ${(100 * (1 - (1 - c) ** res[0].trades)).toFixed(1)}%.`),
-      p(`The stock: ${win.t}, from ${win.from} to ${win.to}.`)]);
+    const wrap = el("div", { class: "scroll g-table", tabindex: "0", role: "region", "aria-label": "The rule at three speeds and buying once" }, tbl);
+    answer(fb, [`You kept ${kept(nets[k])}. The best speed this year was ${speeds[best][1]}, with ${kept(nets[best])}.`],
+      button("See what this shows", () => {
+        points.push(pts);
+        const d = data.costs, years = WORDS[d.windows] || String(d.windows);
+        end(i, { head: `You kept ${kept(nets[k])}`,
+          lede: `That is ${pts} of 20 points: 20 for the best speed, 10 for the second, 0 for the third. One year decides, so luck plays a part.`,
+          shows: `Costs are certain, the gain is not. In the ${years} years in this game, checking every day lost ${d.lost_daily} points a year to costs, checking every month ${d.lost_monthly}. Buying once and holding beat all three speeds in ${d.hold_wins} of the ${years}.`,
+          stocks: [p(`${name(win.t)}, from ${day(win.from)} to ${day(win.to)}.`)] });
+      }, "btn"), [wrap]);
   };
 }
 
-// 7- Level 4: the overnight gap
-function gap(stage) {
-  const pool = data.gap.pool, rounds = core.pick(rand, pool.length, 6).map((i) => pool[i]), pos = [];
-  const q = el("p", { class: "g-q" }), row = el("p", { class: "g-actions" });
-  const ask = () => {
-    const r = rounds[pos.length], g = Math.exp(r.gap) - 1;
-    q.textContent = `Round ${pos.length + 1} of 6. News came out after the close. The stock opens ${pct(g)}. You can trade only from the open to the close. Your move?`;
+// 8- Level 4: news after the close
+function gap(i) {
+  const pool = data.gap.pool, rounds = core.pick(rand, pool.length, 6).map((k) => pool[k]), pos = [], res = [];
+  let fb, pic;
+  const draw = (r, k) => {
+    const o = 100 * Math.exp(r.gap), s = [{ v: [100, o], cls: "jump", end: o.toFixed(1) }];
+    let label = `Yesterday's close 100, this morning's open ${o.toFixed(1)}.`;
+    if (k !== undefined) {
+      const c = o * Math.exp(r.day);
+      s.push({ v: [o, c], from: 1, cls: k === 0 ? "a" : k * (c - o) >= 0 ? "ok" : "no", end: c.toFixed(1), dot: 5.5 });
+      label += ` Tonight's close ${c.toFixed(1)}.`;
+    }
+    const w = width(pic);
+    pic.replaceChildren(plot({ w, h: w > 560 ? 250 : 220, n: 3, series: s, label,
+      xl: [[0, "yesterday, close", "start"], [1, "today, open", "middle"], [2, "today, close", "end"]] }));
+  };
+  const round = () => {
+    const r = rounds[pos.length];
+    pic = el("div", { class: "g-pic" });
+    fb = screen(i, marks(res, 6, `Morning ${pos.length + 1} of 6`), "The news came out at night. What do you do at the open?",
+      `Yesterday the stock closed at 100. This morning it opens at ${(100 * Math.exp(r.gap)).toFixed(1)}. You can trade only from now until the close.`, pic,
+      [el("div", { class: "g-three" }, button("Buy", () => move(1)), button("Bet that it falls", () => move(-1)), button("Stay out", () => move(0)))]);
+    draw(r);
   };
   const move = (k) => {
-    const r = rounds[pos.length];
+    const r = rounds[pos.length], x = Math.exp(r.day) - 1, made = k * x;
     pos.push(k);
-    say(`From the open it went ${pct(Math.exp(r.day) - 1)}; the gap itself was ${pct(Math.exp(r.gap) - 1)}.`);
-    if (pos.length < 6) { ask(); return; }
-    row.replaceChildren();
-    const pnl = core.gapPnl(pos, rounds), d = data.gap;
-    finish(core.gapPoints(pnl), [
-      p(`Your six trades made ${pct(pnl)} in all. The gaps themselves, which nobody could trade, averaged ${(100 * rounds.reduce((s, r) => s + Math.abs(Math.exp(r.gap) - 1), 0) / 6).toFixed(1)}%.`),
-      p(`Since ${data.meta.first.slice(0, 4)}, ${d.n.toLocaleString("en-US")} opens moved ${(100 * data.meta.gap_min).toFixed(0)}% or more. The rest of the day followed the gap ${(100 * d.cont_share).toFixed(1)}% of the time, ${pct(d.cont_mean, 2)} on average.`),
-      p(`The stocks: ${rounds.map((x) => `${x.t} on ${x.d}`).join(", ")}.`),
-    ]);
+    res.push(k === 0 ? "flat" : made >= 0 ? "ok" : "no");
+    play.querySelector(".g-top").replaceWith(top(i, marks(res, 6, `Morning ${pos.length} of 6`)));
+    draw(r, k);
+    const done = pos.length === 6;
+    answer(fb, [`From the open to the close it went ${abs(x)}% ${x >= 0 ? "up" : "down"}. `,
+      k === 0 ? "You stayed out, so nothing changed." : `You ${made >= 0 ? "made" : "lost"} ${abs(made)}%.`],
+    button(done ? "See what this shows" : "Next morning", () => (done ? finish() : round()), "btn"));
   };
-  row.append(button("Buy", () => move(1)), button("Sell short", () => move(-1), "btn secondary"), button("Stay out", () => move(0), "btn secondary"));
-  stage.append(q, row);
-  ask();
+  const finish = () => {
+    const pnl = core.gapPnl(pos, rounds), pts = Math.round(core.gapPoints(pnl)), d = data.gap;
+    points.push(pts);
+    end(i, { head: `You ${pnl >= 0 ? "made" : "lost"} ${abs(pnl)}%`, lede: `That is ${pts} of 20 points: 10 for breaking even, 2 more or fewer for every 1%.`,
+      shows: `The jump is over before anyone can trade. After ${d.n.toLocaleString("en-US")} big jumps since ${data.meta.first.slice(0, 4)}, the rest of the day went the same way ${Math.round(100 * d.cont_share)}% of the time. That is a coin flip.`,
+      stocks: rows(rounds.map((x) => `${name(x.t)}, ${day(x.d)}: it opened ${pct(Math.exp(x.gap) - 1)}, then moved ${pct(Math.exp(x.day) - 1)} to the close.`)) });
+  };
+  round();
 }
 
-// 8- Level 5: beat the index
-function year(stage) {
-  const win = data.year.pool[Math.floor(rand() * data.year.pool.length)], names = [...win.s.map((s, i) => `${LETTERS[i]} · ${s}`), "Cash"];
-  const w = names.map((_, i) => (i < 5 ? 20 : 0));
+// 9- Level 5: beat the index
+function year(i) {
+  const win = data.year.pool[Math.floor(rand() * data.year.pool.length)], n = win.lines[0].length, s0 = win.start;
+  const lines = win.lines.map((l) => l.map((v) => (100 * v) / l[s0])), index = win.index.map((v) => (100 * v) / win.index[s0]);
+  const coins = [2, 2, 2, 2, 2];
   let w0 = null;
-  const chart = el("div", { class: "g-chart" }), sliders = el("div", { class: "g-sliders" }), info = el("p", { class: "g-q" });
-  const draw = (upto) => chart.replaceChildren(line([...win.lines.map((v) => ({ v, cls: "c" })), { v: win.index, cls: "a" }],
-    `Five stocks and the index, ${upto ? "up to the current week" : "the year before"}`, upto));
-  names.forEach((name, i) => {
-    const id = `g-w${i}`, lab = el("label", { for: id }, ""), out = el("output", { for: id });
-    const r = el("input", { type: "range", id, min: "0", max: "100", step: "10", value: String(w[i]) });
-    const show = () => { const n = core.norm(w); out.textContent = `${Math.round(100 * n[i])}%`; };
-    r.addEventListener("input", () => { w[i] = Number(r.value); sliders.querySelectorAll("output").forEach((o, j) => { o.textContent = `${Math.round(100 * core.norm(w)[j])}%`; }); });
-    lab.append(el("span", {}, name), out);
-    sliders.append(lab, r);
-    show();
+  const cash = () => 10 - coins.reduce((a, b) => a + b, 0), weights = () => [...coins, cash()];
+  const pic = el("div", { class: "g-pic" }), box = el("div", { class: "g-coins", role: "group", "aria-label": "Your ten coins" });
+  const cashOut = el("output", { class: "g-cash", "aria-live": "polite" });
+  const say = el("p", { class: "g-say" });
+  const draw = (upto, w1) => {
+    const s = lines.map((v, k) => ({ v: v.slice(0, upto + 1), cls: "c", end: `${LETTERS[k]} ${Math.round(v[upto])}`, endCls: "end faint", dot: 3 }));
+    s.push({ v: index.slice(0, upto + 1), cls: "a", end: `Index ${Math.round(index[upto])}` });
+    let label = `Five stocks and the index, 100 at the start of the year. Now: ${s.map((x) => x.end).join(", ")}.`;
+    if (w0) {
+      const mine = core.track(win, w0, w1 || w0, upto);
+      s.push({ v: mine, from: s0, cls: "you", end: `You ${Math.round(mine.at(-1))}` });
+      label += ` You: ${Math.round(mine.at(-1))}.`;
+    }
+    const w = width(pic);
+    pic.replaceChildren(plot({ w, h: w > 560 ? 280 : 180, n, series: s, label: `${label} ${range(s.flatMap((x) => x.v))}`,
+      xl: [[0, "a year before", "start"], [s0, "start", "middle"], [win.mid, "half-time", "middle"], [n - 1, "end", "end", true]] }));
+  };
+  const outs = win.s.map((sec, k) => {
+    const out = el("output", { "aria-live": "polite" });
+    const less = button("−", () => { if (coins[k] > 0) { coins[k]--; sync(); } }, "g-step", { "aria-label": `One coin less on stock ${LETTERS[k]}` });
+    const more = button("+", () => { if (cash() > 0) { coins[k]++; sync(); } }, "g-step", { "aria-label": `One coin more on stock ${LETTERS[k]}` });
+    box.append(el("div", { class: "g-coin" }, el("span", { class: "g-cname" }, `${LETTERS[k]}`, el("span", {}, ` ${sec}`)), less, out, more));
+    return { out, less, more };
   });
-  const act = button("Invest for the year", () => {
+  box.append(el("p", { class: "g-cashline" }, "Cash: ", cashOut));
+  const sync = () => {
+    outs.forEach((o, k) => { o.out.textContent = `${coins[k]} ${coins[k] === 1 ? "coin" : "coins"}`; o.less.disabled = coins[k] === 0; o.more.disabled = cash() === 0; });
+    cashOut.textContent = `${cash()} ${cash() === 1 ? "coin" : "coins"}`;
+  };
+  const go = button("Invest", () => invest(), "btn");
+  const fb = screen(i, null, "Split your money for one year. Can you beat the index?",
+    "You have ten coins. Put them on the five stocks. What you do not use stays in cash. You may move them once, at half-time.", pic, [say, box, el("p", { class: "g-go" }, go)]);
+  sync();
+  draw(s0);
+  const invest = () => {
     if (!w0) {
-      w0 = [...w];
+      w0 = weights();
       const r = core.year(win, w0, w0);
-      draw(win.mid + 1);
-      info.textContent = `Half a year later: you are at ${pct(r.half)}, the index at ${pct(r.indexHalf)}. Change your mix, or keep it.`;
-      act.textContent = "Finish the year";
+      draw(win.mid);
+      say.textContent = `Half-time: you ${pct(r.half)}, the index ${pct(r.indexHalf)}. Move your coins, or leave them.`;
+      go.textContent = "Play the second half";
       return;
     }
-    act.remove();
-    sliders.querySelectorAll("input").forEach((x) => { x.disabled = true; });
-    const r = core.year(win, w0, [...w]);
-    state.yearResult = r;
-    draw();
-    finish(core.yearPoints(r), [
-      p(`Your year: ${pct(r.total)}. The index: ${pct(r.index)}.`),
-      p(`The index here is an equal-weight basket of today's S&P 500 members. Your stocks: ${win.t.map((t, i) => `${LETTERS[i]} = ${t}`).join(", ")}, from ${win.from} to ${win.to}.`),
-    ]);
-  });
-  info.textContent = "The chart shows the year before: five stocks in grey, the index in colour. Split your money, then invest for a year.";
-  draw(win.start + 1);
-  stage.append(info, chart, sliders, el("p", { class: "g-actions" }));
-  stage.lastChild.append(act);
+    const w1 = weights(), r = core.year(win, w0, w1), pts = Math.round(core.yearPoints(r));
+    outs.forEach((o) => { o.less.disabled = true; o.more.disabled = true; });
+    draw(n - 1, w1);
+    say.remove();
+    answer(fb, [`Your year: ${pct(r.total)}. The index: ${pct(r.index)}.`], button("See what this shows", () => {
+      points.push(pts);
+      end(i, { head: `Your year: ${pct(r.total)}`,
+        lede: `The index: ${pct(r.index)}. That is ${pts} of 20 points: 10 for matching the index, 1 more or fewer for every 2 points of difference.`,
+        shows: "One year is one draw. Beating the index once says little about skill.",
+        stocks: [...rows(win.t.map((t, k) => `${LETTERS[k]}: ${name(t)}, ${win.s[k]}, ${pct(lines[k][n - 1] / 100 - 1)} over the year. Your coins: ${w0[k]}, then ${w1[k]}.`)),
+          p(`The index is an equal-weight basket of today's S&P 500 members. The year ran from ${day(win.from)} to ${day(win.to)}.`)] });
+    }, "btn"), [box]);
+  };
 }
 
-// 9- Final score
+// 10- Start, levels, the end
+const PLAY = [noise, mix, costs, gap, year];
+function open(i) { PLAY[i](i); }
 function final() {
-  const sec = $("#final"), total = Math.round(state.points.reduce((a, b) => a + b, 0)), r = state.yearResult;
-  $("[data-total]", sec).textContent = `${total} of 100 points.`;
-  $("[data-vs]", sec).textContent = r ? `Your year against the index: ${pct(r.total)} against ${pct(r.index)}.` : "";
-  sec.hidden = false;
-  $("[data-progress]").textContent = `Done · ${total} points`;
-  sec.querySelector("h2").focus();
+  const t = total(), h = el("h1", { class: "g-result", tabindex: "-1" }, `${fmt(t)} of 100 points`);
+  play.replaceChildren(h,
+    el("ol", { class: "g-rows" }, ...LEVELS.map((lv, k) => el("li", {}, el("span", {}, `${k + 1}. ${lv.title}`), el("b", {}, `${fmt(points[k])} of 20`)))),
+    el("p", { class: "g-lede" }, END),
+    el("p", { class: "g-go" }, button("Play again", begin, "btn"), el("a", { class: "more", href: "/lab" }, "Back to the Lab")));
+  show(h);
 }
-
-// 10- Start
-$("[data-again]").addEventListener("click", () => { start(); $("#h-noise").focus(); });
-fetch(root.dataset.src).then((r) => r.json()).then((d) => { data = d; start(); })
-  .catch(() => { $("[data-loading]").textContent = "The price data did not load. Reload the page to try again."; });
+function go() {
+  rand = core.rng((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  points = [];
+  open(0);
+}
+function begin() {
+  home.hidden = true;
+  play.hidden = false;
+  if (data) { go(); return; }
+  const wait = el("p", { class: "g-wait", tabindex: "-1" }, "Loading the prices…");
+  play.replaceChildren(wait);
+  wait.focus({ preventScroll: true });
+  fetch(root.dataset.src).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => { data = d; go(); })
+    .catch(() => { wait.textContent = "The data did not load. Reload the page to try again."; });
+}
+function back() {
+  play.hidden = true;
+  play.replaceChildren();
+  home.hidden = false;
+  scrollTo(0, 0);
+  $("h1", home).focus({ preventScroll: true });
+}
+$("[data-begin]").addEventListener("click", begin);
 })();
