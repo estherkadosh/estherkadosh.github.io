@@ -441,7 +441,7 @@ function year(i) {
   };
   const go = button("Invest", () => invest(), "btn");
   const fb = screen(i, null, "Split your money for one year. Can you beat the index?",
-    "You have ten coins. Put them on the five stocks. What you do not use stays in cash. You may move them once, at half-time.", pic, [say, box, el("p", { class: "g-go" }, go)]);
+    "The index is the average of 503 large American stocks. You have ten coins. Put them on the five stocks. What you do not use stays in cash. You may move them once, at half-time.", pic, [say, box, el("p", { class: "g-go" }, go)]);
   sync();
   draw(s0);
   const invest = () => {

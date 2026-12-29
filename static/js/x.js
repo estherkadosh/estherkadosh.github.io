@@ -15,6 +15,13 @@ const core = {
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   },
+  // a share in whole percent, but 99.5% is not "100%" and 0.4% is not "0%": those get one decimal, rounded inward
+  pctEnd(v) {
+    const p = Math.round(100 * v);
+    if (p === 100 && v < 1) return Math.floor(1000 * v) / 10;
+    if (p === 0 && v > 0) return Math.ceil(1000 * v) / 10;
+    return p;
+  },
   // one-more-round: after R rejections the next round passes with 1 / (R + 2); stop after h - 2 rejections
   limit: (h) => Math.max(0, h - 2),
   planCost(h) {
@@ -225,7 +232,7 @@ function spread() {
   function line(hist) {
     const W = width(box), wide = W >= 480, Ht = 260, L = 44, R = wide ? 120 : 16, T = 34, B = 46;
     const x = (i) => L + (i / STEPS) * (W - L - R), y = (v) => T + (1 - v) * (Ht - T - B);
-    const svgEl = S("svg", { viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": `Share of agents that have failed, by step. Start ${fmt(100 * hist[0])}%${hist.length > 1 ? `, after ${hist.length - 1} steps ${fmt(100 * hist.at(-1))}%` : ""}.` });
+    const svgEl = S("svg", { viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": `Share of agents that have failed, by step. Start ${slider.value}%${hist.length > 1 ? `, after ${hist.length - 1} steps ${core.pctEnd(hist.at(-1))}%` : ""}.` });
     axes(svgEl, { W, Ht, L, R, T, B, ytitle: "Share of agents that have failed", xtitle: "Step", y,
       yticks: [[0, "0%"], [0.25, "25%"], [0.5, "50%"], [0.75, "75%"], [1, "100%"]], xticks: [0, 5, 10, 15, 20].map((i) => [x(i), String(i)]) });
     if (turn) {
@@ -236,7 +243,7 @@ function spread() {
     const e = hist.at(-1);
     svgEl.append(S("circle", { cx: x(hist.length - 1), cy: y(e), r: 4.5, fill: C.a }));
     const end = wide ? { x: x(hist.length - 1) + 8, a: "start" } : { x: x(hist.length - 1) - 8, a: "end" }; // phones: inside the plot
-    svgEl.append(S("text", { x: end.x, y: y(e) + (e > 0.9 ? 18 : -9), "text-anchor": end.a, fill: C.w, "font-weight": 600 }, `${wide ? "Failed agents " : ""}${fmt(100 * e)}%`));
+    svgEl.append(S("text", { x: end.x, y: y(e) + (e > 0.9 ? 18 : -9), "text-anchor": end.a, fill: C.w, "font-weight": 600 }, `${wide ? "Failed agents " : ""}${core.pctEnd(e)}%`));
     box.replaceChildren(svgEl);
   }
   function setStart() {
@@ -264,7 +271,7 @@ function spread() {
     }
     paint(g);
     line(hist);
-    const a = Math.round(100 * hist[0]), b = Math.round(100 * hist.at(-1));
+    const a = +slider.value, b = core.pctEnd(hist.at(-1));  // the share the reader chose; the end never rounds to 0 or 100 unless it is
     const first = b < a - 2 ? `From ${a}% down to ${b}%. The healthy agents were still the largest single group, so copying helped them.`
       : b > a + 2 ? `From ${a}% up to ${b}%. Too few healthy agents were left to be copied, so the mistakes spread.`
         : `From ${a}% to ${b}%. This is close to the turning point: copying neither heals nor spreads.`;
@@ -323,7 +330,7 @@ function more(ef, paintTo, startShare) {
     const W = width(line), wide = W >= 480, Ht = 250, L = 44, R = wide ? 130 : 16, T = 34, B = 46;
     const x = (i) => L + (i / END) * (W - L - R), y = (v) => T + (1 - v) * (Ht - T - B);
     const e = hist.at(-1);
-    const svgEl = S("svg", { viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": `Share of agents that have failed, by step, over ${t} of ${END} steps. Now ${fmt(100 * e)}%.` });
+    const svgEl = S("svg", { viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": `Share of agents that have failed, by step, over ${t} of ${END} steps. Now ${core.pctEnd(e)}%.` });
     axes(svgEl, { W, Ht, L, R, T, B, ytitle: "Share of agents that have failed", xtitle: "Step", y,
       yticks: [[0, "0%"], [0.5, "50%"], [1, "100%"]], xticks: [0, 100, 200, 300, 400].map((i) => [x(i), String(i)]) });
     svgEl.append(S("path", { d: `M${x(ef.ORGANIZE)} ${T}V${Ht - B}`, stroke: C.m, "stroke-width": 1 }), S("text", { x: x(ef.ORGANIZE) + 5, y: T + 10, fill: C.m }, "Repairs start"));
@@ -334,7 +341,7 @@ function more(ef, paintTo, startShare) {
     if (hist.length > 1) svgEl.append(S("polyline", { fill: "none", stroke: C.a, "stroke-width": 2.2, "stroke-linejoin": "round", points: hist.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ") }));
     svgEl.append(S("circle", { cx: x(t), cy: y(e), r: 4, fill: C.a }));
     svgEl.append(S("text", wide ? { x: x(t) + 8, y: y(e) + 4, fill: C.w, "font-weight": 600 } : { x: x(t) - 6, y: y(e) - 9, "text-anchor": "end", fill: C.w, "font-weight": 600 },
-      `${wide ? "Failed agents " : ""}${fmt(100 * e)}%`));
+      `${wide ? "Failed agents " : ""}${core.pctEnd(e)}%`));
     line.replaceChildren(svgEl);
   }
   function finish() {
@@ -342,7 +349,7 @@ function more(ef, paintTo, startShare) {
     run.textContent = "Run";
     run.disabled = one.disabled = true;
     draw();
-    out.textContent = `After 400 steps, ${fmt(100 * hist.at(-1))}% have failed.`;
+    out.textContent = `After 400 steps, ${core.pctEnd(hist.at(-1))}% have failed.`;
   }
   function loop() {
     if (!running) return;
@@ -352,7 +359,7 @@ function more(ef, paintTo, startShare) {
     if (t >= END) finish(); else requestAnimationFrame(loop);
   }
   run.addEventListener("click", () => {
-    if (running) { running = false; run.textContent = "Run"; out.textContent = `Paused at step ${t}: ${fmt(100 * hist.at(-1))}% have failed.`; return; }
+    if (running) { running = false; run.textContent = "Run"; out.textContent = `Paused at step ${t}: ${core.pctEnd(hist.at(-1))}% have failed.`; return; }
     if (calm) { while (t < END) advance(); show(); finish(); return; }
     running = true;
     run.textContent = "Pause";
@@ -366,7 +373,7 @@ function more(ef, paintTo, startShare) {
     show();
     if (t >= END) { finish(); return; }
     draw();
-    out.textContent = `Step ${t}: ${fmt(100 * hist.at(-1))}% have failed.`;
+    out.textContent = `Step ${t}: ${core.pctEnd(hist.at(-1))}% have failed.`;
   });
   restart.addEventListener("click", () => { running = false; run.textContent = "Run"; reset(); });
   for (const input of [err, fix, target, ctl]) input.addEventListener("input", () => { if (input === fix) pFix = +fix.value / 1000; show(); draw(); });
@@ -518,10 +525,10 @@ async function late() {
     for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) yt.push([v, `${core.signed(v, 0)}%`]);
     const xt = [], firsts = [];
     d.dates.forEach((day, i) => { if (!i || day.slice(0, 7) !== d.dates[i - 1].slice(0, 7)) firsts.push(i); });
-    firsts.forEach((i, k) => {  // the year on the first and the last month only, so the names fit
-      const m = +d.dates[i].slice(5, 7), ends = k === 0 || k === firsts.length - 1;
+    firsts.forEach((i, k) => {  // month names only: the axis title names the year
+      const m = +d.dates[i].slice(5, 7);
       if (!wide && m % 2 === 0) return;
-      xt.push([x(i), ends ? `${MONTHS[m - 1]} ${d.dates[i].slice(0, 4)}` : MONTHS[m - 1], k === 0 ? "start" : "middle"]);
+      xt.push([x(i), MONTHS[m - 1], k === 0 ? "start" : "middle"]);
     });
     axes(svgEl, { W, Ht, L, R, T, B, ytitle: "Total result since January 2026 (%)", xtitle: "Trading days, January to August 2026", y, yticks: yt, xticks: xt });
     const ends = keys.map((k) => ({ k, y: y(lines[k].at(-1)) })).sort((a, b) => a.y - b.y);
