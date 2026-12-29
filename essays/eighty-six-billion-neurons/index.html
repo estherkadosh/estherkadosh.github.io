@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js")</script>
+<title>Eighty-Six Billion Neurons and a Graphics Card · See the Art in Data · Esther Kadosh</title>
+<meta name="description" content="The brain gave us the neural network. Where the two differ shows what is still missing, and what remains our job.">
+<link rel="canonical" href="https://estherkadosh.github.io/essays/eighty-six-billion-neurons">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="See the Art in Data">
+<meta property="og:title" content="Eighty-Six Billion Neurons and a Graphics Card · See the Art in Data · Esther Kadosh">
+<meta property="og:description" content="The brain gave us the neural network. Where the two differ shows what is still missing, and what remains our job.">
+<meta property="og:url" content="https://estherkadosh.github.io/essays/eighty-six-billion-neurons">
+<meta property="og:image" content="https://estherkadosh.github.io/static/img/og/essay-eighty-six-billion-neurons.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0A14">
+<link rel="icon" href="/static/img/favicon.svg?v=80dc74a632" type="image/svg+xml">
+<link rel="icon" href="/static/img/favicon-32.png?v=708410d641" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
+<link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/site.css?v=e716577ff7">
+<script src="/static/js/site.js?v=2780bf6938" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Eighty-Six Billion Neurons and a Graphics Card", "description": "The brain gave us the neural network. Where the two differ shows what is still missing, and what remains our job.", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist, ML & AI Developer & Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}, "inLanguage": "en", "wordCount": 1670, "image": "https://estherkadosh.github.io/static/img/og/essay-eighty-six-billion-neurons.png", "mainEntityOfPage": "https://estherkadosh.github.io/essays/eighty-six-billion-neurons"}</script>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">
+    <svg class="mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+<rect x="1" y="1" width="8" height="8" rx="2.2" class="o"/><rect x="11" y="1" width="8" height="8" rx="2.2" class="o"/><rect x="21" y="1" width="8" height="8" rx="2.2" class="w"/><rect x="1" y="11" width="8" height="8" rx="2.2" class="o"/><rect x="11" y="11" width="8" height="8" rx="2.2" class="c"/><rect x="21" y="11" width="8" height="8" rx="2.2" class="o"/><rect x="1" y="21" width="8" height="8" rx="2.2" class="k"/><rect x="11" y="21" width="8" height="8" rx="2.2" class="o"/><rect x="21" y="21" width="8" height="8" rx="2.2" class="o"/>    </svg><span>See the <em>Art</em> in Data</span></a>
+  <nav aria-label="Main"><ul>
+    <li><a href="/projects">Projects</a></li>
+    <li><a href="/lab">Lab</a></li>
+    <li><a href="/essays" aria-current="true">Essays</a></li>
+    <li><a href="/cv">CV</a></li>
+  </ul></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<article class="wrap paper-wrap">
+  <header class="page-head">
+    <div class="head-text">
+      <p class="kicker"><a href="/essays">Essays</a> · Brains and machines</p>
+      <h1>Eighty-Six Billion Neurons and a Graphics Card</h1>
+      <p class="lede">The brain gave us the neural network. Where the two differ shows what is still missing, and what remains our job.</p>
+      <p class="byline">By Esther Kadosh · 8 min read</p>
+
+    </div>
+    <figure class="painting tone-improvisation head-art"><div class="frame"><img src="/static/img/art/improvisation-full-720.webp" srcset="/static/img/art/improvisation-full-400.webp 400w, /static/img/art/improvisation-full-720.webp 720w, /static/img/art/improvisation-full-1200.webp 1200w, /static/img/art/improvisation-full-1680.webp 1680w" sizes="(min-width: 900px) 380px, 80vw"
+ width="1686" height="1693" alt="Bursts of red, blue and yellow shapes crossed by black lines. Two cannon-like forms fire at the lower right." fetchpriority="high" decoding="async"></div>
+<figcaption><a href="https://www.artic.edu/artworks/8991/improvisation-no-30-cannons" rel="noopener">Vasily Kandinsky, <i>Improvisation No. 30 (Cannons)</i>, 1913</a>. The Art Institute of Chicago, CC0.</figcaption></figure>
+
+  </header>
+  <div class="paper essay-body">
+    <p>A child turns a page in a picture book and meets a giraffe. One drawing, one word from a parent. A week later, at the zoo, the child points at a real one, seen from the side and half hidden by a tree, and says the word. Nobody showed the child a thousand labelled giraffes. Nobody measured the error and sent it back through the layers.</p>
+<p>The machine that learns the same word sits in a rack. It needs a large pile of labelled images, a graphics card drawing several hundred watts, and a training loop that nudges millions of numbers a little at a time. Afterwards it recognises giraffes very well, often better than the child at odd angles. It still doesn&rsquo;t know that a giraffe can&rsquo;t walk through a door.</p>
+<p>Both are called neural networks. The name is fair and misleading at once, and the useful lesson sits between the two. Here is the claim. Artificial networks copied a few physical ideas from the brain and borrowed several of its ways of learning. The parts they didn&rsquo;t copy explain most of what they still can&rsquo;t do, and those same parts tell us what to practise.</p>
+<h2>What was copied</h2>
+<p>The resemblance began on paper. In 1943, <a href="https://doi.org/10.1007/BF02478259">McCulloch and Pitts</a> described a neuron as a unit that fires or stays silent depending on the sum of its inputs, and showed that networks of such units can compute logic. Fifteen years later, <a href="https://doi.org/10.1037/h0042519">Rosenblatt&rsquo;s perceptron</a> added the decisive part: the weights on the inputs could be learned from examples instead of written by hand.</p>
+<p>The map is simple. A unit stands for a neuron. A weight stands for a synapse, the strength of one connection. A layer stands for a stage of processing. When a network learns, it changes its weights. When a brain learns, it changes its synapses. That much is a real likeness and not just a figure of speech.</p>
+<p>The visual cortex supplied the most famous loan. In 1962, <a href="https://doi.org/10.1113/jphysiol.1962.sp006837">Hubel and Wiesel</a> recorded single cells in the cat&rsquo;s visual cortex. Some responded to an edge at one angle in one small patch of the visual field. Others responded to the same edge anywhere in a larger patch. Small detectors, repeated across the image and then pooled: that is the idea behind convolution. A line of work from Fukushima&rsquo;s neocognitron in 1980 to today&rsquo;s image models was built on it.</p>
+<p>The numbers deserve some respect too. A careful count in adult male brains found about 86 billion neurons and roughly as many other cells (<a href="https://doi.org/10.1002/cne.21974">Azevedo et al. · Equal Numbers of Neuronal and Nonneuronal Cells (J. Comp. Neurol., 2009)</a>). That is not the hundred billion neurons, with ten times as many glial cells, that is still widely quoted. Even here, the brain had to correct a round number that everyone repeated without checking.</p>
+<h2>What was not copied</h2>
+<p>The differences start with the signal. A real neuron talks in brief electrical spikes, and when a spike arrives can matter as much as whether it arrives. An artificial unit passes a continuous number at every step. Time doesn&rsquo;t exist for it unless we build it in.</p>
+<p>Then chemistry. A synapse is not one number. It works through dozens of chemical messengers and changes on several time scales at once, and the brain has many kinds of cells with different jobs. A layer in a network has one kind of unit, copied a few thousand times.</p>
+<p>Then energy. The figure usually given for the whole human brain is about 20 watts. An energy audit of the cortex puts the cost of signalling at 35 times the cost of computing (<a href="https://doi.org/10.1073/pnas.2008173118">Levy &amp; Calvert · Communication Consumes 35 Times More Energy Than Computation (PNAS, 2021)</a>). A single graphics card is rated at several hundred watts, and large models are trained on thousands of them for weeks. The brain isn&rsquo;t efficient by accident. It is organised around the cost of talking.</p>
+<p>Then learning itself. Networks learn by backpropagation, described for neurone-like units by <a href="https://doi.org/10.1038/323533a0">Rumelhart, Hinton and Williams</a> in 1986. Compute the error at the output, then send exact error signals backwards through every layer. Nobody has found that machinery in the brain. Whether the cortex does something close to it is an open question. One review argues that feedback connections might approximate it (<a href="https://doi.org/10.1038/s41583-020-0277-3">Lillicrap et al. · Backpropagation and the Brain (Nat. Rev. Neurosci., 2020)</a>).</p>
+<p>Finally, a body and a lifetime. A child learns while moving, touching, failing and being comforted, for years, with wants of its own. A model learns from a fixed collection of text and images that somebody else chose. Anthony Zador puts one consequence sharply:</p>
+<figure class="quote"><blockquote cite="https://doi.org/10.1038/s41467-019-11786-6"><p>“Here we argue that most animal behavior is not the result of clever learning algorithms—supervised or unsupervised—but is encoded in the genome.”</p></blockquote><figcaption><a href="https://doi.org/10.1038/s41467-019-11786-6" rel="noopener">Zador · A Critique of Pure Learning (Nature Communications, 2019)</a></figcaption></figure>
+
+<p>If he is right, part of the child&rsquo;s quick learning was done in advance, by evolution, and compressed into the wiring the child was born with. The training set started long before the picture book.</p>
+<h2>What thinking has in common</h2>
+<p>Some likenesses run deeper than wiring. Both systems learn from examples rather than rules, and both run on prediction. Dopamine neurons in the monkey brain fire in a way that tracks the gap between the reward expected and the reward received (<a href="https://doi.org/10.1126/science.275.5306.1593">Schultz, Dayan and Montague</a>, 1997). That gap is the same quantity that drives temporal-difference learning in machines. The learner in the <a href="/projects/agents/decision-lab">decision-lab</a> exhibit improves from exactly that kind of error.</p>
+<p>Hassabis and colleagues traced more ideas that moved from one field to the other, among them attention, episodic memory and replay (<a href="https://doi.org/10.1016/j.neuron.2017.06.011">Hassabis et al. · Neuroscience-Inspired Artificial Intelligence (Neuron, 2017)</a>). A rat that has run a maze replays the route in its hippocampus while it rests. A game-playing network that stores its past experience and samples it again during training learns more steadily. The words travel faster than the mechanisms, though. Attention in a transformer is a weighted average over the words in its context. Attention in a person involves a whole body that is tired, curious or afraid.</p>
+<p>Turing saw the learning part coming in 1950, in the same paper that asked whether machines can think:</p>
+<figure class="quote"><blockquote cite="https://doi.org/10.1093/mind/LIX.236.433"><p>“Instead of trying to produce a programme to simulate the adult mind, why not rather try to produce one which simulates the child's?”</p></blockquote><figcaption><a href="https://doi.org/10.1093/mind/LIX.236.433" rel="noopener">Turing · Computing Machinery and Intelligence (Mind, 1950)</a></figcaption></figure>
+
+<p>Three quarters of a century later, that is roughly how we build them. We still don&rsquo;t know how to give them the childhood.</p>
+<h2>Why general intelligence isn&rsquo;t here yet</h2>
+<p>Lake and colleagues listed what separates current systems from human learners (<a href="https://arxiv.org/abs/1604.00289">Lake et al. · Building Machines That Learn and Think Like People (BBS, 2017)</a>). People build causal models of the world. They start with intuitive physics and psychology. They combine what they already know into new ideas quickly. Each item matches a known weakness.</p>
+<p>Models need many examples where a person needs a few. They predict well inside their training data and less well when the situation changes in a way that requires knowing why things happen. They forget: train a network on a new task and it tends to overwrite the old one. The problem is common enough to have a name, catastrophic forgetting (<a href="https://arxiv.org/abs/1612.00796">Kirkpatrick et al. · Overcoming Catastrophic Forgetting in Neural Networks (PNAS, 2017)</a>). They have no goals of their own, only objectives that somebody set. And their words aren&rsquo;t anchored in a world they can push against and get pushed back by.</p>
+<h2>The strongest objection</h2>
+<p>The other side of this debate has a serious argument, and it has won before. Richard Sutton looked back over seventy years of the field:</p>
+<figure class="quote"><blockquote cite="http://www.incompleteideas.net/IncIdeas/BitterLesson.html"><p>“The biggest lesson that can be read from 70 years of AI research is that general methods that leverage computation are ultimately the most effective, and by a large margin.”</p></blockquote><figcaption><a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html" rel="noopener">Sutton · The Bitter Lesson (2019)</a></figcaption></figure>
+
+<p>Each time researchers built human knowledge into a system, a more general method with more computation eventually beat it. It happened in chess, in Go, in speech recognition and in vision. On this view, the gaps above are not walls. They are what the current scale looks like, and more data and compute will close them as they closed the others.</p>
+<p>I take this seriously, and I can&rsquo;t rule it out. So far the record is on Sutton&rsquo;s side. But two of the gaps don&rsquo;t look like problems of size. A system that learns once from a fixed collection and is then frozen has no lifetime in which to learn without forgetting. And a system with no stakes of its own has nothing it can be held to. Scale may well produce a model that answers like a person. It doesn&rsquo;t, by itself, produce someone who is responsible for the answer.</p>
+<h2>What stays human</h2>
+<p>So here is where I land. The human brain is slow. It is biased in ways that fill textbooks, and it gets tired after lunch. It is also, for now, the only part of the system that can choose the question, decide what matters, judge whether a result is good, and be held to account when it isn&rsquo;t. That isn&rsquo;t a compliment. It&rsquo;s a job description.</p>
+<p>Four habits follow from it, and none of them needs a lab.</p>
+<ol>
+<li><strong>Write the question before you open the tool.</strong> One sentence, in your own words. If you can&rsquo;t write it, the tool will happily answer a different one.</li>
+<li><strong>Decide what would change your mind.</strong> Before you see the result, write down the result that would make you act differently.</li>
+<li><strong>Check one claim at its source.</strong> Not all of them. The one you&rsquo;re going to act on.</li>
+<li><strong>Sign it.</strong> When you pass the work on, say what you checked and what you didn&rsquo;t. A model can&rsquo;t do that part for you, and people who do it reliably are rare enough to be valuable.</li>
+</ol>
+<p>Once a month, try one thing the old way. Learn a small skill from a single example, by hand, and count the attempts. It&rsquo;s a cheap reminder of what 20 watts can do, and of how much of it was never in any training set.</p>
+    <section class="refs" aria-labelledby="sources"><h2 id="sources">Sources</h2>
+      <ol><li><a href="https://doi.org/10.1038/s41467-019-11786-6" rel="noopener">Zador · A Critique of Pure Learning (Nature Communications, 2019) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1093/mind/LIX.236.433" rel="noopener">Turing · Computing Machinery and Intelligence (Mind, 1950) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html" rel="noopener">Sutton · The Bitter Lesson (2019) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1002/cne.21974" rel="noopener">Azevedo et al. · Equal Numbers of Neuronal and Nonneuronal Cells (J. Comp. Neurol., 2009) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1073/pnas.2008173118" rel="noopener">Levy &amp; Calvert · Communication Consumes 35 Times More Energy Than Computation (PNAS, 2021) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1038/s41583-020-0277-3" rel="noopener">Lillicrap et al. · Backpropagation and the Brain (Nat. Rev. Neurosci., 2020) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1016/j.neuron.2017.06.011" rel="noopener">Hassabis et al. · Neuroscience-Inspired Artificial Intelligence (Neuron, 2017) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://arxiv.org/abs/1604.00289" rel="noopener">Lake et al. · Building Machines That Learn and Think Like People (BBS, 2017) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://arxiv.org/abs/1612.00796" rel="noopener">Kirkpatrick et al. · Overcoming Catastrophic Forgetting in Neural Networks (PNAS, 2017) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1007/BF02478259" rel="noopener">McCulloch &amp; Pitts · A Logical Calculus of the Ideas Immanent in Nervous Activity (Bull. Math. Biophys., 1943) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1037/h0042519" rel="noopener">Rosenblatt · The Perceptron (Psychological Review, 1958) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1113/jphysiol.1962.sp006837" rel="noopener">Hubel &amp; Wiesel · Receptive Fields, Binocular Interaction and Functional Architecture in the Cat&#39;s Visual Cortex (J. Physiol., 1962) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1038/323533a0" rel="noopener">Rumelhart, Hinton &amp; Williams · Learning Representations by Back-Propagating Errors (Nature, 1986) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1126/science.275.5306.1593" rel="noopener">Schultz, Dayan &amp; Montague · A Neural Substrate of Prediction and Reward (Science, 1997) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li></ol>
+    </section>
+<p class="related">Related exhibit: <a href="/projects/agents/decision-lab">What does a wrong model cost an agent?</a></p>  </div>
+  <nav class="pager" aria-label="More essays">
+<a href="/essays/numbered-source-is-not-proof"><span class="dir"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Previous essay</span>A Numbered Source Is Not Proof</a></nav>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>© 2026 Esther Kadosh</p>
+    <ul>
+      <li><a href="mailto:esther.kadosh@mail.huji.ac.il"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Email</a></li>
+      <li><a href="https://github.com/estherkadosh" rel="me noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/esther-kadosh-942377199" rel="me noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a></li>
+      <li><a href="/credits">Credits</a></li>
+    </ul>
+  </div>
+<div class="robots" aria-hidden="true">
+  <svg class="robot r1" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+
+  <div class="pair"><svg class="robot r2" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+<svg class="robot r3 watchdog" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+<path class="scan" d="M5 13.5 L-14 7 L-14 20 Z"/></svg>
+</div>
+  <svg class="robot r4" width="26" height="36" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+
+</div></footer>
+</body>
+</html>

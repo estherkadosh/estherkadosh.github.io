@@ -18,14 +18,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0A14">
-<link rel="icon" href="/static/img/favicon.svg?v=60578d095e" type="image/svg+xml">
+<link rel="icon" href="/static/img/favicon.svg?v=80dc74a632" type="image/svg+xml">
 <link rel="icon" href="/static/img/favicon-32.png?v=708410d641" sizes="32x32">
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
-<link rel="preload" href="/static/fonts/fraunces.woff2?v=cd65e5abba" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/inter.woff2?v=d9a7e97d1e" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/css/site.css?v=e716577ff7">
 <script src="/static/js/site.js?v=2780bf6938" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to Build Confidence Without Asking AI for the Answer", "description": "Use AI for a hint, then give yourself a chance to see what you can do alone.", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist, ML & AI Developer & Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}, "inLanguage": "en", "wordCount": 299, "image": "https://estherkadosh.github.io/static/img/og/essay-building-confidence.png", "mainEntityOfPage": "https://estherkadosh.github.io/essays/building-confidence"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to Build Confidence Without Asking AI for the Answer", "description": "Use AI for a hint, then give yourself a chance to see what you can do alone.", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist, ML & AI Developer & Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}, "inLanguage": "en", "wordCount": 1212, "image": "https://estherkadosh.github.io/static/img/og/essay-building-confidence.png", "mainEntityOfPage": "https://estherkadosh.github.io/essays/building-confidence"}</script>
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"></div>
@@ -48,7 +48,7 @@
       <p class="kicker"><a href="/essays">Essays</a> · Learning</p>
       <h1>How to Build Confidence Without Asking AI for the Answer</h1>
       <p class="lede">Use AI for a hint, then give yourself a chance to see what you can do alone.</p>
-      <p class="byline">By Esther Kadosh · 1 min read</p>
+      <p class="byline">By Esther Kadosh · 6 min read</p>
 
     </div>
     <figure class="painting tone-aquarium head-art"><div class="frame"><img src="/static/img/art/aquarium-full-720.webp" srcset="/static/img/art/aquarium-full-400.webp 400w, /static/img/art/aquarium-full-720.webp 720w, /static/img/art/aquarium-full-1200.webp 1200w, /static/img/art/aquarium-full-1680.webp 1680w" sizes="(min-width: 900px) 380px, 80vw"
@@ -57,23 +57,52 @@
 
   </header>
   <div class="paper essay-body">
-    <p>It&rsquo;s easy to feel slow when the model solves the exercise before you&rsquo;ve finished reading it. But we&rsquo;re comparing two different things: a solution it produced now and a skill we&rsquo;re trying to have next week. I want to know whether I can use the idea when the example changes. For that, seeing a correct answer isn&rsquo;t enough.</p>
-<h2>Try one hint at a time</h2>
-<p>In a field experiment in high-school mathematics, students practiced with one of two GPT-4 tools. The students with the general-purpose version did worse than the control group when the tool was taken away. The version designed as a tutor told a different story.</p>
+    <p>One of my projects has a perfect score in it. In <a href="/projects/search/llm-rerank-eval">llm-rerank-eval</a>, a model gets a list of support tickets and puts the relevant ones at the top. With fifteen candidates to choose from, it found every relevant ticket for every query. Recall of 1.000. I could have stopped reading there.</p>
+<p>Then I look at what it was given. The whole collection has 21 tickets. Fifteen of them is 71%. Before the model did anything, someone had already handed it most of the collection with all the right answers inside. When I hand it only five candidates, the score is 0.783, which is precisely what was in the five. The number describes the help as much as it describes the model.</p>
+<p>The same thing happens to people. With the chat open, everything makes sense. The next morning, on a blank page, nothing does. The evening was a perfect score with fifteen candidates. The morning was the real test.</p>
+<p>So this is my claim. Confidence that lasts comes from what you can do after the help is gone. You can measure that, and it&rsquo;s kinder to measure it yourself, early, than to find out in an interview.</p>
+<h2>Practice with help is not the same as learning</h2>
+<p>The clearest evidence I know comes from high-school mathematics. Nearly a thousand students practised with one of two tools built on GPT-4, or with neither. One tool was a general chat. The other was set up to protect learning, as a tutor would. During practice both groups did much better than the students without a tool. Then the tools were taken away. The students who had used the general chat got grades 17% lower than those who never had it. For the tutor version, the story was different.</p>
 <figure class="quote"><blockquote cite="https://doi.org/10.1073/pnas.2422633122"><p>“These negative learning effects are largely mitigated by the safeguards in GPT Tutor.”</p></blockquote><figcaption><a href="https://doi.org/10.1073/pnas.2422633122" rel="noopener">Bastani et al. · Generative AI Without Guardrails Can Harm Learning (2025)</a></figcaption></figure>
 
-<p>That was a math study, not a test of how everyone learns to program. Still, I find its distinction useful. Advice that gets me to the bottom of the page quickly may do very little for the next problem. I&rsquo;d rather ask for help that leaves the next step to me.</p>
-<ol>
-<li>Work on the problem until you can say exactly where you got stuck. For example: this loop keeps only the last value.</li>
-<li>Ask for one hint, without the code. If the answer is still too abstract, ask for a smaller example.</li>
-<li>Come back tomorrow and change one requirement. Can you keep all the values that pass a test, rather than just the last one?</li>
-</ol>
-<h2>Give yourself evidence</h2>
-<p>At the end, write one sentence about what confused you and another about what you can now explain without help. If you can sketch what happens to a list over three passes through a loop, that&rsquo;s something you know, even if you needed a hint to get there. If you can&rsquo;t yet, you have a specific place to start. Both are more useful than deciding whether you&rsquo;re a natural at this.</p>
+<p>The study measured school mathematics. It didn&rsquo;t measure programming, adults, or learning over years. What I take from it is narrow and useful: the same model helped or harmed depending on whether it left the next step to the student.</p>
+<h2>Your feeling is a poor instrument</h2>
+<p>It would be simpler if we could feel the difference. Mostly we can&rsquo;t. In a physics course at university, students were randomly assigned to a polished lecture or to a class where they worked on the problems themselves, with the same content.</p>
+<figure class="quote"><blockquote cite="https://doi.org/10.1073/pnas.1821936116"><p>“Students in active classrooms learned more (as would be expected based on prior research), but their perception of learning, while positive, was lower than that of their peers in passive environments.”</p></blockquote><figcaption><a href="https://doi.org/10.1073/pnas.1821936116" rel="noopener">Deslauriers et al. · Actual Learning Versus Feeling of Learning (PNAS 2019)</a></figcaption></figure>
+
+<p>The class that felt worse taught more. That study had nothing to do with AI, but I recognise the trap. A clear answer on a screen feels like understanding. Struggling feels like failure.</p>
+<p>Older work on memory found the same thing from another side. Students either read a passage again or tried to recall it. After five minutes, the ones who had read it again did better. After two days and after a week, the ones who had tested themselves remembered much more. Reading again had mostly raised their confidence.</p>
+<figure class="quote"><blockquote cite="https://doi.org/10.1111/j.1467-9280.2006.01693.x"><p>“Testing is a powerful means of improving learning, not just assessing it.”</p></blockquote><figcaption><a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x" rel="noopener">Roediger &amp; Karpicke · Test-Enhanced Learning (Psychological Science, 2006)</a></figcaption></figure>
+
+<p>These were prose passages, not debugging. I still find it hard to think of a better description of reading a generated solution three times and nodding.</p>
+<h2>The strongest objection</h2>
+<p>At work, nobody takes the tool away. So why practise for a world that isn&rsquo;t coming back? If I&rsquo;ll always have the assistant, then what I can do with it is what I can do.</p>
+<p>It&rsquo;s a fair point, and for some things I agree. I don&rsquo;t want to know by heart how to format a date. I&rsquo;m happy to look it up forever.</p>
+<p>But using the tool includes judging what it gives you, and judging is done alone. When an answer is almost right, there&rsquo;s no second assistant inside your head. There&rsquo;s only what you know. The exercise without help isn&rsquo;t a rehearsal for a power cut. It&rsquo;s the only honest reading of the part you bring.</p>
+<h2>Label the help</h2>
+<p>Here is a small method, and it comes straight from that table. Every time you solve something, write down how much of the answer was already in the room. Four levels are enough.</p>
+<ul>
+<li><strong>0. Nothing.</strong> A blank page and the documentation.</li>
+<li><strong>1. A hint.</strong> Words only, no code. <em>Look at what happens to the variable on the second pass.</em></li>
+<li><strong>2. An example.</strong> A worked solution to a different problem.</li>
+<li><strong>3. The answer.</strong> You read it, and you understood it.</li>
+</ul>
+<p>Level 3 is allowed. There&rsquo;s no shame in any of them. The only rule is that the label goes next to the result. The number of candidates goes next to the recall for the same reason: one means very little without the other. &ldquo;I solved it&rdquo; is not a result. &ldquo;I solved it at level 2&rdquo; is.</p>
+<p>Then do the same problem again another day, one level lower. The same loop that you read yesterday, today with a hint. The same query that you wrote with an example, on Thursday from a blank page, with one requirement changed so that memory alone won&rsquo;t carry you. You&rsquo;re not trying to reach zero on everything. You&rsquo;re looking for the level at which you stop being able to do it, because that is exactly where the next hour of practice should go.</p>
+<p>It&rsquo;s useful for a teacher too. &ldquo;Who finished?&rdquo; gets you a room full of raised hands. &ldquo;At which level did you finish?&rdquo; gets you a map.</p>
+<p>Two warnings. Don&rsquo;t do this with everything, or you&rsquo;ll come to hate it. Pick one skill that you want to own this month. And don&rsquo;t read level 2 as a grade. It&rsquo;s an address. It tells you where you are, and it changes when you move.</p>
+<h2>Turn the assistant into a tutor</h2>
+<p>You don&rsquo;t need a special product for any of this. Most assistants follow a standing instruction, and a short one does a lot: <em>Don&rsquo;t give me code. Ask what I&rsquo;ve tried. Give one hint at a time, in words, and then wait.</em> The assistant gets used to being unhelpful on purpose within a few turns. You&rsquo;ll take longer.</p>
+<p>The hard part isn&rsquo;t the instruction. It&rsquo;s the moment, ten minutes in, when you&rsquo;re tired and the answer is one message away. Decide in advance what happens at that moment. A timer is a good rule: fifteen more minutes, then you may ask for an example, still not the answer. Pick any rule you like, but pick it while you&rsquo;re calm, because the version of you who is stuck will always vote for the answer.</p>
+<p>None of this makes the answer forbidden. Sometimes you need working code tonight and the understanding can wait until the weekend. Then take it, and write level 3 next to it. Honest bookkeeping beats heroic suffering, and it leaves you a note about what to come back to.</p>
+<h2>Try this today</h2>
+<p>Find the last thing a model solved for you that you&rsquo;d like to be able to do yourself. Close the chat. Start from a blank page and give it fifteen minutes.</p>
+<p>If you get stuck, write one sentence that says where, for example: <em>this loop keeps only the last value, and I don&rsquo;t know why</em>. Then ask for one hint, in words, about that sentence alone. When you&rsquo;re done, write the level next to the date.</p>
+<p>The number may be higher than you hoped. It&rsquo;s still the first one in the series that you can trust, and next week you&rsquo;ll have something to compare it with.</p>
     <section class="refs" aria-labelledby="sources"><h2 id="sources">Sources</h2>
-      <ol><li><a href="https://doi.org/10.1073/pnas.2422633122" rel="noopener">Bastani et al. · Generative AI Without Guardrails Can Harm Learning (2025) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li></ol>
+      <ol><li><a href="https://doi.org/10.1073/pnas.2422633122" rel="noopener">Bastani et al. · Generative AI Without Guardrails Can Harm Learning (2025) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1073/pnas.1821936116" rel="noopener">Deslauriers et al. · Actual Learning Versus Feeling of Learning (PNAS 2019) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x" rel="noopener">Roediger &amp; Karpicke · Test-Enhanced Learning (Psychological Science, 2006) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li></ol>
     </section>
-  </div>
+<p class="related">Related exhibit: <a href="/projects/search/llm-rerank-eval">Does an LLM reranker put the right ticket in the top five?</a></p>  </div>
   <nav class="pager" aria-label="More essays">
 <a href="/essays/why-learn-to-code"><span class="dir"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Previous essay</span>Why Learn to Code When AI Can Write It?</a><a class="next" href="/essays/what-experts-do"><span class="dir">Next essay<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>AI Can Do the Task. What Does the Expert Do?</a></nav>
 
