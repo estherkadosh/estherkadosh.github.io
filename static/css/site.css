@@ -36,6 +36,7 @@ body { font: 400 var(--t-17)/1.65 var(--sans); color: var(--text); background: v
 main { flex: 1; position: relative; }
 main:focus { outline: none; }
 img, svg { display: block; max-width: 100%; }
+svg.icon { display: inline-block; vertical-align: -0.15em; flex: none; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.12; letter-spacing: -.01em; text-wrap: balance; }
 h1 { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 3.6rem); }
 h2 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); }
@@ -204,7 +205,8 @@ thead th { font: 600 var(--t-13)/1.4 var(--mono); color: var(--muted); }
 .limits ul, .sowhat ul { display: grid; gap: var(--s2); padding-left: 1.1rem; list-style: disc; }
 .limits li, .sowhat li { color: var(--muted); font-size: var(--t-16); }
 .two-col { display: grid; gap: var(--s6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
-.formula { margin: var(--s6) 0; padding: var(--s6); border-radius: 14px; background: rgb(0 0 0 / .25); border: 1px solid var(--border); overflow-x: auto; }
+.formula { margin: var(--s6) 0; padding: var(--s6); border-radius: 14px; background: rgb(0 0 0 / .25); border: 1px solid var(--border); }
+.formula .math { overflow-x: auto; padding-bottom: var(--s1); }
 .formula math { font-size: 1.25rem; color: var(--text); }
 .formula p { margin-top: var(--s3); font-size: var(--t-16); color: var(--muted); text-align: center; max-width: none; }
 .metrics { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
@@ -259,11 +261,15 @@ thead th { font: 600 var(--t-13)/1.4 var(--mono); color: var(--muted); }
 .chart .dot.ctx { fill: var(--context); }
 .chart .l-context { stroke: var(--context); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .chart .hit { fill: transparent; cursor: default; }
+.chart .band { fill: var(--warm); opacity: .2; }
+.chart .ci { stroke: var(--warm); stroke-width: 2; stroke-linecap: round; }
+.chart .ci.ctx { stroke: var(--context); }
 .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); font-size: var(--t-14); color: var(--muted); margin-bottom: var(--s3); }
 .legend span { display: inline-flex; align-items: center; gap: var(--s2); }
 .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .legend .k-accent { background: var(--warm); }
 .legend .k-context { background: var(--context); }
+.legend .k-band { background: var(--warm); opacity: .35; }
 .legend .k-ref { height: 0; border-top: 2px dashed var(--faint); border-radius: 0; width: 18px; }
 .chart-tip { position: fixed; z-index: 30; pointer-events: none; background: var(--text); color: var(--bg); font-size: var(--t-14); line-height: 1.4; padding: var(--s2) var(--s3); border-radius: 8px; max-width: 18rem; }
 
@@ -352,6 +358,22 @@ details summary { cursor: pointer; }
 .lab-curve .ref { fill: none; stroke: var(--faint); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .lab-curve .l-accent { fill: none; stroke: var(--warm); stroke-width: 2; stroke-linejoin: round; }
 .lab-curve text { font: 400 9px var(--sans); fill: var(--muted); }
+
+/* 15b- ErrorFlow-Grid simulation */
+.ef-view { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: var(--s6); align-items: center; margin-top: var(--s4); }
+.ef-grid { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border-radius: 12px; border: 1px solid var(--border-strong); background: #1F1C3D; }
+.ef-plot svg { width: 100%; height: auto; display: block; }
+.ef-plot .grid { stroke: var(--border); stroke-width: 1; }
+.ef-plot .tick { fill: var(--muted); font: 12px var(--mono); }
+.ef-line { fill: none; stroke: var(--warm); stroke-width: 2; stroke-linejoin: round; }
+.ef-target { stroke: var(--teal); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ef-legend { margin-top: var(--s3); }
+.ef-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.ef-s0 { background: #E0705A; } .ef-s1 { background: #EBAE68; } .ef-s2 { background: #E8CF6E; }
+.ef-s3 { background: #B58FD9; } .ef-s4 { background: #8EB9E6; } .ef-s5 { background: #1F1C3D; outline: 1px solid var(--border-strong); }
+.check { display: inline-flex; align-items: center; gap: var(--s2); font-size: var(--t-14); color: var(--text); cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--warm); }
+@media (max-width: 40rem) { .ef-view { grid-template-columns: 1fr; } .ef-grid { max-width: 320px; } }
 
 /* 16- Lab page, groups, essays index, contact, CV, credits, news */
 .lab-index ul { display: flex; flex-wrap: wrap; gap: var(--s2); }
