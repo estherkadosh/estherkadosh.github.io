@@ -35,16 +35,7 @@ document.addEventListener("pointermove", (e) => {  // one listener for every mar
   else if (tip && !tip.hidden) tip.hidden = true;
 }, { passive: true });
 
-// 3- Card spotlight follows the pointer
-if (!calm) {
-  for (const card of document.querySelectorAll(".exhibit, .essay-card")) {
-    card.addEventListener("pointermove", (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      card.style.setProperty("--my", `${e.clientY - r.top}px`);
-    });
-  }
-}
+// 3- (V5: no card spotlight)
 
 // 4- Listen: the button shows only where a voice can play; the player loads on the first press
 const listen = document.querySelector(".listen[hidden]");
@@ -98,3 +89,27 @@ new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame
 // 7- Old Lab anchors (/lab#x-decision-lab) open the experiment's own page
 const old = location.hash.length > 1 && document.querySelector(`.xlist a[data-old="${CSS.escape(location.hash.slice(1))}"]`);
 if (old) location.replace(old.href);
+
+// 8- A link into a closed section opens it first, scrolls to the target and marks it for 2 s (V5 2.1, 7)
+function reveal(hash, smooth) {
+  const id = decodeURIComponent((hash || "").slice(1));
+  const target = id && document.getElementById(id);
+  if (!target) return;
+  let opened = false;
+  for (let d = target.closest("details"); d; d = d.parentElement.closest("details")) if (!d.open) { d.open = true; opened = true; }
+  if (target.matches("details") && !target.open) { target.open = true; opened = true; }
+  if (!opened && !smooth) return;
+  target.scrollIntoView({ block: "start", behavior: smooth && !calm ? "smooth" : "auto" });
+  target.classList.add("marked");
+  setTimeout(() => target.classList.remove("marked"), 2000);
+}
+addEventListener("hashchange", () => reveal(location.hash, true));
+document.addEventListener("click", (ev) => {
+  const a = ev.target.closest('a[href^="#"]');
+  if (a && a.getAttribute("href") === location.hash) reveal(location.hash, true);  // the same link twice
+});
+if (location.hash) reveal(location.hash, false);
+
+// 9- Closed sections print open, then close again
+addEventListener("beforeprint", () => document.querySelectorAll("details:not([open])").forEach((d) => { d.open = true; d.dataset.shut = ""; }));
+addEventListener("afterprint", () => document.querySelectorAll("details[data-shut]").forEach((d) => { d.open = false; delete d.dataset.shut; }));

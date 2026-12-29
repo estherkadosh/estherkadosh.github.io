@@ -41,7 +41,7 @@
   const miniClose = el("button", { type: "button", class: "btn secondary", "data-act": "close", "aria-label": "Close the player" }, "Close");
   const mini = el("div", { class: "mini", role: "region", "aria-label": "Listening: " + title, hidden: "" },
     miniPlay, el("span", { class: "mini-title" }, title), miniTime, miniClose);
-  bar.after(player);
+  (bar.closest(".acts") || bar).after(player);
   document.body.append(mini);
   button.setAttribute("aria-controls", "player");
   button.setAttribute("aria-expanded", "true");

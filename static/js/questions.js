@@ -47,7 +47,7 @@
 there here what which who whom whose when where why how do does did done can could should would will shall may might must not no
 yes i you we they he she them his her our your their my me us than then so such into about over under after before between more
 most less least very also only just any all each every some other another one get gets got has have had`.split(/\s+/));
-  const PASSAGE = "p, li, aside, figure.quote, div.metric, blockquote";
+  const PASSAGE = "p, li, aside, figure.quote, div.metric, div.tile, blockquote";
   const K1 = 1.2;
   const B = 0.75;
 
@@ -114,7 +114,7 @@ most less least very also only just any all each every some other another one ge
   const out = panel.querySelector(".ask-out");
   const min = Number(form.dataset.min);
   const el = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); n.append(...kids); return n; };
-  const shown = (node) => node.matches(".metric") // a tile: value · label · note
+  const shown = (node) => node.matches(".metric, .tile") // a tile: value · label · note
     ? [...node.querySelectorAll("*")].filter((c) => !c.children.length && c.textContent.trim()).map((c) => c.textContent.trim()).join(" · ") : textOf(node);
   const snippet = (id) => { const t = shown(document.getElementById(id)); return t.length > 220 ? t.slice(0, 217).replace(/\s+\S*$/, "") + "…" : t; };
 
