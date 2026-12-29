@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js")</script>
+<title>Market School · See the Art in Data · Esther Kadosh</title>
+<meta name="description" content="Five short levels on real stock prices, with the dates hidden until the end of each level. Ten minutes, no sign-up.">
+<link rel="canonical" href="https://estherkadosh.github.io/game">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="See the Art in Data">
+<meta property="og:title" content="Market School · See the Art in Data · Esther Kadosh">
+<meta property="og:description" content="Five short levels on real stock prices, with the dates hidden until the end of each level. Ten minutes, no sign-up.">
+<meta property="og:url" content="https://estherkadosh.github.io/game">
+<meta property="og:image" content="https://estherkadosh.github.io/static/img/og/lab.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0A14">
+<link rel="icon" href="/static/img/favicon.svg?v=80dc74a632" type="image/svg+xml">
+<link rel="icon" href="/static/img/favicon-32.png?v=708410d641" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
+<link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/site.css?v=bf43c0c037">
+<script src="/static/js/site.js?v=2780bf6938" defer></script>
+<script src="/static/js/game.js?v=1d1d71a57a" defer></script>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">
+    <svg class="mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+<rect x="1" y="1" width="8" height="8" rx="2.2" class="o"/><rect x="11" y="1" width="8" height="8" rx="2.2" class="o"/><rect x="21" y="1" width="8" height="8" rx="2.2" class="w"/><rect x="1" y="11" width="8" height="8" rx="2.2" class="o"/><rect x="11" y="11" width="8" height="8" rx="2.2" class="c"/><rect x="21" y="11" width="8" height="8" rx="2.2" class="o"/><rect x="1" y="21" width="8" height="8" rx="2.2" class="k"/><rect x="11" y="21" width="8" height="8" rx="2.2" class="o"/><rect x="21" y="21" width="8" height="8" rx="2.2" class="o"/>    </svg><span>See the <em>Art</em> in Data</span></a>
+  <nav aria-label="Main"><ul>
+    <li><a href="/projects">Projects</a></li>
+    <li><a href="/lab" aria-current="true">Lab</a></li>
+    <li><a href="/essays">Essays</a></li>
+    <li><a href="/cv">CV</a></li>
+  </ul></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<article class="wrap game" data-game data-src="/static/data/market-school.json?v=e32235c747">
+  <header class="page-head">
+    <div class="head-text">
+      <p class="kicker"><a href="/lab">Lab</a> · Game</p>
+      <h1>Market School</h1>
+      <p class="lede">Five short levels on real stock prices, with the dates hidden until the end of each level. Ten minutes, no sign-up.</p>
+      <p class="g-note"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>A teaching game on historical prices. It is not advice and not a forecast.</p>
+    </div>
+    <figure class="painting tone-grande-jatte head-art"><div class="frame"><img src="/static/img/art/grande-jatte-full-720.webp" srcset="/static/img/art/grande-jatte-full-400.webp 400w, /static/img/art/grande-jatte-full-720.webp 720w, /static/img/art/grande-jatte-full-1200.webp 1200w, /static/img/art/grande-jatte-full-1680.webp 1680w" sizes="(min-width: 900px) 380px, 80vw"
+ width="1686" height="1130" alt="People rest and stroll on a sunny riverbank park, painted in small dots of colour, with boats on the water behind." fetchpriority="high" decoding="async"></div>
+<figcaption><a href="https://www.artic.edu/artworks/27992/a-sunday-on-la-grande-jatte-1884" rel="noopener">Georges Seurat, <i>A Sunday on La Grande Jatte — 1884</i>, 1884–86, border added 1888–89</a>. The Art Institute of Chicago, CC0. <span class="note">Seurat built a Sunday afternoon out of small dots. A market is built the same way, one trade at a time.</span></figcaption></figure>
+
+  </header>
+
+  <p class="g-bar" data-progress aria-live="polite">Level 1 of 5</p>
+  <p class="sr" role="status" data-status></p>
+  <noscript><p>The game runs in your browser and needs JavaScript.</p></noscript>
+
+  <section class="g-level" id="lv-noise" aria-labelledby="h-noise">
+    <h2 id="h-noise" tabindex="-1">1. Noise or signal?</h2>
+    <p>Guess whether a stock closes higher or lower the next session. Eight rounds.</p>
+    <div class="stage"><p class="g-loading" data-loading>Loading the price windows…</p></div>
+    <div class="g-reveal" hidden>
+      <h3 tabindex="-1">What happened</h3>
+      <div class="what"></div>
+      <p class="pts"></p>
+      <div class="formula" role="group" aria-label="Formula: Noise or signal?"><div class="math" tabindex="0" role="region" aria-label="Noise or signal?: the formula, scrolls sideways on small screens"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>&#x0003D;</mo><msqrt><mrow><mfrac><mrow><mi>p</mi><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow><mrow><mi>n</mi></mrow></mfrac></mrow></msqrt></mrow></math></div><p>p is the hit rate and n the number of calls. With 8 calls, luck alone moves the hit rate by about 18 points.</p></div>
+      <p><a class="more" href="/projects/search/llm-rerank-eval#further">How sure can a few test cases make you? <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></p>
+    </div>
+  </section>
+  <section class="g-level" id="lv-mix" aria-labelledby="h-mix" hidden>
+    <h2 id="h-mix" tabindex="-1">2. Diversification</h2>
+    <p>Pick three stocks to hold together and compare the basket&#39;s swings with a single stock&#39;s.</p>
+    <div class="stage"></div>
+    <div class="g-reveal" hidden>
+      <h3 tabindex="-1">What happened</h3>
+      <div class="what"></div>
+      <p class="pts"></p>
+      <div class="formula" role="group" aria-label="Formula: Diversification"><div class="math" tabindex="0" role="region" aria-label="Diversification: the formula, scrolls sideways on small screens"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mi>&#x003C3;</mi><mi>p</mi><mn>2</mn></msubsup><mo>&#x0003D;</mo><msup><mi>w</mi><mrow><mo>&#x022A4;</mo></mrow></msup><mi>&#x003A3;</mi><mspace width="0.167em" /><mi>w</mi><mo>&#x0003D;</mo><munder><mo>&#x02211;</mo><mi>i</mi></munder><munder><mo>&#x02211;</mo><mi>j</mi></munder><msub><mi>w</mi><mi>i</mi></msub><mspace width="0.167em" /><msub><mi>w</mi><mi>j</mi></msub><mspace width="0.167em" /><msub><mi>&#x003C1;</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em" /><msub><mi>&#x003C3;</mi><mi>i</mi></msub><mspace width="0.167em" /><msub><mi>&#x003C3;</mi><mi>j</mi></msub></mrow></math></div><p>σ is a stock&#39;s yearly swing and ρ how closely two stocks move. Low ρ lets part of the swings cancel.</p></div>
+      <p><a class="more" href="/projects/markets/news-signals#map">See which stocks move together on the market map <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></p>
+    </div>
+  </section>
+  <section class="g-level" id="lv-costs" aria-labelledby="h-costs" hidden>
+    <h2 id="h-costs" tabindex="-1">3. Costs</h2>
+    <p>Run one simple rule at three speeds and pay for every trade.</p>
+    <div class="stage"></div>
+    <div class="g-reveal" hidden>
+      <h3 tabindex="-1">What happened</h3>
+      <div class="what"></div>
+      <p class="pts"></p>
+      <div class="formula" role="group" aria-label="Formula: Costs"><div class="math" tabindex="0" role="region" aria-label="Costs: the formula, scrolls sideways on small screens"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>R</mi><mrow><mi>n</mi><mi>e</mi><mi>t</mi></mrow></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>R</mi><mrow><mi>g</mi><mi>r</mi><mi>o</mi><mi>s</mi><mi>s</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>c</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mi>N</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></div><p>c is the cost of one trade and N the number of trades. A busy rule needs a large edge just to break even.</p></div>
+      <p><a class="more" href="/projects/markets/news-signals#further">The break-even cost of a news signal <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></p>
+    </div>
+  </section>
+  <section class="g-level" id="lv-gap" aria-labelledby="h-gap" hidden>
+    <h2 id="h-gap" tabindex="-1">4. The overnight gap</h2>
+    <p>News comes out after the close. You can trade only from the next open. Six rounds.</p>
+    <div class="stage"></div>
+    <div class="g-reveal" hidden>
+      <h3 tabindex="-1">What happened</h3>
+      <div class="what"></div>
+      <p class="pts"></p>
+      <div class="formula" role="group" aria-label="Formula: The overnight gap"><div class="math" tabindex="0" role="region" aria-label="The overnight gap: the formula, scrolls sideways on small screens"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>ln</mi><mfrac><mrow><msub><mi>C</mi><mi>t</mi></msub></mrow><mrow><msub><mi>C</mi><mrow><mi>t</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow></mfrac><mo>&#x0003D;</mo><mi>ln</mi><mfrac><mrow><msub><mi>O</mi><mi>t</mi></msub></mrow><mrow><msub><mi>C</mi><mrow><mi>t</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow></mfrac><mo>&#x0002B;</mo><mi>ln</mi><mfrac><mrow><msub><mi>C</mi><mi>t</mi></msub></mrow><mrow><msub><mi>O</mi><mi>t</mi></msub></mrow></mfrac></mrow></math></div><p>C is a close and O an open. The day&#39;s move is the gap plus the move after the open, and only the second part was yours to trade.</p></div>
+      <p><a class="more" href="/projects/markets/news-signals#results">Why the gain of a news signal comes overnight <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></p>
+    </div>
+  </section>
+  <section class="g-level" id="lv-year" aria-labelledby="h-year" hidden>
+    <h2 id="h-year" tabindex="-1">5. Beat the index</h2>
+    <p>Split your money across five stocks and cash, invest for a year, and change the mix once at half-time.</p>
+    <div class="stage"></div>
+    <div class="g-reveal" hidden>
+      <h3 tabindex="-1">What happened</h3>
+      <div class="what"></div>
+      <p class="pts"></p>
+      <div class="formula" role="group" aria-label="Formula: Beat the index"><div class="math" tabindex="0" role="region" aria-label="Beat the index: the formula, scrolls sideways on small screens"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>R</mi><mi>p</mi></msub><mo>&#x0003D;</mo><munder><mo>&#x02211;</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><mspace width="0.167em" /><msub><mi>R</mi><mi>i</mi></msub><mo>&#x0002C;</mo><mspace width="2em" /><mtext>excess</mtext><mo>&#x0003D;</mo><msub><mi>R</mi><mi>p</mi></msub><mo>&#x02212;</mo><msub><mi>R</mi><mrow><mi>i</mi><mi>n</mi><mi>d</mi><mi>e</mi><mi>x</mi></mrow></msub></mrow></math></div><p>w is a weight and R a return. One year is one draw: beating the index once says little about skill.</p></div>
+      <p><a class="more" href="/projects/markets/news-signals#further">How wide the interval around a backtest is <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></p>
+    </div>
+  </section>
+
+  <section class="g-level" id="final" aria-labelledby="h-final" hidden>
+    <h2 id="h-final" tabindex="-1">Your score</h2>
+    <p class="g-total" data-total></p>
+    <p data-vs></p>
+    <p>A good score here is luck as much as skill. Play again and the windows change.</p>
+    <p class="g-actions"><button type="button" class="btn" data-again>Play again</button></p>
+  </section>
+
+  <p class="small g-data">Prices: <a href="https://huggingface.co/datasets/AYUSHKHAIRE/all-stock-market-data-daily-updates">All Stock Market Data</a> on Hugging Face, CC0 1.0, today&rsquo;s S&amp;P 500 members. Past windows leave out the companies that dropped out of the index, so they look a little too kind.</p>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>© 2026 Esther Kadosh</p>
+    <ul>
+      <li><a href="mailto:esther.kadosh@mail.huji.ac.il"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Email</a></li>
+      <li><a href="https://github.com/estherkadosh" rel="me noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/esther-kadosh-942377199" rel="me noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a></li>
+      <li><a href="/credits">Credits</a></li>
+    </ul>
+  </div>
+<div class="robots" aria-hidden="true">
+  <svg class="robot r1" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+
+  <div class="pair"><svg class="robot r2" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+<svg class="robot r3 watchdog" width="32" height="44" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+<path class="scan" d="M5 13.5 L-14 7 L-14 20 Z"/></svg>
+</div>
+  <svg class="robot r4" width="26" height="36" viewBox="0 0 32 44" focusable="false">
+  <line x1="16" y1="2" x2="16" y2="7" class="wire"/><circle cx="16" cy="2.5" r="2" class="bulb"/>
+  <rect x="6" y="7" width="20" height="14" rx="4" class="shell"/><rect x="9" y="10.5" width="14" height="6" rx="3" class="visor"/>
+  <circle cx="13" cy="13.5" r="1.4" class="eye"/><circle cx="19" cy="13.5" r="1.4" class="eye"/>
+  <rect x="8" y="22.5" width="16" height="12" rx="3.5" class="shell"/>
+  <rect x="4" y="24" width="3" height="8" rx="1.5" class="arm"/><rect x="25" y="24" width="3" height="8" rx="1.5" class="arm"/>
+  <rect x="11" y="35" width="3.5" height="8" rx="1.5" class="leg l"/><rect x="17.5" y="35" width="3.5" height="8" rx="1.5" class="leg r"/>
+</svg>
+
+</div></footer>
+</body>
+</html>

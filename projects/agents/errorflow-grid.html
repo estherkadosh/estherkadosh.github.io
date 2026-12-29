@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=cb807fb485">
+<link rel="stylesheet" href="/static/css/site.css?v=bf43c0c037">
 <script src="/static/js/site.js?v=2780bf6938" defer></script>
 <script src="/static/js/errorflow.js?v=4c416717d9" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "ErrorFlow-Grid: how failures spread among agents that copy", "description": "A grid of agents that copy their neighbours, fail at random and get repaired. When do failures take over, and can a controller stop them?", "codeRepository": "https://github.com/estherkadosh/errorflow-grid", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist, ML & AI Developer & Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}}</script>
 </head>
@@ -93,6 +93,7 @@
       <tbody><tr><th scope="row">Tipping point</th><td>Between about 71% and 89%</td><td class="hot">83.4%, interval 82.3% to 84.2%: the 5/6 bound</td></tr><tr><th scope="row">Avalanches</th><td>SOC-like, not a proven power law</td><td class="hot">α = 4.45 ± 0.23. Not told apart from an exponential (p = 0.17) or a log-normal (p = 0.72)</td></tr><tr><th scope="row">Regression</th><td>More repair helps more over time</td><td class="hot">Same sign and scale; standard errors up to 27× wider when clustered by run. The early harm is an artefact</td></tr><tr><th scope="row">Horizon</th><td>Short and long runs differ</td><td class="hot">p_fix explains 94% of the variance at step 100 and 68% at step 1,000</td></tr><tr><th scope="row">Controller</th><td>Holds 10% by feedback</td><td class="hot">Holds it up to p_error 0.13. Beyond that, no budget helps</td></tr></tbody>
     </table></div>
   </section>
+
 
   <section aria-labelledby="further">
     <h2 id="further">A step further: where the controller and the regression stop working</h2>

@@ -12,7 +12,7 @@
 :root {
   --bg: #0B0A14; --surface: #15132D; --surface-2: #1C1A3A; --border: #2E2B4D; --border-strong: #46426E;
   --text: #EEEAF7; --muted: #B4AFC9; --faint: #8E89A8;
-  --warm: #EBAE68; --cool: #8EB9E6; --teal: #5FC4B4; --pit: #F2555A; --context: #7C789F;
+  --warm: #EBAE68; --cool: #8EB9E6; --teal: #5FC4B4; --violet: #9C8CF2; --pit: #F2555A; --context: #7C789F;
   --accent: var(--warm); --on-accent: #1A1206; --accent-2: var(--teal); --on-hot: #0F0E17; --result: var(--teal);
   --accent-soft: rgb(235 174 104 / .14); --cool-soft: rgb(142 185 230 / .12);
   --panel: linear-gradient(180deg, #1A1835 0%, #14122B 100%);
@@ -271,6 +271,18 @@ thead th { font: 600 var(--t-13)/1.4 var(--mono); color: var(--muted); }
 .legend .k-context { background: var(--context); }
 .legend .k-band { background: var(--warm); opacity: .35; }
 .legend .k-ref { height: 0; border-top: 2px dashed var(--faint); border-radius: 0; width: 18px; }
+/* 16a Stock map: three sector families, validated for colour-blind separation on the surface */
+.chart .sm circle { r: 3.2px; stroke: var(--surface); stroke-width: 1px; }
+.chart svg.narrow .sm circle { r: 2.6px; }
+.chart .sm.g-def { fill: var(--teal); }
+.chart .sm.g-cyc { fill: var(--warm); }
+.chart .sm.g-sen { fill: var(--violet); }
+.chart .sm.dim { opacity: .12; }
+.legend .k-def { background: var(--teal); }
+.legend .k-cyc { background: var(--warm); }
+.legend .k-sen { background: var(--violet); }
+.sm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin: 0 0 var(--s3); font-size: var(--t-14); color: var(--muted); }
+.sm-tools select { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-s); padding: var(--s1) var(--s3); min-height: 40px; width: auto; max-width: 100%; }
 .chart-tip { position: fixed; z-index: 30; pointer-events: none; background: var(--text); color: var(--bg); font-size: var(--t-14); line-height: 1.4; padding: var(--s2) var(--s3); border-radius: 8px; max-width: 18rem; }
 
 /* 14- Experiments: one panel style, clearly labelled controls */
@@ -374,6 +386,43 @@ details summary { cursor: pointer; }
 .check { display: inline-flex; align-items: center; gap: var(--s2); font-size: var(--t-14); color: var(--text); cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--warm); }
 @media (max-width: 40rem) { .ef-view { grid-template-columns: 1fr; } .ef-grid { max-width: 320px; } }
+
+/* 15c- Market School game */
+.g-note { display: flex; gap: var(--s2); align-items: flex-start; color: var(--muted); font-size: var(--t-16); margin-top: var(--s3); }
+.g-note .icon { margin-top: .2em; color: var(--warm); }
+.g-bar { margin: var(--s6) 0 var(--s4); font: 600 var(--t-14) var(--mono); color: var(--muted); }
+.g-loading { color: var(--muted); }
+#lv-noise .stage { min-height: 22rem; }
+.g-level { margin-bottom: var(--s8); padding: var(--s6); border-radius: var(--radius); background: var(--panel); border: 1px solid var(--border); max-width: 860px; }
+.g-level h2 { margin-bottom: var(--s3); }
+.g-level h2:focus, .g-level h3:focus { outline: none; }
+.g-level .g-reveal { margin-top: var(--s6); padding-top: var(--s6); border-top: 1px solid var(--border); }
+.g-level .g-reveal h3 { margin-bottom: var(--s3); }
+.g-level .what p, .g-level .pts { margin-bottom: var(--s3); max-width: var(--measure); }
+.g-level .pts { font-weight: 600; color: var(--warm); }
+.g-level .what .results-table { margin-bottom: var(--s4); }
+.g-level .g-reveal > .btn { margin-top: var(--s4); }
+.g-q { margin: var(--s4) 0 var(--s3); max-width: var(--measure); }
+.g-chart { margin: var(--s3) 0; padding: var(--s3); border-radius: var(--radius-s); background: rgb(0 0 0 / .25); border: 1px solid var(--border); }
+.g-line { display: block; width: 100%; height: 160px; }
+.g-line polyline { fill: none; stroke-width: 2px; stroke-linejoin: round; }
+.g-line polyline.a { stroke: var(--warm); }
+.g-line polyline.c { stroke: var(--context); stroke-width: 1.5px; }
+.g-actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
+.g-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--s3); margin: var(--s4) 0; }
+.g-card { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s3); align-items: center; padding: var(--s3); border-radius: var(--radius-s);
+  border: 1px solid var(--border-strong); background: rgb(255 255 255 / .03); cursor: pointer; }
+.g-card:has(input:checked) { border-color: var(--warm); background: var(--accent-soft); }
+.g-card input { width: 22px; height: 22px; accent-color: var(--warm); }
+.g-card .g-line { grid-column: 1 / -1; height: 70px; }
+.g-name { font-size: var(--t-16); }
+.g-sliders { display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr; gap: var(--s1) var(--s4); align-items: center; margin: var(--s4) 0; }
+.g-sliders label { display: flex; justify-content: space-between; gap: var(--s2); font-size: var(--t-16); }
+.g-sliders output { font: 600 var(--t-14) var(--mono); color: var(--text); }
+.g-sliders input[type="range"] { width: 100%; }
+.g-total { font: 600 var(--t-32) var(--serif); color: var(--text); }
+.g-data { max-width: var(--measure); color: var(--muted); }
+@media (max-width: 47.99rem) { .g-level { padding: var(--s4); } .g-sliders { grid-template-columns: 1fr; } .g-line { height: 130px; } }
 
 /* 16- Lab page, groups, essays index, contact, CV, credits, news */
 .lab-index ul { display: flex; flex-wrap: wrap; gap: var(--s2); }
