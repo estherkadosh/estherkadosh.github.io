@@ -440,7 +440,8 @@ details summary { cursor: pointer; }
 .group-head { display: grid; gap: var(--s2); margin-bottom: var(--s8); max-width: 46rem; }
 .group-head p { color: var(--muted); font-size: var(--t-18); }
 .contact { padding: clamp(1.5rem, 4vw, 3rem); border-radius: 24px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow); display: grid; gap: var(--s4); justify-items: start; }
-.contact p:not(.actions) { color: var(--muted); font-size: var(--t-18); max-width: 40rem; }
+.contact p:not(.actions, .who) { color: var(--muted); font-size: var(--t-18); max-width: 40rem; }
+.contact .who { color: var(--muted); margin-bottom: calc(-1 * var(--s2)); }
 .cv-box { padding: clamp(1.5rem, 4vw, 3rem); border-radius: 24px; background: var(--panel); border: 1px solid var(--border); display: grid; gap: var(--s8); }
 .contact-list { display: grid; gap: var(--s2); }
 .contact-list a { display: inline-flex; align-items: center; gap: var(--s3); min-height: 44px; color: var(--text); text-decoration: none; }

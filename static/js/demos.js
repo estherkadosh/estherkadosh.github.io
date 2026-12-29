@@ -362,6 +362,7 @@ async function start(section) {
 }
 if (typeof module !== "undefined") module.exports = { cut }; // tests
 else document.querySelectorAll("[data-demo]").forEach((section) => {
+  if (!(section.dataset.demo in DEMOS)) return; // lab.js, errorflow.js own theirs
   const near = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     near.disconnect();
