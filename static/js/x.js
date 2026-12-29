@@ -67,6 +67,31 @@ const core = {
   side: (x) => (x < -0.15 ? "mostly on the left" : x > 0.15 ? "mostly on the right" : "around the middle"),
   signed: (v, d = 1) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}`,
   plural: (n, one, many) => `${n} ${n === 1 ? one : many}`,
+  // V6 4.2: the page's own result decides which choice is right
+  nearest: (values, v) => values.reduce((best, x, i) => (Math.abs(x - v) < Math.abs(values[best] - v) ? i : best), 0),
+  trend: (a, b) => (b < a - 2 ? 0 : b > a + 2 ? 2 : 1),  // fewer, about the same, almost all (percent at the start and the end)
+  firstFull(q, ns = [5, 10, 15]) {  // the first number read at which every right ticket reaches the model's five
+    const i = ns.findIndex((n) => { const c = core.tickets(q, n); return c.b === Math.min(c.r, 5); });
+    return i < 0 ? ns.length - 1 : i;
+  },
+  nextPass: (R) => 1 / (R + 2),
+  compare: (a, b) => (a > b + 1e-12 ? 0 : a < b - 1e-12 ? 2 : 1),  // more, the same, less
+  kept: (before, after) => { const r = after / before; return r >= 0.75 ? 0 : r >= 0.25 ? 1 : 2; },  // stays, halves, is gone
+  bestLine(y, p, keep) {  // the line that skips the most small talk and keeps `keep` of the real sentences
+    const real = y.filter((v) => v === 0).length;
+    let best = null;
+    for (let k = 1; k < 100; k++) {
+      let tp = 0, fp = 0;
+      y.forEach((v, i) => { if (p[i] >= k / 100) { if (v) tp++; else fp++; } });
+      if (fp <= (1 - keep) * real + 1e-9 && (!best || tp > best.tp)) best = { thr: k / 100, tp, fp };
+    }
+    return best;
+  },
+  ends(sectors) {  // the sectors at the two ends of the axis, and whether they sit on opposite sides
+    const e = Object.entries(sectors).sort((a, b) => a[1].x - b[1].x), [left, lo] = e[0], [right, hi] = e.at(-1);
+    return { left, right, gather: core.side(lo.x) === "mostly on the left" && core.side(hi.x) === "mostly on the right" };
+  },
+  fill: (text, v) => text.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)),
 };
 if (typeof module !== "undefined") { module.exports = core; return; }
 
@@ -84,11 +109,15 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const page = document.querySelector("[data-x]");
 if (!page) return;
 const $ = (s) => page.querySelector(s), $$ = (s) => [...page.querySelectorAll(s)];
+let live = false;  // nothing is said before the guess
 const say = (...lines) => {
-  const box = $(".x-res");
+  if (!live) return;
+  const box = $(".x-res"), first = $("[data-say]");
   box.querySelectorAll(".x-say.more").forEach((p) => p.remove());
-  $("[data-say]").textContent = lines[0];
-  for (const l of lines.slice(1)) if (l) box.insertBefore(H("p", { class: "x-say more" }, l), $("[data-say]").nextSibling);
+  first.textContent = lines[0];
+  first.hidden = false;
+  let at = first;
+  for (const l of lines.slice(1)) if (l) { const p = H("p", { class: "x-say more" }, l); at.after(p); at = p; }
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
 const fmt = (v, d = 0) => v.toFixed(d);
@@ -119,9 +148,42 @@ async function data() {
     if (!r.ok) throw new Error(r.status);
     return await r.json();
   } catch {
+    live = true;
+    $(".x-res").hidden = false;
     say(page.dataset.failed);
     return null;
   }
+}
+// 2b- The guess (V6 4.1): a tap answers and starts the run (at most 4 s); the catch names the guess and the answer
+const nums = () => $$("[data-guess]").map((b) => parseFloat(b.textContent.replace(/[^\d.]/g, "")));
+function guess(watch) {
+  const buttons = $$("[data-guess]"), labels = buttons.map((b) => b.textContent.trim());
+  let done = false;
+  buttons.forEach((b, i) => b.addEventListener("click", async () => {
+    if (done) return;
+    done = true;
+    live = true;
+    $(".x-res").hidden = false;
+    buttons.forEach((x) => x.setAttribute("aria-disabled", "true"));
+    b.setAttribute("aria-pressed", "true");
+    const out = await watch();
+    if (!out) return;
+    const right = buttons[out.right], line = $("[data-catch-line]");
+    right.classList.add("right");
+    right.append(H("span", { "aria-hidden": "true" }, " ✓"), H("span", { class: "sr" }, " (the answer)"));
+    $("[data-verdict]").textContent = `You guessed “${labels[i]}”. It was “${labels[out.right]}”.`;
+    const own = page.dataset.first || $("[data-say]").textContent;  // no catch in the file: the page's own result sentence
+    line.textContent = page.dataset.catch ? core.fill(page.dataset.catch, out.values || {}) : own;
+    if (!page.dataset.catch && !page.dataset.first) $("[data-say]").hidden = true;  // said once, in the catch
+    $("[data-after]").hidden = false;
+    line.focus();
+  }));
+  const another = $("[data-another]"), main = $("#x-main");
+  another.addEventListener("click", () => {
+    main.hidden = !main.hidden;
+    another.setAttribute("aria-expanded", String(!main.hidden));
+    if (!main.hidden) main.querySelector("button, input, select").focus();
+  });
 }
 
 // 3- Two agents cross a slippery floor (lab.js plans: makeWorld, valueIteration, bestPolicy, pitChance)
@@ -151,7 +213,7 @@ async function floor() {
   let slip = 0.2, busy = 0, seed = 11;
   const cx = (s) => +s.split(",")[0] * 100 + 50, cy = (s) => (5 - +s.split(",")[1]) * 100 + 52;
   const times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
-  const reset = () => { walks.replaceChildren(); bars.hidden = true; say("Press Send both to start."); go.textContent = "Send both"; };
+  const reset = () => { walks.replaceChildren(); bars.hidden = true; go.textContent = "Send both"; };
   async function both() {
     const id = ++busy;
     go.disabled = true;
@@ -167,6 +229,7 @@ async function floor() {
     };
     const ma = mk(C.a, -14, -14), mb = mk(C.b, 14, 14);
     say("Walking…");
+    const ms = Math.min(120, 2400 / Math.max(wa.length, wb.length));  // a walk takes at most 2.4 s
     const put = (m, s) => {
       const x = cx(s) + m.dx, y = cy(s) + m.dy - (s === goal ? 46 : 0);
       m.pts.push(`${x},${y}`);
@@ -180,7 +243,7 @@ async function floor() {
       if (i < wa.length) put(ma, wa[i]);
       if (i < wb.length) put(mb, wb[i]);
       walks.append(ma.dot, mb.dot);
-      if (!calm) await wait(120);
+      if (!calm) await wait(ms);
     }
     const pa = wa.filter((s) => pits.has(s)).length, pb = wb.filter((s) => pits.has(s)).length;
     say(!pa && !pb ? `Both arrived and nobody touched a pit. Amber took ${wa.length - 1} steps, blue ${wb.length - 1}.`
@@ -190,11 +253,11 @@ async function floor() {
     go.disabled = false;
     go.textContent = "Send them again";
   }
-  function hundred() {
+  function hundred(fixed, keep = false) {  // keep: the walk just shown stays on the floor
     busy++;
     go.disabled = false;
-    walks.replaceChildren();
-    const { w, amber } = get(slip), r = core.rng(seed++ * 104729);
+    if (!keep) walks.replaceChildren();
+    const { w, amber } = get(slip), r = core.rng(fixed || seed++ * 104729);
     let a = 0, b = 0;
     for (let i = 0; i < 100; i++) { a += walk(w, amber, r).some((s) => pits.has(s)); b += walk(w, blue, r).some((s) => pits.has(s)); }
     const ea = Math.round(100 * pitChance(w, amber)), eb = Math.round(100 * pitChance(w, blue));
@@ -209,10 +272,18 @@ async function floor() {
     }
     bars.hidden = slip === 0;
   }
-  const setSlip = choice($("[data-slips]"), (v) => { slip = +v; busy++; go.disabled = false; reset(); });
-  go.addEventListener("click", both);
-  $("[data-many]").addEventListener("click", hundred);
+  const setSlip = choice($("[data-slips]"), (v) => { slip = +v; busy++; go.disabled = false; reset(); hundred(); });
+  go.addEventListener("click", () => both());
+  $("[data-many]").addEventListener("click", () => hundred());
   tries((v) => { slip = +v; setSlip(v); reset(); hundred(); });
+  guess(async () => {  // 2 in 10 slips: one pair walks, then 100 pairs; the exact chances decide
+    slip = 0.2;
+    setSlip("0.2");
+    await both();
+    hundred(4242, true);
+    const { w, amber } = get(slip);
+    return { right: core.nearest(nums(), 100 * pitChance(w, blue)), values: { amber: Math.round(100 * pitChance(w, amber)) } };
+  });
 }
 
 // 4- When mistakes spread (errorflow.js: newGrid, step, share)
@@ -230,7 +301,7 @@ function spread() {
     ctx.putImageData(image, 0, 0);
   };
   function line(hist) {
-    const W = width(box), wide = W >= 480, Ht = 260, L = 44, R = wide ? 120 : 16, T = 34, B = 46;
+    const W = width(box), wide = W >= 480, Ht = wide ? 260 : 200, L = 44, R = wide ? 120 : 16, T = 34, B = 46;
     const x = (i) => L + (i / STEPS) * (W - L - R), y = (v) => T + (1 - v) * (Ht - T - B);
     const svgEl = S("svg", { viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": `Share of agents that have failed, by step. Start ${slider.value}%${hist.length > 1 ? `, after ${hist.length - 1} steps ${core.pctEnd(hist.at(-1))}%` : ""}.` });
     axes(svgEl, { W, Ht, L, R, T, B, ytitle: "Share of agents that have failed", xtitle: "Step", y,
@@ -253,7 +324,6 @@ function spread() {
     paint(g);
     line([ef.share(g)]);
     go.disabled = false;
-    say("Press Let them copy.");
   }
   async function run() {
     const id = ++busy;
@@ -267,7 +337,7 @@ function spread() {
     for (let t = 0; t < STEPS; t++) {
       g = ef.step(g, N, 0, false, rnd);
       hist.push(ef.share(g));
-      if (!calm) { paint(g); line(hist); await wait(200); if (id !== busy) return; }
+      if (!calm) { paint(g); line(hist); await wait(150); if (id !== busy) return null; }  // 20 steps in 3 s
     }
     paint(g);
     line(hist);
@@ -277,12 +347,19 @@ function spread() {
         : `From ${a}% to ${b}%. This is close to the turning point: copying neither heals nor spreads.`;
     say(first, turn ? "It sits at five sixths, about 83%. There, each of the five mistakes is as common as health." : "");
     go.disabled = false;
+    return hist;
   }
   slider.addEventListener("input", () => { turn = false; setStart(); });
+  slider.addEventListener("change", () => run());
   go.addEventListener("click", run);
   tries((v) => { turn = v === "0.83"; slider.value = String(Math.round(100 * +v)); label.textContent = `Failed at the start: ${slider.value}%`; run(); });
+  slider.value = "60";  // the guess starts at six in ten
   setStart();
   more(ef, paintTo, startShare);
+  guess(async () => {
+    const hist = await run();
+    return { right: core.trend(+slider.value, core.pctEnd(hist.at(-1))) };
+  });
 }
 function paintTo(canvas) {
   const COLORS = ["#E0705A", "#EBAE68", "#E8CF6E", "#B58FD9", "#8EB9E6", "#1F1C3D"];
@@ -294,7 +371,7 @@ function paintTo(canvas) {
 // 4b- The closed part: new failures and repair probes from step 20, 400 steps, the controller of the article
 function more(ef, paintTo, startShare) {
   const N = 100, END = 400, CAP = 0.6;
-  const box = $("[data-more]"), err = $("[data-err]"), fix = $("[data-fix]"), ctl = $("[data-ctl]"), target = $("[data-target]");
+  const box = $("[data-more]").closest("details"), err = $("[data-err]"), fix = $("[data-fix]"), ctl = $("[data-ctl]"), target = $("[data-target]");
   const run = $("[data-run]"), one = $("[data-one]"), restart = $("[data-restart]"), line = $("[data-line2]"), out = $("[data-say2]");
   const paint = paintTo($("[data-grid2]"));
   let rnd, g, t, hist, pFix, running = false, seed = 1;
@@ -386,7 +463,7 @@ function more(ef, paintTo, startShare) {
 async function unseen() {
   const d = await data();
   if (!d) return;
-  const sel = $("[data-query]"), box = $("[data-tickets]");
+  const sel = $("[data-query]"), box = $("[data-tickets]"), wrote = $("[data-wrote]");
   let q = d.queries.findIndex((x) => x.label === "My order is late"), n = 5;
   sel.replaceChildren(...d.queries.map((x, i) => H("option", { value: String(i) }, x.label)));
   sel.value = String(q);
@@ -394,16 +471,20 @@ async function unseen() {
     const qq = d.queries[q], c = core.tickets(qq, n), five = qq.rerank[String(n)];
     const item = (id, extra = {}) => H("li", { class: `${qq.relevant.includes(id) ? "rel" : ""} ${extra.cls || ""}`.trim() },
       H("span", {}, d.tickets[id]), qq.relevant.includes(id) ? H("span", { class: "sr" }, " (a right ticket)") : null, extra.tail || null);
-    const keyword = qq.bm25.slice(0, 15).flatMap((id, i) => {
-      const li = item(id, i >= n ? { cls: "unread", tail: H("em", {}, "not read") } : {});
-      return i === n - 1 ? [li, H("li", { class: "x-cut", "aria-hidden": "true" }, H("span", {}, `The model reads ${n}`))] : [li];
+    const keyword = [], rest = qq.bm25.slice(n, 15).filter((id) => !qq.relevant.includes(id)).length;  // below the line: only the right ones
+    qq.bm25.slice(0, 15).forEach((id, i) => {
+      if (i < n) keyword.push(item(id));
+      else if (qq.relevant.includes(id)) keyword.push(item(id, { cls: "unread", tail: H("em", {}, `place ${i + 1}, not read`) }));
+      if (i === n - 1) keyword.push(H("li", { class: "x-cut", "aria-hidden": "true" }, H("span", {}, `The model reads ${n}`)));
     });
+    if (rest) keyword.push(H("li", { class: "x-rest" }, `${rest} more, not read`));
     box.replaceChildren(
       H("div", {}, H("h2", {}, "The model's five"), H("ol", { class: "x-list" }, ...five.map((id) => item(id)))),
       H("div", {}, H("h2", {}, "Keyword search"), H("ol", { class: "x-list" }, ...keyword)));
     const below = c.missing === 0 ? "Every right ticket was above the line. The model only had to sort."
       : c.missing === 1 ? "1 right ticket is below the line, so the model never saw it. Let it read more."
         : `${c.missing} right tickets are below the line, so the model never saw them. Let it read more.`;
+    wrote.textContent = `The customer wrote: “${qq.label}”.`;
     say(`${c.b} of ${c.r} right tickets made it. Keyword search alone: ${c.a} of ${c.r}.`, below);
     page.querySelector("[data-rr-before]").textContent = c.before.toFixed(2);
     page.querySelector("[data-rr-after]").textContent = c.after.toFixed(2);
@@ -412,6 +493,11 @@ async function unseen() {
   const setN = choice($("[data-read]"), (v) => { n = +v; draw(); });
   tries((v) => { const [label, k] = v.split("|"); q = d.queries.findIndex((x) => x.label === label); sel.value = String(q); n = +k; setN(k); draw(); });
   draw();
+  guess(async () => {  // the model reads 5, then more, until every right ticket is in its five
+    const ns = nums(), right = core.firstFull(d.queries[q], ns);
+    for (let k = 0; k <= right; k++) { n = ns[k]; setN(String(n)); draw(); if (k < right) await wait(1300); }
+    return { right };
+  });
 }
 
 // 6- Check the source
@@ -447,6 +533,18 @@ async function source() {
   const setMode = choice($("[data-mode]"), (v) => { mode = v; draw(); });
   tries((v) => { q = d.questions.findIndex((x) => x.q === v); sel.value = String(q); mode = "mmr"; setMode("mmr"); draw(); });
   draw();
+  guess(async () => {  // the stored counts of the whole run: every question that has an answer, for both ways of picking
+    const n = d.numbers, tally = H("div", { class: "x-tally" });
+    box.before(tally);
+    for (const [name, k] of [["Mix for variety", n.mmr_right], ["Closest match", n.sim_right]]) {
+      const marks = H("span", { class: "marks", "aria-hidden": "true" }), count = H("span", {});
+      tally.append(H("p", {}, H("b", {}, name), marks, count));
+      for (let i = 0; i < n.yes; i++) { marks.append(H("i", { class: i < k ? "ok" : "no" }, i < k ? "✓" : "✕")); await wait(75); }
+      count.textContent = `${k} of ${n.yes} right`;
+    }
+    draw();
+    return { right: core.nearest(nums(), n.mmr_right), values: { sim: n.sim_right } };
+  });
 }
 
 // 7- One more round, or call a person?
@@ -498,12 +596,27 @@ function rounds() {
     reset();
     say(`100 drafts with the best plan: ${(sum / 100).toFixed(1)} coins each on average. Calling a person at once: ${h}.`, plan());
   }
-  const setH = choice($("[data-cost]"), (v) => { h = +v; $("[data-h]").textContent = v; reset(); say("Press Send the draft to start."); });
+  const setH = choice($("[data-cost]"), (v) => { h = +v; $("[data-h]").textContent = v; hundred(); });
   go.addEventListener("click", round);
   again.addEventListener("click", round);
   person.addEventListener("click", callPerson);
   tries((v) => { if (v === "play") hundred(); else { h = +v; setH(v); $("[data-h]").textContent = v; reset(); hundred(); } });
   reset();
+  guess(async () => {  // two rejections in a row; what they say about the draft's hidden chance
+    reset();
+    p = 1 - Math.pow(r(), 1 / 3);  // a pass chance that fits two rejections: Beta(1, 3), mean 1 in 4
+    done = false;
+    for (const k of [1, 2]) {
+      marks.push("no");
+      draw();
+      say(`The editor said no. ${core.plural(k, "rejection", "rejections")} so far, ${core.plural(k, "coin", "coins")} paid. The next round passes with a chance of 1 in ${k + 2}.`);
+      await wait(900);
+    }
+    say("The editor said no. 2 rejections so far, 2 coins paid. The next round passes with a chance of 1 in 4.", "The first round passed with a chance of 1 in 2.");
+    again.disabled = person.disabled = false;
+    go.disabled = true;
+    return { right: core.compare(core.nextPass(2), core.nextPass(0)) };
+  });
 }
 
 // 8- Too late to trade
@@ -514,7 +627,7 @@ async function late() {
   const keys = Object.keys(TIMES), days = d.dates.length, chart = $("[data-chart]"), slider = $("[data-cost]"), label = $("[data-cost-label]");
   let key = "close_to_close", cost = 0;
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  function draw() {
+  function draw(drawing = false) {
     const W = width(chart), wide = W >= 560, Ht = 320, L = 50, R = wide ? 170 : 14, T = 34, B = 46;
     const lines = Object.fromEntries(keys.map((k) => [k, core.total(d.series[k], cost)]));
     const all = Object.values(lines).flat(), lo = Math.floor(Math.min(0, ...all) / 10) * 10, hi = Math.ceil(Math.max(0, ...all) / 10) * 10;
@@ -535,8 +648,8 @@ async function late() {
     ends.forEach((e, i) => { if (i && e.y - ends[i - 1].y < 16) e.y = ends[i - 1].y + 16; });
     for (const k of [...keys.filter((q) => q !== key), key]) {
       const on = k === key;
-      svgEl.append(S("polyline", { fill: "none", stroke: on ? C.a : C.g, "stroke-width": on ? 2.8 : 1.4, opacity: on ? 1 : 0.7, "stroke-dasharray": on ? "none" : "none",
-        points: lines[k].map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ") }));
+      svgEl.append(S("polyline", { fill: "none", stroke: on ? C.a : C.g, "stroke-width": on ? 2.8 : 1.4, opacity: on ? 1 : 0.7,
+        ...(on && drawing ? { class: "draw", pathLength: 1 } : {}), points: lines[k].map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ") }));
       if (wide) svgEl.append(S("text", { x: W - R + 8, y: ends.find((e) => e.k === k).y + 4, fill: on ? C.w : C.m, "font-weight": on ? 600 : 400 }, `${TIMES[k]} ${core.signed(lines[k].at(-1))}%`));
     }
     chart.replaceChildren(svgEl);
@@ -559,6 +672,12 @@ async function late() {
   slider.addEventListener("input", () => { setCost(+slider.value / 100); draw(); });
   tries((v) => { const [k, c] = v.split("|"); key = k; setKey(k); setCost(+c); draw(); });
   draw();
+  guess(async () => {  // the line draws at the close that day, then at the next open, the first moment surely after the news
+    setCost(0);
+    for (const k of ["close_to_close", "next_day_open"]) { key = k; setKey(k); draw(true); await wait(1600); }
+    const end = (k) => core.total(d.series[k], 0).at(-1);
+    return { right: core.kept(end("close_to_close"), end("next_day_open")) };
+  });
   let w = chart.clientWidth;
   new ResizeObserver(() => { if (Math.abs(chart.clientWidth - w) > 8) { w = chart.clientWidth; draw(); } }).observe(chart);
 }
@@ -598,10 +717,17 @@ async function talk() {
       (c.fp <= 0.04 * real ? "That is within the limit." : "Too strict: more than 4 in 100 real sentences are gone.")
       + (flatter ? " The article uses 0.51, chosen on other sentences. Choosing it here, on the test itself, would flatter the filter." : ""));
   }
-  const set = (v) => { thr = v; slider.value = String(Math.round(100 * v)); label.textContent = `Line at ${v.toFixed(2)}`; };
+  const set = (v) => { thr = Math.round(100 * v) / 100; slider.value = String(Math.round(100 * v)); label.textContent = `Line at ${thr.toFixed(2)}`; };
   slider.addEventListener("input", () => { flatter = false; set(+slider.value / 100); draw(); });
   tries((v) => { flatter = v === "0.23"; set(+v); draw(); });
   draw();
+  guess(async () => {  // the line slides to the setting that skips the most small talk and keeps 99 of 100 real sentences
+    const best = core.bestLine(d.y, d.p, 0.99), from = thr, SHARES = [1 / 5, 1 / 2, 4 / 5];  // A fifth, Half, Four fifths
+    for (let k = 1; k <= 16 && !calm; k++) { set(from + ((best.thr - from) * k) / 16); draw(); await wait(130); }
+    set(best.thr);
+    draw();
+    return { right: core.nearest(SHARES, best.tp / small) };
+  });
   let w = box.clientWidth;
   new ResizeObserver(() => { if (Math.abs(box.clientWidth - w) > 8) { w = box.clientWidth; draw(); } }).observe(box);
 }
@@ -610,12 +736,20 @@ async function talk() {
 async function map() {
   const d = await data();
   if (!d) return;
-  const sel = $("[data-sector]"), fig = $("[data-stockmap]"), picked = $("[data-picked]"), first = $("[data-say]").textContent;
+  const sel = $("[data-sector]"), fig = $("[data-stockmap]"), picked = $("[data-picked]"), first = page.dataset.first;
+  const show = (...names) => { for (const g of fig.querySelectorAll("g[data-s]")) g.classList.toggle("dim", names.length > 0 && !names.includes(g.dataset.s)); };
+  const line = (name) => { const s = d.sectors[name]; return `${name}: ${s.n} companies, ${core.side(s.x)}. The middle one stands at ${Math.round(s.y)} of 100 in its yearly range.`; };
   sel.addEventListener("change", () => {
-    for (const g of fig.querySelectorAll("g[data-s]")) g.classList.toggle("dim", Boolean(sel.value) && g.dataset.s !== sel.value);
-    if (!sel.value) { say(first); return; }
-    const s = d.sectors[sel.value];
-    say(`${sel.value}: ${s.n} companies, ${core.side(s.x)}. The middle one stands at ${Math.round(s.y)} of 100 in its yearly range.`);
+    if (!sel.value) { show(); say(first); return; }
+    show(sel.value);
+    say(line(sel.value));
+  });
+  guess(async () => {  // the two sectors at the ends of the axis light up in turn, then together
+    const e = core.ends(d.sectors);
+    for (const name of [e.left, e.right]) { show(name); say(line(name)); await wait(1300); }
+    show(e.left, e.right);
+    say(line(e.left), line(e.right));
+    return { right: e.gather ? 0 : 1 };
   });
   fig.addEventListener("click", (e) => {
     const dot = e.target.closest("circle[data-tip]");

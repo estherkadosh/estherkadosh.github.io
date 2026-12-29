@@ -23,9 +23,9 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=05eef67173">
+<link rel="stylesheet" href="/static/css/site.css?v=56c57cfaf8">
 <script src="/static/js/site.js?v=569c27e2a7" defer></script>
-<script src="/static/js/x.js?v=21a821d1b8" defer></script>
+<script src="/static/js/x.js?v=bac8eb1725" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -36,24 +36,34 @@
   <nav aria-label="Main"><ul>
     <li><a href="/projects">Projects</a></li>
     <li><a href="/cv">CV</a></li>
-    <li><a href="/more" aria-current="true">More</a></li>
+    <li><a href="/more" aria-current="true">More<span class="sr">: experiments, essays and a game</span></a></li>
   </ul></nav>
 </div></header>
 <main id="main" tabindex="-1">
-<article class="wrap xp" data-x="check-the-source" data-src="/demos/cv-search-rag.json" data-failed="The data did not load. Reload the page to try again.">
+<article class="wrap xp" data-x="check-the-source" data-src="/demos/cv-search-rag.json" data-failed="The data did not load. Reload the page to try again." data-catch="The closest match answers all {sim}. Variety threw away the passages that held the proof." data-first="">
   <a class="back" href="/lab">All experiments</a>
   <h1>Check the source</h1>
-  <p class="x-see">Five invented CVs are cut into ten passages. For every question the search picks six passages, and the model may answer only from those six. The passage that holds the answer is marked in <b class="t">green</b>.</p>
+  <p class="x-see">Five invented CVs are cut into ten passages; for every question the search picks six, and the model may answer only from those six.</p>
   <noscript><p class="x-noscript">This experiment runs in your browser and needs JavaScript. The article has every result.</p></noscript>
   <div class="x-grid">
-    <div class="x-step s1"><span class="n" aria-hidden="true">1</span><div><p id="q1">Choose a question.</p><select class="x-select" aria-labelledby="q1" data-question><option>Who speaks German?</option></select></div></div>
-    <div class="x-step s2"><span class="n" aria-hidden="true">2</span><div><p id="q2">Choose how the search picks passages.</p><div class="x-seg" role="group" aria-labelledby="q2" data-mode data-n="2"><button type="button" data-v="mmr" aria-pressed="true">Mix for variety</button><button type="button" data-v="similarity" aria-pressed="false">Closest match</button></div></div></div>
+    <div class="x-guess" role="group" aria-labelledby="x-ask">
+      <h2 id="x-ask"><span>Your guess:</span> A search built for variety sounds clever. Of 16 questions, how many does it answer correctly?</h2>
+      <div class="x-seg" data-n="3" data-guesses><button type="button" data-guess="0" aria-pressed="false">16</button><button type="button" data-guess="1" aria-pressed="false">13</button><button type="button" data-guess="2" aria-pressed="false">9</button></div>
+    </div>
     <div class="x-pic"><div class="x-answer" data-answer></div></div>
-    <div class="x-res" aria-live="polite"><h2>What happened</h2><p class="x-say" data-say></p></div>
-    <div class="x-step s3"><span class="n" aria-hidden="true">3</span><div><p id="q3">Read the answer. Was the green passage found?</p></div></div>
+    <div class="x-res" aria-live="polite" hidden><p class="x-verdict" data-verdict></p><p class="x-catch" data-catch-line tabindex="-1"></p><p class="x-say" data-say></p></div>
+    <div class="x-again" data-after hidden>
+      <p class="x-actions"><button type="button" class="btn quiet" data-another aria-expanded="false" aria-controls="x-main">Try another setting</button></p>
+      <div class="x-main" id="x-main" hidden><p id="q1">Choose a question.</p><select class="x-select" aria-labelledby="q1" data-question><option>Who speaks German?</option></select></div>
+    </div>
   </div>
-  <div class="x-try"><h2>Try this</h2><button type="button" class="btn quiet" data-try="What salary does Milo Fablewick expect?">A question the CVs cannot answer</button></div>
-<details class="x-words"><summary>The technical words</summary><div><p>Closest match is cosine similarity. Mix for variety is MMR with λ = 0.5. Over 16 questions that have an answer, closest match gets 16 right and variety 9. The answers are stored, not written live. Every person, school and employer is invented.</p></div></details>  <p class="x-next"><a href="/projects/search/cv-search-rag">Read the article: Can a CV search answer only from what the CVs say?</a><a href="/lab/one-more-round">Next experiment: One more round, or call a person?</a></p>
+  <details class="x-all" id="more"><summary>More settings and the technical words</summary><div>
+    <h3>What the picture shows</h3><p>Five invented CVs are cut into ten passages. For every question the search picks six passages, and the model may answer only from those six. The passage that holds the answer is marked in <b class="t">green</b>.</p>
+    <div class="x-set"><p id="q2">Choose how the search picks passages.</p><div class="x-seg" role="group" aria-labelledby="q2" data-mode data-n="2"><button type="button" data-v="mmr" aria-pressed="true">Mix for variety</button><button type="button" data-v="similarity" aria-pressed="false">Closest match</button></div></div>
+    <div class="x-set"><p id="q3">Read the answer. Was the green passage found?</p></div>
+<div class="x-try"><h3>Try this</h3><button type="button" class="btn quiet" data-try="What salary does Milo Fablewick expect?">A question the CVs cannot answer</button></div>    
+<h3>The technical words</h3><p class="x-words">Closest match is cosine similarity. Mix for variety is MMR with λ = 0.5. Over 16 questions that have an answer, closest match gets 16 right and variety 9. The answers are stored, not written live. Every person, school and employer is invented.</p>  </div></details>
+  <p class="x-next"><a href="/projects/search/cv-search-rag">Read the article: Can a CV search answer only from what the CVs say?</a><a href="/lab/one-more-round">Next experiment: One more round, or call a person?</a></p>
 </article>
 </main>
 <footer class="foot">

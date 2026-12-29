@@ -23,9 +23,9 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=05eef67173">
+<link rel="stylesheet" href="/static/css/site.css?v=56c57cfaf8">
 <script src="/static/js/site.js?v=569c27e2a7" defer></script>
-<script src="/static/js/x.js?v=21a821d1b8" defer></script>
+<script src="/static/js/x.js?v=bac8eb1725" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -36,24 +36,34 @@
   <nav aria-label="Main"><ul>
     <li><a href="/projects">Projects</a></li>
     <li><a href="/cv">CV</a></li>
-    <li><a href="/more" aria-current="true">More</a></li>
+    <li><a href="/more" aria-current="true">More<span class="sr">: experiments, essays and a game</span></a></li>
   </ul></nav>
 </div></header>
 <main id="main" tabindex="-1">
-<article class="wrap xp" data-x="unseen-tickets" data-src="/demos/llm-rerank-eval.json" data-failed="The data did not load. Reload the page to try again.">
+<article class="wrap xp" data-x="unseen-tickets" data-src="/demos/llm-rerank-eval.json" data-failed="The data did not load. Reload the page to try again." data-catch="A model cannot rank what it never saw." data-first="">
   <a class="back" href="/lab">All experiments</a>
   <h1>What the model never saw</h1>
-  <p class="x-see">A customer writes to support. A keyword search ranks 21 old tickets, earlier messages to support, by the words they share. Then a language model reads the top of that list and picks the best five. The right tickets have an <b class="a">amber frame</b>.</p>
+  <p class="x-see">A keyword search ranks 21 old tickets for a customer's message, and a language model reads the top of the list and picks five.</p>
   <noscript><p class="x-noscript">This experiment runs in your browser and needs JavaScript. The article has every result.</p></noscript>
   <div class="x-grid">
-    <div class="x-step s1"><span class="n" aria-hidden="true">1</span><div><p id="q1">Choose what the customer wrote.</p><select class="x-select" aria-labelledby="q1" data-query><option>My order is late</option></select></div></div>
-    <div class="x-step s2"><span class="n" aria-hidden="true">2</span><div><p id="q2">Choose how many tickets the model may read.</p><div class="x-seg" role="group" aria-labelledby="q2" data-read data-n="3"><button type="button" data-v="5" aria-pressed="true">5</button><button type="button" data-v="10" aria-pressed="false">10</button><button type="button" data-v="15" aria-pressed="false">15</button></div></div></div>
-    <div class="x-pic"><div class="x-tickets" data-tickets></div></div>
-    <div class="x-res" aria-live="polite"><h2>What happened</h2><p class="x-say" data-say></p></div>
-    <div class="x-step s3"><span class="n" aria-hidden="true">3</span><div><p id="q3">Count the amber frames in the model&#39;s five.</p></div></div>
+    <div class="x-guess" role="group" aria-labelledby="x-ask">
+      <h2 id="x-ask"><span>Your guess:</span> How many messages must the model read before every right one reaches the top five?</h2>
+      <div class="x-seg" data-n="3" data-guesses><button type="button" data-guess="0" aria-pressed="false">5</button><button type="button" data-guess="1" aria-pressed="false">10</button><button type="button" data-guess="2" aria-pressed="false">15</button></div>
+    </div>
+    <div class="x-pic"><p class="x-key x-wrote"><span data-wrote>The customer wrote: “My order is late”.</span><span>The right tickets have an <b class="a">amber frame</b>.</span></p><div class="x-tickets" data-tickets></div></div>
+    <div class="x-res" aria-live="polite" hidden><p class="x-verdict" data-verdict></p><p class="x-catch" data-catch-line tabindex="-1"></p><p class="x-say" data-say></p></div>
+    <div class="x-again" data-after hidden>
+      <p class="x-actions"><button type="button" class="btn quiet" data-another aria-expanded="false" aria-controls="x-main">Try another setting</button></p>
+      <div class="x-main" id="x-main" hidden><p id="q1">Choose what the customer wrote.</p><select class="x-select" aria-labelledby="q1" data-query><option>My order is late</option></select></div>
+    </div>
   </div>
-  <div class="x-try"><h2>Try this</h2><button type="button" class="btn quiet" data-try="Support does not answer|10">A harder one</button></div>
-<details class="x-words"><summary>The technical words</summary><div><p>The keyword search is BM25 and the model is gpt-6-luna. The lists are stored, not computed live. Reciprocal rank: <span data-rr-before>–</span> before, <span data-rr-after>–</span> after. The tickets are in Hebrew; their topics are shown in English.</p></div></details>  <p class="x-next"><a href="/projects/search/llm-rerank-eval">Read the article: Does an LLM reranker put the right ticket in the top five?</a><a href="/lab/check-the-source">Next experiment: Check the source</a></p>
+  <details class="x-all" id="more"><summary>More settings and the technical words</summary><div>
+    <h3>What the picture shows</h3><p>A customer writes to support. A keyword search ranks 21 old tickets, earlier messages to support, by the words they share. Then a language model reads the top of that list and picks the best five. The right tickets have an <b class="a">amber frame</b>.</p>
+    <div class="x-set"><p id="q2">Choose how many tickets the model may read.</p><div class="x-seg" role="group" aria-labelledby="q2" data-read data-n="3"><button type="button" data-v="5" aria-pressed="true">5</button><button type="button" data-v="10" aria-pressed="false">10</button><button type="button" data-v="15" aria-pressed="false">15</button></div></div>
+    <div class="x-set"><p id="q3">Count the amber frames in the model&#39;s five.</p></div>
+<div class="x-try"><h3>Try this</h3><button type="button" class="btn quiet" data-try="Support does not answer|10">A harder one</button></div>    
+<h3>The technical words</h3><p class="x-words">The keyword search is BM25 and the model is gpt-6-luna. The lists are stored, not computed live. Reciprocal rank: <span data-rr-before>–</span> before, <span data-rr-after>–</span> after. The tickets are in Hebrew; their topics are shown in English.</p>  </div></details>
+  <p class="x-next"><a href="/projects/search/llm-rerank-eval">Read the article: Does an LLM reranker put the right ticket in the top five?</a><a href="/lab/check-the-source">Next experiment: Check the source</a></p>
 </article>
 </main>
 <footer class="foot">

@@ -23,9 +23,9 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=05eef67173">
+<link rel="stylesheet" href="/static/css/site.css?v=56c57cfaf8">
 <script src="/static/js/site.js?v=569c27e2a7" defer></script>
-<script src="/static/js/x.js?v=21a821d1b8" defer></script>
+<script src="/static/js/x.js?v=bac8eb1725" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -36,24 +36,34 @@
   <nav aria-label="Main"><ul>
     <li><a href="/projects">Projects</a></li>
     <li><a href="/cv">CV</a></li>
-    <li><a href="/more" aria-current="true">More</a></li>
+    <li><a href="/more" aria-current="true">More<span class="sr">: experiments, essays and a game</span></a></li>
   </ul></nav>
 </div></header>
 <main id="main" tabindex="-1">
-<article class="wrap xp" data-x="too-late-to-trade" data-src="/demos/news-signals.json" data-failed="The data did not load. Reload the page to try again.">
+<article class="wrap xp" data-x="too-late-to-trade" data-src="/demos/news-signals.json" data-failed="The data did not load. Reload the page to try again." data-catch="A signal is only as good as the first moment you could trade on it." data-first="">
   <a class="back" href="/lab">All experiments</a>
   <h1>Too late to trade</h1>
-  <p class="x-see">Every day a program buys the stocks with the best news among 500 large American companies and sells those with the worst. The line adds up the result over 154 trading days in 2026. The market closes at 4 in the afternoon and opens at 9:30 the next morning. The news has a date but no hour, so one question decides everything: when could you really trade?</p>
+  <p class="x-see">Each day a program buys the stocks with the best news and sells those with the worst, among 500 large American companies.</p>
   <noscript><p class="x-noscript">This experiment runs in your browser and needs JavaScript. The article has every result.</p></noscript>
   <div class="x-grid">
-    <div class="x-step s1"><span class="n" aria-hidden="true">1</span><div><p id="q1">Choose when to trade.</p><div class="x-seg" role="group" aria-labelledby="q1" data-timing data-n="2"><button type="button" data-v="close_to_close" aria-pressed="true">At the close that day</button><button type="button" data-v="overnight" aria-pressed="false">Only overnight</button><button type="button" data-v="next_day_open" aria-pressed="false">At the next open</button><button type="button" data-v="lag_one_day" aria-pressed="false">A day later</button></div></div></div>
-    <div class="x-step s2"><span class="n" aria-hidden="true">2</span><div><p id="q2">Set the cost of one trade.</p><div class="x-range"><label for="x-cost" data-cost-label>Cost of one trade: 0.00%</label><input type="range" id="x-cost" min="0" max="10" step="1" value="0" data-cost><p class="ends"><span>0.00%</span><span>0.10%</span></p></div></div></div>
+    <div class="x-guess" role="group" aria-labelledby="x-ask">
+      <h2 id="x-ask"><span>Your guess:</span> News seems to predict prices. Trade a few hours later, when you really could. The gain?</h2>
+      <div class="x-seg" data-n="3" data-guesses><button type="button" data-guess="0" aria-pressed="false">Stays</button><button type="button" data-guess="1" aria-pressed="false">Halves</button><button type="button" data-guess="2" aria-pressed="false">Is gone</button></div>
+    </div>
     <div class="x-pic"><div data-chart></div><p class="x-key" data-chart-key></p></div>
-    <div class="x-res" aria-live="polite"><h2>What happened</h2><p class="x-say" data-say></p></div>
-    <div class="x-step s3"><span class="n" aria-hidden="true">3</span><div><p id="q3">Does the amber line end above zero?</p></div></div>
+    <div class="x-res" aria-live="polite" hidden><p class="x-verdict" data-verdict></p><p class="x-catch" data-catch-line tabindex="-1"></p><p class="x-say" data-say></p></div>
+    <div class="x-again" data-after hidden>
+      <p class="x-actions"><button type="button" class="btn quiet" data-another aria-expanded="false" aria-controls="x-main">Try another setting</button></p>
+      <div class="x-main" id="x-main" hidden><p id="q1">Choose when to trade.</p><div class="x-seg" role="group" aria-labelledby="q1" data-timing data-n="2"><button type="button" data-v="close_to_close" aria-pressed="true">At the close that day</button><button type="button" data-v="overnight" aria-pressed="false">Only overnight</button><button type="button" data-v="next_day_open" aria-pressed="false">At the next open</button><button type="button" data-v="lag_one_day" aria-pressed="false">A day later</button></div></div>
+    </div>
   </div>
-  <div class="x-try"><h2>Try this</h2><button type="button" class="btn quiet" data-try="next_day_open|0">The first honest moment</button><button type="button" class="btn quiet" data-try="close_to_close|0.04">Add 0.04% a trade</button></div>
-<details class="x-extra"><summary>More numbers</summary><div data-table></div></details><details class="x-words"><summary>The technical words</summary><div><p>One basis point is 0.01%. Both sides of the trade open and close every day, so a day has four trades.</p></div></details><p class="x-note">Not investment advice.</p>  <p class="x-next"><a href="/projects/markets/news-signals">Read the article: Does news sentiment predict tomorrow’s returns?</a><a href="/lab/small-talk">Next experiment: Skip the small talk</a></p>
+  <details class="x-all" id="more"><summary>More settings and the technical words</summary><div>
+    <h3>What the picture shows</h3><p>Every day a program buys the stocks with the best news among 500 large American companies and sells those with the worst. The line adds up the result over 154 trading days in 2026. The market closes at 4 in the afternoon and opens at 9:30 the next morning. The news has a date but no hour, so one question decides everything: when could you really trade?</p>
+    <div class="x-set"><p id="q2">Set the cost of one trade.</p><div class="x-range"><label for="x-cost" data-cost-label>Cost of one trade: 0.00%</label><input type="range" id="x-cost" min="0" max="10" step="1" value="0" data-cost><p class="ends"><span>0.00%</span><span>0.10%</span></p></div></div>
+    <div class="x-set"><p id="q3">Does the amber line end above zero?</p></div>
+<div class="x-try"><h3>Try this</h3><button type="button" class="btn quiet" data-try="next_day_open|0">The first honest moment</button><button type="button" class="btn quiet" data-try="close_to_close|0.04">Add 0.04% a trade</button></div>    <h3>More numbers</h3><div class="x-extra" data-table></div>
+<h3>The technical words</h3><p class="x-words">One basis point is 0.01%. Both sides of the trade open and close every day, so a day has four trades.</p>  </div></details>
+<p class="x-note">Not investment advice.</p>  <p class="x-next"><a href="/projects/markets/news-signals">Read the article: Does news sentiment predict tomorrow’s returns?</a><a href="/lab/small-talk">Next experiment: Skip the small talk</a></p>
 </article>
 </main>
 <footer class="foot">

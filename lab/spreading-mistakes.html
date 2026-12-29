@@ -23,9 +23,9 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=05eef67173">
+<link rel="stylesheet" href="/static/css/site.css?v=56c57cfaf8">
 <script src="/static/js/site.js?v=569c27e2a7" defer></script>
-<script src="/static/js/errorflow.js?v=47a56515ff" defer></script><script src="/static/js/x.js?v=21a821d1b8" defer></script>
+<script src="/static/js/errorflow.js?v=47a56515ff" defer></script><script src="/static/js/x.js?v=bac8eb1725" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -36,24 +36,32 @@
   <nav aria-label="Main"><ul>
     <li><a href="/projects">Projects</a></li>
     <li><a href="/cv">CV</a></li>
-    <li><a href="/more" aria-current="true">More</a></li>
+    <li><a href="/more" aria-current="true">More<span class="sr">: experiments, essays and a game</span></a></li>
   </ul></nav>
 </div></header>
 <main id="main" tabindex="-1">
-<article class="wrap xp" data-x="spreading-mistakes" data-failed="The data did not load. Reload the page to try again.">
+<article class="wrap xp" data-x="spreading-mistakes" data-failed="The data did not load. Reload the page to try again." data-catch="Copying heals the group until about 83% have failed. Beyond that, failure takes over." data-first="">
   <a class="back" href="/lab">All experiments</a>
   <h1>When mistakes spread</h1>
-  <p class="x-see">Each small square is one of 10,000 agents, small programs that work side by side. Dark squares work. Coloured squares have failed, and each colour is a different mistake. In every step, each agent copies what is most common around it.</p>
+  <p class="x-see">Each square is one of 10,000 agents that copy their neighbours: dark squares work, coloured squares have failed, one colour per mistake.</p>
   <noscript><p class="x-noscript">This experiment runs in your browser and needs JavaScript. The article has every result.</p></noscript>
   <div class="x-grid">
-    <div class="x-step s1"><span class="n" aria-hidden="true">1</span><div><p id="q1">Choose how many agents have failed at the start.</p><div class="x-range"><label for="x-start" data-start-label>Failed at the start: 80%</label><input type="range" id="x-start" min="50" max="95" step="1" value="80" data-start></div></div></div>
-    <div class="x-step s2"><span class="n" aria-hidden="true">2</span><div><p id="q2">Let them copy each other, 20 times.</p><button type="button" class="btn" data-go>Let them copy</button></div></div>
+    <div class="x-guess" role="group" aria-labelledby="x-ask">
+      <h2 id="x-ask"><span>Your guess:</span> Six in ten agents have failed. All copy their neighbours 20 times. Then?</h2>
+      <div class="x-seg" data-n="3" data-guesses><button type="button" data-guess="0" aria-pressed="false">Fewer have failed</button><button type="button" data-guess="1" aria-pressed="false">About the same</button><button type="button" data-guess="2" aria-pressed="false">Almost all</button></div>
+    </div>
     <div class="x-pic"><div class="x-spread"><canvas width="100" height="100" data-grid role="img" aria-label="The grid of 10,000 agents. Dark squares work, coloured squares have failed, one colour per mistake."></canvas><div data-line></div></div></div>
-    <div class="x-res" aria-live="polite"><h2>What happened</h2><p class="x-say" data-say>Press Let them copy.</p></div>
-    <div class="x-step s3"><span class="n" aria-hidden="true">3</span><div><p id="q3">Did the line go up or down? Find the start where it turns.</p></div></div>
+    <div class="x-res" aria-live="polite" hidden><p class="x-verdict" data-verdict></p><p class="x-catch" data-catch-line tabindex="-1"></p><p class="x-say" data-say></p></div>
+    <div class="x-again" data-after hidden>
+      <p class="x-actions"><button type="button" class="btn quiet" data-another aria-expanded="false" aria-controls="x-main">Try another setting</button><button type="button" class="btn quiet" data-try="0.9">Start at 90%</button></p>
+      <div class="x-main" id="x-main" hidden><p id="q1">Choose how many agents have failed at the start.</p><div class="x-range"><label for="x-start" data-start-label>Failed at the start: 80%</label><input type="range" id="x-start" min="50" max="95" step="1" value="80" data-start></div></div>
+    </div>
   </div>
-  <div class="x-try"><h2>Try this</h2><button type="button" class="btn quiet" data-try="0.5">Half have failed</button><button type="button" class="btn quiet" data-try="0.9">Nine in ten have failed</button><button type="button" class="btn quiet" data-try="0.83">Show the turning point</button></div>
-<details class="x-extra" data-more><summary>Add new failures and repairs</summary><div>
+  <details class="x-all" id="more"><summary>More settings and the technical words</summary><div>
+    <h3>What the picture shows</h3><p>Each small square is one of 10,000 agents, small programs that work side by side. Dark squares work. Coloured squares have failed, and each colour is a different mistake. In every step, each agent copies what is most common around it.</p>
+    <div class="x-set"><p id="q2">Let them copy each other, 20 times.</p><button type="button" class="btn" data-go>Let them copy</button></div>
+    <div class="x-set"><p id="q3">Did the line go up or down? Find the start where it turns.</p></div>
+<div class="x-try"><h3>Try this</h3><button type="button" class="btn quiet" data-try="0.5">Half have failed</button><button type="button" class="btn quiet" data-try="0.9">Nine in ten have failed</button><button type="button" class="btn quiet" data-try="0.83">Show the turning point</button></div>    <h3>Add new failures and repairs</h3><div class="x-extra" data-more>
   <p>From step 20 on, healthy agents can fail again, and repair probes look at random agents and reset the whole patch of the same mistake.</p>
   <div class="x-more">
     <div class="x-range"><label for="x-err" data-err-label>New failures in each step (p_error): 5%</label><input type="range" id="x-err" min="0" max="60" step="1" value="5" data-err></div>
@@ -64,7 +72,9 @@
   </div>
   <div class="x-spread"><canvas width="100" height="100" data-grid2 role="img" aria-label="The grid of 10,000 agents with new failures and repairs."></canvas><div data-line2></div></div>
   <p class="x-say" aria-live="polite" data-say2>Press Run to simulate 400 steps.</p>
-</div></details><details class="x-words"><summary>The technical words</summary><div><p>This is a cellular automaton: each agent takes the most common state among itself and four neighbours. With k kinds of error, the turning point is k ÷ (k + 1). Here k is five.</p></div></details>  <p class="x-next"><a href="/projects/agents/errorflow-grid">Read the article: When does copying turn a few failures into a takeover?</a><a href="/lab/unseen-tickets">Next experiment: What the model never saw</a></p>
+</div>
+<h3>The technical words</h3><p class="x-words">This is a cellular automaton: each agent takes the most common state among itself and four neighbours. With k kinds of error, the turning point is k ÷ (k + 1). Here k is five.</p>  </div></details>
+  <p class="x-next"><a href="/projects/agents/errorflow-grid">Read the article: When does copying turn a few failures into a takeover?</a><a href="/lab/unseen-tickets">Next experiment: What the model never saw</a></p>
 </article>
 </main>
 <footer class="foot">

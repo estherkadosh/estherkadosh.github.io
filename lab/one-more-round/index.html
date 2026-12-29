@@ -23,9 +23,9 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=05eef67173">
+<link rel="stylesheet" href="/static/css/site.css?v=56c57cfaf8">
 <script src="/static/js/site.js?v=569c27e2a7" defer></script>
-<script src="/static/js/x.js?v=21a821d1b8" defer></script>
+<script src="/static/js/x.js?v=bac8eb1725" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -36,24 +36,34 @@
   <nav aria-label="Main"><ul>
     <li><a href="/projects">Projects</a></li>
     <li><a href="/cv">CV</a></li>
-    <li><a href="/more" aria-current="true">More</a></li>
+    <li><a href="/more" aria-current="true">More<span class="sr">: experiments, essays and a game</span></a></li>
   </ul></nav>
 </div></header>
 <main id="main" tabindex="-1">
-<article class="wrap xp" data-x="one-more-round" data-failed="The data did not load. Reload the page to try again.">
+<article class="wrap xp" data-x="one-more-round" data-failed="The data did not load. Reload the page to try again." data-catch="Every no is a sign that the next round may fail too. Set a limit before you start." data-first="">
   <a class="back" href="/lab">All experiments</a>
   <h1>One more round, or call a person?</h1>
-  <p class="x-see">An AI writer sends a draft to an AI editor, who says yes or no. Every round costs one coin. A person can always finish the draft, but a person costs more.</p>
+  <p class="x-see">An AI editor says yes or no to each draft; every round costs one coin, and a person, who always finishes it, costs more.</p>
   <noscript><p class="x-noscript">This experiment runs in your browser and needs JavaScript. The article has every result.</p></noscript>
   <div class="x-grid">
-    <div class="x-step s1"><span class="n" aria-hidden="true">1</span><div><p id="q1">Choose what a person costs.</p><div class="x-seg" role="group" aria-labelledby="q1" data-cost data-n="2"><button type="button" data-v="4" aria-pressed="true">4 coins</button><button type="button" data-v="10" aria-pressed="false">10 coins</button></div></div></div>
-    <div class="x-step s2"><span class="n" aria-hidden="true">2</span><div><p id="q2">Send the draft to the editor.</p><button type="button" class="btn" data-go>Send the draft</button></div></div>
+    <div class="x-guess" role="group" aria-labelledby="x-ask">
+      <h2 id="x-ask"><span>Your guess:</span> The AI editor said no twice. Is the third round more or less likely to pass?</h2>
+      <div class="x-seg" data-n="3" data-guesses><button type="button" data-guess="0" aria-pressed="false">More</button><button type="button" data-guess="1" aria-pressed="false">The same</button><button type="button" data-guess="2" aria-pressed="false">Less</button></div>
+    </div>
     <div class="x-pic"><div class="x-rounds" data-rounds><p class="x-coins">Coins paid: <b>0</b></p></div></div>
-    <div class="x-res" aria-live="polite"><h2>What happened</h2><p class="x-say" data-say>Press Send the draft to start.</p></div>
-    <div class="x-step s3"><span class="n" aria-hidden="true">3</span><div><p id="q3">If the editor says no, decide.</p><div class="x-pair"><button type="button" class="btn quiet" data-again disabled>Try again, 1 coin</button><button type="button" class="btn quiet" data-person disabled><span>Call a person, <span data-h>4</span> coins</span></button></div></div></div>
+    <div class="x-res" aria-live="polite" hidden><p class="x-verdict" data-verdict></p><p class="x-catch" data-catch-line tabindex="-1"></p><p class="x-say" data-say></p></div>
+    <div class="x-again" data-after hidden>
+      <p class="x-actions"><button type="button" class="btn quiet" data-another aria-expanded="false" aria-controls="x-main">Try another setting</button></p>
+      <div class="x-main" id="x-main" hidden><p id="q1">Choose what a person costs.</p><div class="x-seg" role="group" aria-labelledby="q1" data-cost data-n="2"><button type="button" data-v="4" aria-pressed="true">4 coins</button><button type="button" data-v="10" aria-pressed="false">10 coins</button></div></div>
+    </div>
   </div>
-  <div class="x-try"><h2>Try this</h2><button type="button" class="btn quiet" data-try="play">Let the rule play 100 drafts</button><button type="button" class="btn quiet" data-try="10">A person costs 10 coins</button></div>
-<details class="x-words"><summary>The technical words</summary><div><p>After R rejections the chance that the next round passes is 1 in R + 2. The best limit is the price of a person, counted in rounds, minus two. The article shows why.</p></div></details>  <p class="x-next"><a href="/projects/agents/news-desk-agents">Read the article: When should two AI agents stop arguing?</a><a href="/lab/too-late-to-trade">Next experiment: Too late to trade</a></p>
+  <details class="x-all" id="more"><summary>More settings and the technical words</summary><div>
+    <h3>What the picture shows</h3><p>An AI writer sends a draft to an AI editor, who says yes or no. Every round costs one coin. A person can always finish the draft, but a person costs more.</p>
+    <div class="x-set"><p id="q2">Send the draft to the editor.</p><button type="button" class="btn" data-go>Send the draft</button></div>
+    <div class="x-set"><p id="q3">If the editor says no, decide.</p><div class="x-pair"><button type="button" class="btn quiet" data-again disabled>Try again, 1 coin</button><button type="button" class="btn quiet" data-person disabled><span>Call a person, <span data-h>4</span> coins</span></button></div></div>
+<div class="x-try"><h3>Try this</h3><button type="button" class="btn quiet" data-try="play">Let the rule play 100 drafts</button><button type="button" class="btn quiet" data-try="10">A person costs 10 coins</button></div>    
+<h3>The technical words</h3><p class="x-words">After R rejections the chance that the next round passes is 1 in R + 2. The best limit is the price of a person, counted in rounds, minus two. The article shows why.</p>  </div></details>
+  <p class="x-next"><a href="/projects/agents/news-desk-agents">Read the article: When should two AI agents stop arguing?</a><a href="/lab/too-late-to-trade">Next experiment: Too late to trade</a></p>
 </article>
 </main>
 <footer class="foot">
