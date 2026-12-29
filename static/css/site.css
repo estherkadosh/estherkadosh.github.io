@@ -154,6 +154,7 @@ thead th { font: 600 .85rem/1.4 var(--sans); color: var(--muted); }
 /* 10- An article and an essay (V5 2.4, 2.5): one column of 720 px, closed sections, Try it yourself */
 .art-head { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 2.5rem; align-items: start; }
 .art-head .acts { margin-top: 1.1rem; }
+.art-head .in-short { margin-top: 1.1rem; max-width: 62ch; }
 .side-art { margin-top: .4rem; }
 .side-art img { max-height: 17.5rem; object-fit: contain; object-position: left top; }  /* tall portraits: same box before and after loading */
 @media (max-width: 40rem) { .art-head { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } .side-art { display: none; } .art-head .acts .btn { flex: 1 1 auto; padding-inline: .9rem; white-space: nowrap; } }

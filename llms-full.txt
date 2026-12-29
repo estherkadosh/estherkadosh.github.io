@@ -1,0 +1,1809 @@
+# What does a wrong model cost an agent?
+
+Address: https://www.estherkadosh.com/projects/agents/decision-lab
+Published: December 2026
+Topic: Agents and decisions
+Author: Esther Kadosh
+
+When three steps in ten slide sideways, an agent that thinks the floor is dry steps on a pit in 63% of its walks. One that knows better: 6%.
+
+**In short.** A wrong model of its world costs an agent ten times the risk. On a grid where three steps in ten slide sideways, a planner that assumes no slips steps on a pit in 63% of its walks. A planner that knows the slip rate: 6%. The chances are solved exactly, on small grids with chosen rewards.
+
+## Results
+
+Two planners cross the same shortcut beside a row of pits. One knows how often a move slides sideways, the other assumes it never does.
+
+- **63% → 6%** Chance of a pit, wrong model → right model; 30% slip rate. Exact from the transition model, not sampled.
+- **36 episodes** For the learner to match the planner; Median of 20 seeds, about 3,678 moves of trial and error. γ = 0.9, p = 0.8.
+- **22.53 vs 22.50** Sampled steps against the exact answer; 10,000 runs. The exact answer is 18 moves ÷ 0.8.
+
+Knowing the slip rate cuts the risk of a pit
+
+*Shortcut world, eight pits along the shortest path. Exact chance of stepping on a pit before the goal, by slip rate.*
+
+## What to remember
+
+A model's errors are free until they are not. The wrong plan costs nothing at 5% slips, and 216 points a run at 40%.
+
+## So what
+
+- Before trusting a plan, ask which assumption it rests on and how often that assumption fails.
+- Measure the price of an assumption across its whole range, not at one point.
+- Learning from experience removes the model risk, but here it costs about 3,678 moves of trial and error.
+
+## Details
+
+### Why it matters
+
+Every agent that plans uses a model of what its actions do. When the model is wrong, the plan can look perfect and still fail.
+
+Learning without a model avoids that risk, but pays in experience. This exhibit measures both prices on the same worlds.
+
+### How it works
+
+Two agents plan a route over a grid. One uses the true chance that a step slides sideways, the other assumes it never happens. Both then walk the same slippery floor. A third agent has no model at all and learns by trial and error.
+
+*From a world to a measured policy*
+
+### Abstract
+
+What does an agent pay for a wrong model of its world? Value iteration plans with a model and Q-learning learns without one. Each policy's expected steps and pit chance are solved exactly, without sampling. At a 30% slip rate, a planner that ignores slips steps on a pit 63% of the time, against 6% for one that knows. The worlds are small and the rewards are chosen, so the numbers describe these grids only.
+
+### Method
+
+The world is a grid. A move goes where intended with probability p and slides sideways otherwise. Value iteration solves the Bellman equation:
+
+$$ V(s) = \max_{a} \sum_{s'} P(s' \mid s, a) \left[ r(s, a, s') + \gamma V(s') \right] $$
+
+V(s) is the value of a cell, P the transition model, r the reward and γ the discount. The sweeps repeat until no value moves by more than a small tolerance.
+
+The learner gets no model. After each move it updates one entry of its table:
+
+$$ Q(s, a) \leftarrow Q(s, a) + \eta \left[ r + \gamma \max_{a'} Q(s', a') - Q(s, a) \right] $$
+
+It nudges its estimate toward the reward plus the best estimate at the next cell, with step size η.
+
+Policies are compared without sampling. For a fixed policy π, the expected steps to the goal solve a linear system:
+
+$$ T(s) = 1 + \sum_{s'} P_{\pi}(s' \mid s)\, T(s'), \qquad T(\text{goal}) = 0 $$
+
+The pit chance comes from a similar system on the same chain. Two policies then differ by their rules, not by luck.
+
+The price of a wrong model is the reward it gives up when moves really slip at rate σ:
+
+$$ \Delta(\sigma) = \mathbb{E}\left[ R \mid \pi_{\text{right}}, \sigma \right] - \mathbb{E}\left[ R \mid \pi_{\text{wrong}}, \sigma \right] $$
+
+Both policies run in the same world. Only the model behind each plan differs.
+
+### The numbers as a table
+
+| Slip rate | Right model: steps | Right model: pit chance | Wrong model: steps | Wrong model: pit chance |
+| --- | --- | --- | --- | --- |
+| 0% | 11.0 | 0% | 11.0 | 0% |
+| 10% | 15.0 | 7% | 13.0 | 32% |
+| 20% | 17.8 | 14% | 15.5 | 51% |
+| 30% | 26.8 | 6% | 18.8 | 63% |
+
+### A step further
+
+Up to a 5% slip rate the wrong model costs nothing. At 20% it costs 74 points a run, at 40% 216.
+
+Each run earns +100 at the goal, −1 a move and −100 for each pit visit. The price is the expected reward lost by planning as if moves never slip.
+
+Up to a 5% slip rate the price is zero. With γ = 0.9, the shortcut beside the pits is still the best route for both planners.
+
+From 7.5% it grows: 24 points a run, then 74 at 20% and 216 at 40%. The more slips, the faster it grows.
+
+A wrong model costs nothing at 5% slips, then more and more
+
+*Shortcut world. Expected reward of the right-model planner minus the wrong-model planner, per run, solved exactly at 17 slip rates.*
+
+[The analysis and its test](https://github.com/estherkadosh/decision-lab/blob/main/decision_lab/experiments.py)
+
+### Limits
+
+- Small worlds and tabular methods. Nothing here scales to large state spaces as written.
+- Rewards and penalties are chosen, not estimated. A pit costs 100 and the agent goes on.
+- 20 seeds per setting. The medians are stable, the tails are not.
+- The learner's route can drift after it is found, so the score is measured after every episode.
+- The learner in the browser draws its own random numbers, so its counts vary.
+
+### References
+
+1. Bellman (1957). Dynamic Programming. Princeton University Press.
+2. Watkins and Dayan (1992). Q-learning. Machine Learning 8, 279–292. [Link](https://doi.org/10.1007/BF00992698)
+3. Sutton and Barto (2018). Reinforcement Learning: An Introduction, second edition. MIT Press. [Link](http://incompleteideas.net/book/the-book-2nd.html)
+
+## Questions
+
+**What does a wrong model cost at a 30% slip rate?** A planner that ignores slips steps on a pit 63% of the time; one that knows the slip rate does so 6% of the time. Both chances are solved exactly from the transition model, not sampled.
+
+**Is learning without a model the safer choice?** It removes the risk of a wrong model but pays in experience. The learner needs a median of 36 episodes, about 3,678 moves of trial and error, to match the planner.
+
+**When does a wrong model start to cost something?** Up to a 5% slip rate it costs nothing, because the shortcut beside the pits is still the best route for both planners. From 7.5% the price grows: 74 points a run at 20% and 216 at 40%.
+
+**What should a company do differently?** Before trusting a plan, ask which assumption it rests on and how often that assumption fails. Measure the price of that assumption across its whole range, not at one point. Here a wrong model is free at 5% slips and costs 216 points a run at 40%.
+
+---
+
+# When does copying turn a few failures into a takeover?
+
+Address: https://www.estherkadosh.com/projects/agents/errorflow-grid
+Published: December 2026
+Topic: Agents and decisions
+Author: Esther Kadosh
+
+10,000 agents copy their neighbours. Up to 83% failing, copying heals the group. Beyond that point, the failures take over.
+
+**In short.** Copying turns a few failures into a takeover once 83.4% of the agents are failing (95% interval 82.3% to 84.2%, 20 seeds per level). Below that level, copying heals the group. The simulation has 10,000 grid agents that copy their neighbours, fail at random and get repaired by probes. They are not language models.
+
+## Results
+
+With 20 seeds at each of 36 starting levels, the turn is sharp.
+
+- **83.4%** Where copying turns into a takeover; Five error types; 5/6 is 83.3%.
+- **k ÷ (k + 1)** Where the turn sits for k error types; 74.8% with three, 80.1% with four, 83.4% with five.
+- **p_error ≤ 0.13** Where the controller can hold 10%; Held: the last 200 steps average 12% failing or less. With a budget ten times smaller, up to 0.12.
+
+Copying turns a majority of failures into a takeover at five sixths
+
+*100 × 100 grid, 20 copying steps, no new failures and no repairs. Mean of 20 seeds per starting level, with the lowest and highest seed.*
+
+## What to remember
+
+Copying does not create a tipping point. It amplifies the largest state, so failures take over where healthy stops being the largest: five sixths.
+
+## So what
+
+- In a chain of agents that copy each other, the share of bad inputs at the start matters more than any later fix.
+- Measure a controller where it acts. Failures born in one step set a floor that no repair budget can lower.
+- Test a heavy tail against other shapes before calling it criticality.
+
+## Details
+
+### Why it matters
+
+Systems of language-model agents pass work along. One agent's mistake becomes the next agent's input, and recent studies measure such cascades.
+
+A grid of copying agents is the smallest version of that question. It has no language and no model, so every rule can be checked.
+
+Five questions follow: where the tipping point sits, how large repairs get, what repair buys over time, whether short runs mislead, and what a controller can hold.
+
+### How it works
+
+Each of 10,000 agents on a grid is healthy or has one of five errors. In every step it copies the most common state around it, may fail at random, and may be repaired. The turning point comes from 36 starting levels, with 20 random starts at each.
+
+*One step of the grid*
+
+### Abstract
+
+When agents copy their neighbours, when does a minority of failures become a takeover? In this simulation, 10,000 agents copy the most common state around them, fail at random and get repaired by probes. Over 20 seeds per level, copying turns into a takeover at 83.4% failing (95% interval 82.3% to 84.2%), where healthy stops being the largest of six states. The agents are grid cells with fixed rules, not language models, so the lesson for AI systems is an analogy.
+
+### Method
+
+Each of the 10,000 agents is healthy or in one of five error states. A step has three parts: copy, fail, repair.
+
+$$ s_i(t+1) = \underset{s}{\mathrm{arg\,max}} \sum_{j \in \{i\} \cup N(i)} \mathbf{1}[s_j(t) = s] $$
+
+Each agent takes the most common state among itself and its four neighbours. A tie goes to a random one of the tied states.
+
+$$ P(\text{healthy} \to \text{error}) = p_{\text{error}} $$
+
+After copying, a healthy agent fails with probability p_error, into a random error type.
+
+$$ \text{probes per step} = \max\left(1, \lfloor 1000\, p_{\text{fix}} \rfloor\right) $$
+
+A probe that lands on a failing agent resets its connected cluster of the same error. Each reset cell is refilled at random, so five in six fail again.
+
+Why should the takeover start near 83%? At the start each agent fails with probability e, into one of k error types.
+
+$$ 1 - e > \frac{e}{k} \iff e < \frac{k}{k+1} $$
+
+Healthy is the largest single state while this holds. Copying amplifies the largest state, so for k = 5 the turn should sit at 5/6.
+
+The controller watches the failing share E and moves the repair budget toward a target T, with a cap c.
+
+$$ p_{\text{fix}} \leftarrow \begin{cases} \min(c,\ p_{\text{fix}} + 0.001) & E_t > T \\ \max(10^{-5},\ 0.99\, p_{\text{fix}}) & E_t \le T \end{cases} $$
+
+Above the target it adds budget slowly. At or below it, it saves 1% a step.
+
+The regression uses a second, asynchronous model: one random agent updates at a time and looks at eight neighbours. It fits the failing share against both rates and time.
+
+$$ E = \beta_0 + \beta_1 p_{\text{fix}} + \beta_2 p_{\text{error}} + \beta_3 \ln(1+n) + \beta_4\, p_{\text{fix}} \ln(1+n) $$
+
+n counts single-agent updates. The effect of more repair at time n is β1 + β4 ln(1 + n). Rows from one run move together, so standard errors are clustered by run.
+
+For the avalanches, the size x of each repair is fitted with the discrete power-law estimator of Clauset, Shalizi and Newman.
+
+$$ \hat{\alpha} = 1 + n \left[ \sum_{i=1}^{n} \ln \frac{x_i}{x_{\min} - 1/2} \right]^{-1} $$
+
+x_min is chosen to make the fitted tail closest to the data. Vuong’s test then compares the power law with an exponential and a log-normal.
+
+### The numbers as a table
+
+| Question | Finding |
+| --- | --- |
+| Tipping point | 83.4% failing, interval 82.3% to 84.2%: the 5/6 bound |
+| Avalanches | α = 4.45 ± 0.23, not told apart from an exponential (p = 0.17) or a log-normal (p = 0.72) |
+| Repair over time | More repair helps more as time passes; clustering by run makes standard errors up to 27× wider |
+| Horizon | Repair explains 94% of the variance at step 100 and 68% at step 1,000 |
+| Controller | Holds 10% up to p_error 0.13; beyond that, no budget helps |
+
+### A step further
+
+Automatic repair can hold failures near 10% only while at most 13 in 100 healthy agents fail in each step. Beyond that, no repair budget helps.
+
+The controller holds 10%, within two points, while p_error stays at or below 0.13. At p_error 0.2 it runs at its cap and still sits at 18.0%.
+
+A budget ten times smaller holds almost as much, up to 0.12. The share is measured after new failures appear and before any repair, so the failures born in one step set a floor.
+
+The regression has a different weak spot. Its form forces the effect of repair to change sign, here at 19,323 updates.
+
+At 50 updates the fitted model says more repair adds +0.08399 failing per +0.0001 of p_fix. By then a run has had at most 0.04 expected repairs.
+
+Measured directly across the 250 runs at 50 updates, the effect is −0.00006 (95% interval −0.00025 to +0.00012): zero. The early harm comes from the formula, not the model.
+
+At 500,000 updates both agree: −0.04602 from the formula, −0.03909 measured directly. The long-run benefit of repair is real.
+
+No repair budget pushes the failing share below p_error
+
+*Controller with the budget capped at p_fix = 1, about 1,000 probes a step. Mean of the last 200 of 800 steps over 3 seeds.*
+
+[The analysis and its test](https://github.com/estherkadosh/errorflow-grid/blob/main/errorflow/analysis.py)
+
+### Limits
+
+- The agents are grid cells with fixed rules. Language-model agents read, write and disagree, so the link is an analogy.
+- A repair refills cells at random, so five in six reset cells fail again. This rule shapes every repair result.
+- The avalanche tail depends on how ties break. With random ties, the largest avalanche shrinks from 2,782 to 386 cells.
+- One grid size, 100 × 100, and 20 seeds per starting level.
+- The regression runs on the asynchronous model with eight neighbours. Its numbers do not transfer to the first model.
+
+### References
+
+1. Xie et al. (2026). From Spark to Fire: Modeling and Mitigating Error Cascades in LLM-Based Multi-Agent Collaboration. arXiv:2603.04474. [Link](https://arxiv.org/abs/2603.04474)
+2. Shen et al. (2025). Understanding the Information Propagation Effects of Communication Topologies in LLM-based Multi-Agent Systems. EMNLP 2025. [Link](https://aclanthology.org/2025.emnlp-main.623/)
+3. Wang et al. (2025). G-Safeguard: A Topology-Guided Security Lens and Treatment on LLM-based Multi-agent Systems. ACL 2025. [Link](https://aclanthology.org/2025.acl-long.359/)
+4. Kraidia et al. (2026). When collaboration fails: persuasion driven adversarial influence in multi agent large language model debate. Scientific Reports. [Link](https://doi.org/10.1038/s41598-026-42705-7)
+5. Bak, Tang and Wiesenfeld (1987). Self-organized criticality: An explanation of the 1/f noise. Physical Review Letters 59, 381. [Link](https://doi.org/10.1103/PhysRevLett.59.381)
+6. Clauset, Shalizi and Newman (2009). Power-law distributions in empirical data. SIAM Review 51, 661. [Link](https://doi.org/10.1137/070710111)
+7. Cameron and Miller (2015). A Practitioner's Guide to Cluster-Robust Inference. Journal of Human Resources 50, 317. [Link](https://doi.org/10.3368/jhr.50.2.317)
+8. Soft Matter Lab (2020). Simulation of Complex Systems 2020, Class 6: Cellular automata. Video lecture.
+
+## Questions
+
+**Where do failures take over?** At 83.4% failing at the start, with a 95% interval of 82.3% to 84.2% over 20 seeds per level. That is where healthy stops being the largest of the six states, next to the 5/6 bound.
+
+**Does copying create the tipping point?** No. Copying amplifies the largest state, so failures take over where healthy stops being the largest. For k error types that is k ÷ (k + 1): 74.8% with three, 80.1% with four, 83.4% with five.
+
+**How much failure can the controller hold?** It holds the failing share at 10%, within two points, while p_error stays at or below 0.13. At p_error 0.2 it runs at its cap and still sits at 18.0%. Failures born in one step are counted before any repair, so they set a floor.
+
+**What should a company do differently?** In a chain of agents that copy each other, protect the share of good inputs at the start; it matters more than any later fix. Measure a controller where it acts. Test a heavy tail against other shapes before calling it criticality.
+
+---
+
+# When should two AI agents stop arguing?
+
+Address: https://www.estherkadosh.com/projects/agents/news-desk-agents
+Published: December 2026
+Topic: Agents and decisions
+Author: Esther Kadosh
+
+Every rejection makes the next approval less likely. The best moment to stop is the price of a person, counted in rounds, minus two.
+
+**In short.** Two AI agents should stop arguing at the price of a person, counted in rounds, minus two. Every rejection is evidence. After R rejections, the chance that the next round passes is 1 in R + 2. After two rejections, a third round passes 1 time in 4. The rule assumes the chance stays the same in every round.
+
+## Results
+
+Each rejection lowers the chance of a pass, so a longer limit stops paying after a few rounds.
+
+- **1 in 4** Chance that a third round passes after two rejections; Before the first round it is 1 in 2.
+- **2 rounds** The best limit when a person costs four rounds; A round costs 1. At ten rounds for a person, the best limit is 8.
+- **No ceiling** Expected rounds without a limit; The harmonic sum 1 + 1/2 + 1/3 + … keeps growing.
+
+The best limit is the price of a person, minus two rounds
+
+*Expected cost in rounds, a round costing 1, with nothing known in advance about the pass chance. Limits 2 and 3 tie when a person costs four rounds.*
+
+## What to remember
+
+Every rejection makes the next approval less likely. Stop when a person is cheaper than another round.
+
+## So what
+
+- Give every review loop a limit and a label for each exit.
+- Price the handoff to a person in rounds, and set the limit from that price.
+- Keep a log of how often drafts pass: it tells you how much patience the loop deserves.
+
+## Details
+
+### Why it matters
+
+Agent systems often add a reviewer, a second model that checks the first. The reviewer needs a rule for when to stop.
+
+A loop with no limit can run up the bill. A loop that ends without a label hides how it ended.
+
+### How it works
+
+An AI writer sends a draft to an AI editor, who approves it or sends it back with notes. Nothing is known in advance about how often drafts pass, so every rejection is a sign that the next round may fail too. The rule compares the price of one more round with the price of a person.
+
+*Editor loop*
+
+### Abstract
+
+When should an editor agent stop sending a draft back? Every rejection is also evidence that the next round will fail. If nothing is known about the pair in advance, the chance that the next round passes is 1 in R + 2 after R rejections. So the best limit is the price of a person, counted in rounds, minus two. The rule assumes that the chance stays the same from round to round.
+
+### Method
+
+The routing rule is one function, tested without a model:
+
+$$ \text{next}(a, r) = \begin{cases} \text{publish} & a \\ \text{revise} & \neg a,\ r < L \\ \text{publish, marked “round limit”} & \neg a,\ r \ge L \end{cases} $$
+
+a is the editor’s verdict, r the round and L = 2 the limit. An unreadable verdict counts as a no.
+
+Nothing is known in advance, so every pass chance p from 0 to 1 is equally likely. Each rejection shifts the odds:
+
+$$ P(\text{next passes} \mid R \text{ rejections}) = \frac{\int_0^1 p\,(1-p)^R\,dp}{\int_0^1 (1-p)^R\,dp} = \frac{1}{R+2} $$
+
+R counts the rejections so far. Before the first round the chance is 1 in 2; after two rejections it is 1 in 4.
+
+A round costs c and handing the draft to a person costs h. A limit of L rounds then costs, on average:
+
+$$ C(L) = c\left(1 + \frac{1}{2} + \dots + \frac{1}{L}\right) + \frac{h}{L+1} $$
+
+Round k happens with chance 1/k, and all L rounds fail with chance 1/(L + 1).
+
+One more round pays while its expected saving is larger than its price:
+
+$$ \frac{h}{L+2} > c \quad\Longrightarrow\quad L^{*} = \left\lceil \frac{h}{c} \right\rceil - 2,\ \text{never below } 0 $$
+
+At L*, the next round would save exactly its price or less. Ties go to the shorter limit.
+
+### The numbers as a table
+
+| Limit | Expected rounds | Reach the limit | Cost, person = 4 rounds | Cost, person = 10 rounds |
+| --- | --- | --- | --- | --- |
+| 1 | 1.00 | 50% | 3.00 | 6.00 |
+| 2 | 1.50 | 33% | 2.83 | 4.83 |
+| 3 | 1.83 | 25% | 2.83 | 4.33 |
+| 5 | 2.28 | 17% | 2.95 | 3.95 |
+| 8 | 2.72 | 11% | 3.16 | 3.83 |
+| 10 | 2.93 | 9% | 3.29 | 3.84 |
+
+### A step further
+
+If the pair has a record, use it. After three passes and one failure, the best limit rises from 2 rounds to 10.
+
+A log of earlier loops replaces the guess. With s passes and f failures seen before, the chance that the next round passes after R rejections is P = (s + 1) ÷ (s + f + 2 + R).
+
+The best limit becomes L* = ⌈(s + 1)·h/c⌉ − s − f − 2.
+
+With a person at four rounds, no history gives a limit of 2. Three passes and one failure give 10. One pass and three failures give 2.
+
+A log of past rounds sets the limit better than a guess.
+
+[The analysis and its test](https://github.com/estherkadosh/news-desk-agents/blob/main/stopping_rule.py)
+
+### Limits
+
+- Editor approval is a model's opinion, not a fact check.
+- A wrong claim that is also in the research notes will pass.
+- The rule assumes that the chance does not change between rounds. A writer that learns from the notes would deserve more rounds.
+
+### References
+
+1. Madaan et al. (2023). Self-Refine: Iterative Refinement with Self-Feedback. NeurIPS 2023. [Link](https://arxiv.org/abs/2303.17651)
+2. Anthropic (2024). Building effective agents. [Link](https://www.anthropic.com/research/building-effective-agents)
+3. Zabell (1989). The rule of succession. Erkenntnis 31, 283–321. [Link](https://doi.org/10.1007/BF01236567)
+4. CrewAI documentation. [Link](https://docs.crewai.com/)
+
+## Questions
+
+**When should the editor stop sending a draft back?** When a person costs less than another round. With nothing known in advance, the best limit is the price of a person, counted in rounds, minus two. That is 2 rounds when a person costs four, and 8 when a person costs ten.
+
+**Why does each rejection lower the chance of a pass?** Every rejection is evidence that the next round will fail. With every pass chance equally likely at the start, the chance after R rejections is 1 in R + 2. That is 1 in 2 before the first round and 1 in 4 after two rejections.
+
+**What happens when the loop has no limit?** The expected number of rounds has no ceiling, because the harmonic sum 1 + 1/2 + 1/3 + … keeps growing. A loop with no limit can run up the bill.
+
+**What should a company do differently?** Give every review loop a limit and a label for each exit. Price the handoff to a person in rounds, and set the limit from that price. Keep a log of how often drafts pass: it tells you how much patience the loop deserves.
+
+---
+
+# Can a CV search answer only from what the CVs say?
+
+Address: https://www.estherkadosh.com/projects/search/cv-search-rag
+Published: December 2026
+Topic: Search and retrieval
+Author: Esther Kadosh
+
+Yes, if the search finds the right passage. Closest match answers 16 of 16 questions correctly. A search built for variety answers 9.
+
+**In short.** A CV search answers only from the CVs when the search finds the right passage. The test has 24 questions over five invented one-page CVs. Plain similarity search answers 16 of 16 answerable questions correctly; a search built for variety (MMR) answers 9. Code checks every citation; the gold set shows the mechanism, not a general rate.
+
+## Results
+
+- **16 of 16** Correct answers, similarity search; 16 questions whose answer is in the CVs.
+- **9 of 16** Correct answers, MMR; Same questions. MMR drops the passages that hold the answer.
+- **7 of 8** Correct refusals, similarity search; 8 questions with no answer in the CVs. MMR: 8 of 8.
+
+Similarity search finds the answer more often
+
+*24 questions over 5 invented CVs, gpt-4o-mini.*
+
+## What to remember
+
+Variety is a cost in retrieval when the answer sits in one document. MMR traded the proving passages for other people's CVs.
+
+## So what
+
+- Measure retrieval on its own, before the model, with the proving passages marked in the gold set.
+- Choose variety only when answers are spread over many documents.
+- Check citations in code, not in a prompt. The model should not grade itself.
+
+## Details
+
+### Why it matters
+
+A search over CVs must not move one person's experience onto another name. That error reads fluently and can cost someone a job.
+
+Retrieval decides what the model can see. If the proving passage is not retrieved, no prompt can save the answer.
+
+### How it works
+
+Five invented CVs are cut into ten passages. For each question the search hands six of them to a language model, which must cite a passage for every sentence. Code checks every citation. An answer that fails twice becomes a refusal.
+
+*Retrieval pipeline*
+
+### Abstract
+
+Can a CV search answer only from what the CVs say? 5 invented CVs become 10 chunks, the 6 closest go to gpt-4o-mini, and code checks every citation. Plain similarity search answers 16 of 16 answerable questions correctly; MMR, built for variety, answers 9. The gold set has 24 questions over five one-page CVs, so it shows the mechanism, not a general rate.
+
+### Method
+
+Chunks and questions become vectors with MiniLM. Similarity search ranks chunks by cosine similarity:
+
+$$ \cos(q, d) = \frac{q \cdot d}{\lVert q \rVert\, \lVert d \rVert} $$
+
+q is the question’s vector and d a chunk’s. The 6 highest go to the model, numbered.
+
+MMR picks chunks one at a time and trades relevance against variety:
+
+$$ \text{next} = \underset{d \in C \setminus S}{\mathrm{arg\,max}} \Big[ \lambda \cos(q, d) - (1 - \lambda) \max_{d' \in S} \cos(d, d') \Big] $$
+
+C holds the 20 best candidates and S the chunks already picked. λ = 1 is plain relevance; the results here use λ = 0.5.
+
+Every sentence must cite a numbered passage that exists and belongs to the person it names. A failing answer goes back once, then is rejected.
+
+Evidence recall asks whether retrieval finds every passage that proves the answer:
+
+$$ \text{evidence recall@}k = \frac{1}{|Q|} \sum_{q \in Q} \mathbf{1}\left[ E_q \subseteq \text{top}_k(q) \right] $$
+
+E_q is the set of proving passages for question q, marked in the gold set. This measure calls no model.
+
+### The numbers as a table
+
+| Measure | Similarity search | MMR |
+| --- | --- | --- |
+| Passage with the answer retrieved | 16 of 16 | 9 of 16 |
+| Correct answers | 16 of 16 | 9 of 16 |
+| Refused although the answer is there | 0 of 16 | 5 of 16 |
+| Correct refusals | 7 of 8 | 8 of 8 |
+
+With a second model, gpt-6-luna, similarity search answers 16 of 16 and MMR 9 of 16.
+
+### A step further
+
+Variety drops nine passages that hold an answer, and seven questions lose their evidence. That is the whole gap between 16 and 9 correct answers.
+
+This analysis calls no model. For each answerable question it asks whether every proving passage was retrieved, across k and λ.
+
+At k = 6 and λ = 0.5, MMR drops 41 chunks that similarity keeps. 9 hold a proving passage, and 7 questions lose their evidence.
+
+That is the whole gap between 16 and 9 correct answers. The variety MMR adds comes from other people’s CVs.
+
+Raising λ to 0.75 recovers most of it: 88% at k = 6. With 10 chunks in the index, these shares describe this index only.
+
+Similarity finds every proving passage from k = 6; MMR needs the whole index
+
+*16 answerable questions, 10 chunks in the index, MiniLM embeddings. Retrieval only, no model calls.*
+
+[The analysis and its test](https://github.com/estherkadosh/cv-search-rag/blob/main/retrieval_sweep.py)
+
+### Limits
+
+- The checks prove a citation exists, not that it supports the sentence.
+- Every PDF is one page long, so the page number is always 1.
+- The mode is chosen on the same 24 questions it is reported on.
+- 6 of 10 chunks are retrieved, so the model sees 60% of the collection.
+
+### References
+
+1. Carbonell and Goldstein (1998). The use of MMR, diversity-based reranking for reordering documents and producing summaries. SIGIR 1998. [Link](https://doi.org/10.1145/290941.291025)
+2. Lewis et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS 2020. [Link](https://arxiv.org/abs/2005.11401)
+3. Reimers and Gurevych (2019). Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. EMNLP 2019. [Link](https://arxiv.org/abs/1908.10084)
+4. Wang et al. (2020). MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers. NeurIPS 2020. [Link](https://arxiv.org/abs/2002.10957)
+
+## Questions
+
+**How often does each retrieval mode answer correctly?** Plain similarity search answers 16 of 16 answerable questions correctly, and MMR answers 9 of 16. The gold set has 24 questions over five one-page CVs, so it shows the mechanism, not a general rate.
+
+**Why does MMR answer fewer questions?** MMR trades relevance for variety. At k = 6 and λ = 0.5 it drops 41 chunks that similarity keeps. 9 of them hold a proving passage, and 7 questions lose their evidence. The variety it adds comes from other people's CVs.
+
+**What do the citation checks prove?** That every sentence cites a numbered passage that exists and belongs to the person it names. A failing answer goes back once, then is rejected. The checks prove a citation exists, not that it supports the sentence.
+
+**What should a company do differently?** Measure retrieval on its own, before the model, with the proving passages marked in the gold set. Choose variety only when answers are spread over many documents. Check citations in code, so the model does not grade itself.
+
+---
+
+# Does an LLM reranker put the right ticket in the top five?
+
+Address: https://www.estherkadosh.com/projects/search/llm-rerank-eval
+Published: December 2026
+Topic: Search and retrieval
+Author: Esther Kadosh
+
+Yes, if the model may read enough. With 15 tickets to read, all the right ones reach the top five. Keyword search alone brings 78%.
+
+**In short.** An LLM reranker puts every right ticket in the top five when it may read 15 candidates. The test uses 21 Hebrew support tickets and 10 queries. Recall@5 rises from 0.783 with keyword search (BM25) alone to 1.000 after reranking, for about $0.067 per 1,000 queries. Ten queries and one annotator leave the size of the gain uncertain.
+
+## Results
+
+- **1.000** Recall@5 after reranking 15 candidates; BM25 alone: 0.783. 10 queries, 21 tickets.
+- **1.000** MRR@5 after reranking; BM25 alone: 0.767. The same at N = 5, 10 and 15.
+- **3 of 3** Runs with identical scores; Repeats with identical scores, gpt-6-luna at temperature 0.
+
+Recall@5 grows with the candidate pool
+
+*10 queries over 21 tickets, mean of 3 runs, gpt-6-luna. The dashed line is BM25 alone.*
+
+## What to remember
+
+A reranker can only reorder what the first stage hands it. The gain comes from handing it more candidates, at a fraction of a cent per hundred queries.
+
+## So what
+
+- Give the reranker enough candidates to find what the keywords missed.
+- Report an interval with every gain measured on a handful of queries.
+- Price the model per thousand queries before arguing about it. Here it is under ten cents.
+
+## Details
+
+### Why it matters
+
+Readers look at the first few results. A relevant ticket in sixth place is a missed answer.
+
+Keyword search misses rephrased complaints. A language model reads meaning, but every call costs money and time.
+
+### How it works
+
+A keyword search ranks 21 support tickets. A language model reads the first 5, 10 or 15 and puts them in a new order. The score is the share of the right tickets that reach the top five, over ten test queries.
+
+*Two-stage retrieval*
+
+### Abstract
+
+Does an LLM reranker put the right support ticket in the top five, and at what cost? BM25 ranks 21 Hebrew tickets, the top N go to gpt-6-luna to be reordered, and a paired bootstrap over 10 queries gives intervals. With 15 candidates, Recall@5 rose from 0.783 to 1.000, a gain of +0.217 (95% interval 0.083 to 0.350), for about $0.067 per 1,000 queries. Ten queries and one annotator make the intervals wide: the direction is clear, the size is not.
+
+### Method
+
+BM25 scores each ticket d against a query q from word counts:
+
+$$ \text{BM25}(q, d) = \sum_{w \in q} \text{IDF}(w)\, \frac{f(w, d)\,(k_1 + 1)}{f(w, d) + k_1 \left(1 - b + b\, \frac{|d|}{\text{avgdl}}\right)} $$
+
+f(w, d) counts the word in the ticket, |d| is its length and IDF rewards rare words. Here k1 = 1.5 and b = 0.75.
+
+The model sees the top N and returns their IDs in order. Two measures score the result:
+
+$$ \text{Recall@5} = \frac{|\text{relevant} \cap \text{top 5}|}{|\text{relevant}|}, \qquad \text{MRR@5} = \frac{1}{\text{rank of the first relevant}} $$
+
+MRR@5 is zero when no relevant ticket reaches the top five. Both are averaged over the queries.
+
+Each query has two scores, with and without the reranker. The paired bootstrap keeps them together:
+
+$$ \Delta^{*} = \frac{1}{m} \sum_{i=1}^{m} \left( s^{\text{rerank}}_{q^{*}_i} - s^{\text{BM25}}_{q^{*}_i} \right) $$
+
+Draw m = 10 queries with replacement and take the mean gain. Repeat 10,000 times; the middle 95% of the gains is the interval.
+
+$$ \text{cost} = \frac{T_{\text{in}}\, c_{\text{in}} + T_{\text{out}}\, c_{\text{out}}}{10^{6}} $$
+
+T counts the tokens of the exact prompt and of a five-ID reply. At December 2026 prices, c is 0.10 USD in and 0.50 USD out per million tokens.
+
+### The numbers as a table
+
+| Candidates | Recall@5, BM25 | Recall@5, best possible | Recall@5, reranked | MRR@5, BM25 | MRR@5, reranked |
+| --- | --- | --- | --- | --- | --- |
+| 5 | 0.783 | 0.783 | 0.783 | 0.767 | 1.000 |
+| 10 | 0.783 | 0.900 | 0.900 | 0.767 | 1.000 |
+| 15 | 0.783 | 1.000 | 1.000 | 0.767 | 1.000 |
+
+### A step further
+
+With only ten queries, the gain is clear of chance only when the model reads 15 tickets. That costs about 7 cents per 1,000 queries.
+
+Ten queries are few, so every gain gets an interval. The bootstrap resamples queries and keeps each query’s two scores together.
+
+At N = 5 the reranker cannot raise recall: it only reorders what BM25 found. It still lifts MRR@5 by +0.233 (interval 0.050 to 0.417).
+
+At N = 10 the recall interval, 0.000 to 0.233, touches zero. At N = 15 it does not: 0.083 to 0.350.
+
+The money is small. At N = 15 the model reads 593 input tokens a query, about $0.067 per 1,000 queries. Here the limit is the candidate pool, not the bill.
+
+The recall gain clears zero only with 15 candidates
+
+*Paired bootstrap over 10 queries, 10,000 resamples. Right: model cost per 1,000 queries, from tokens of the exact prompts.*
+
+[The analysis and its test](https://github.com/estherkadosh/llm-rerank-eval/blob/main/uncertainty.py)
+
+### Limits
+
+- With 15 candidates, the model reads 71% of the collection.
+- Some relevant tickets score zero in BM25 and enter by list order.
+- The gold labels come from one annotator.
+- 10 queries show the shape of the effect, not its size.
+- The reranker cannot add a ticket that BM25 did not hand over.
+
+### References
+
+1. Robertson and Zaragoza (2009). The Probabilistic Relevance Framework: BM25 and Beyond. Foundations and Trends in Information Retrieval 3, 333–389. [Link](https://doi.org/10.1561/1500000019)
+2. Nogueira and Cho (2019). Passage Re-ranking with BERT. arXiv:1901.04085. [Link](https://arxiv.org/abs/1901.04085)
+3. Sun et al. (2023). Is ChatGPT Good at Search? Investigating Large Language Models as Re-Ranking Agents. EMNLP 2023. [Link](https://aclanthology.org/2023.emnlp-main.923/)
+4. Efron and Tibshirani (1993). An Introduction to the Bootstrap. Chapman and Hall.
+
+## Questions
+
+**How much does the reranker improve Recall@5?** With 15 candidates, Recall@5 rises from 0.783 to 1.000, a gain of +0.217 with a 95% interval of 0.083 to 0.350. The interval comes from a paired bootstrap over 10 queries.
+
+**Why does the reranker not raise recall with 5 candidates?** A reranker can only reorder what BM25 hands it. At N = 5 it cannot raise recall, but it still lifts MRR@5 by +0.233, with an interval of 0.050 to 0.417.
+
+**What does the reranker cost?** At N = 15 the model reads 593 input tokens a query, about $0.067 per 1,000 queries. Here the limit is the candidate pool, not the bill.
+
+**What should a company do differently?** Give the reranker enough candidates to find what the keywords missed. Report an interval with every gain measured on a handful of queries. Price the model per thousand queries before arguing about it: here it is under ten cents.
+
+---
+
+# Does news sentiment predict tomorrow’s returns?
+
+Address: https://www.estherkadosh.com/projects/markets/news-signals
+Published: December 2026
+Topic: Markets and signals
+Author: Esther Kadosh
+
+On paper, yes. At the first moment you could really trade on the news, the gain is gone.
+
+**In short.** News sentiment predicts tomorrow’s returns only on paper. Qwen3-4B scores 131,148 articles about S&P 500 companies. A long-short portfolio on the daily tone reaches t = 2.16 from close to next close over 154 days. From the next open, the first price surely after the news, it is −0.68. The articles carry a date and no clock time.
+
+## Results
+
+A shift of a few hours turns a significant result into a leak.
+
+- **2.16** t-statistic, close to next close; 154 trading days, before costs.
+- **3.47** t-statistic, close to next open; Articles have no clock time, so news after the close leaks in.
+- **−0.68** t-statistic, next open to close; The first trade surely after the news. 154 trading days.
+
+The whole gain comes overnight
+
+*154 trading days, 2026-01-02 to 2026-08-13. Each day: long the top fifth by news tone, short the bottom fifth.*
+
+## What to remember
+
+A signal is only as good as the first moment you could trade on it. Moved to that moment, this one is gone.
+
+## So what
+
+- Ask when the information became public, then backtest from that moment.
+- Report a break-even cost next to any daily strategy. Here it is about 3.9 bp a trade.
+- Treat a t-statistic found after several tries as an idea to test on new days.
+
+## Details
+
+### Why it matters
+
+A backtest that looks significant is the cheapest way to lose money, first on paper and then for real.
+
+News tone is a popular signal, and the timing of the trade is the easiest thing to get wrong.
+
+### How it works
+
+A language model scores the tone of 131,148 articles about S&P 500 companies. Each day the test buys the 20% of stocks with the best news and sells the 20% with the worst. The same trades are then timed in four ways, from the close of the news day to a day later.
+
+*News to signal*
+
+### Abstract
+
+Does the tone of a day's news predict which S&P 500 stocks rise next? Qwen3-4B scores 131,148 articles, the scores become one signal per company per day, and a long-short portfolio trades on it at four different times. Close to close the result looks strong, t = 2.16 over 154 days; from the next open, the first price surely after the news, it is −0.68. Articles carry a date and no clock time, so the data cannot separate an overnight effect from a leak.
+
+### Method
+
+Each article gets a tone score s from −1 to +1. Per company and day, the scores are averaged with weights:
+
+$$ S_{c,t} = \frac{\sum_{a} w_a\, s_a}{\sum_{a} w_a}, \qquad w_a = q_{\text{src}(a)} \left( |s_a| + 0.1 \right) $$
+
+q is the source’s quality weight, from 1 to 3. Neutral articles count for little.
+
+Each day the test buys the top fifth by signal and sells the bottom fifth:
+
+$$ r^{\text{LS}}_t = \bar{r}_{\text{top fifth}} - \bar{r}_{\text{bottom fifth}} $$
+
+Each leg’s mean is weighted by coverage. The return runs over one of four windows: close to next close, close to next open, next open to next close, or one day later.
+
+$$ t = \frac{\bar{r}}{s_r / \sqrt{T}} $$
+
+T = 154 trading days. It assumes the days are independent.
+
+Neighbouring days can move together. The moving-block bootstrap resamples runs of b = 5 days:
+
+$$ \bar{r}^{*} = \frac{1}{T} \sum_{j=1}^{\lceil T/b \rceil} \sum_{u=0}^{b-1} r_{\tau_j + u} $$
+
+τ_j are random block starts, and the series is cut back to T days. Repeating it 10,000 times gives the interval.
+
+$$ c^{*} = \frac{\bar{r}}{4} $$
+
+Both legs open and close every day, so there are four trades. Any cost per trade above c* turns the mean negative.
+
+### The numbers as a table
+
+- **1.05** t-statistic with a 2 bp cost; Close to next close, 2 bp per trade. At 5 bp: −0.62.
+
+| Position held | Mean per day | t-statistic | Days with a gain |
+| --- | --- | --- | --- |
+| Close of the news day to next close | +15.5 bp | 2.16 | 56.5% |
+| Close of the news day to next open | +19.0 bp | 3.47 | 61.7% |
+| Next open to next close | −3.8 bp | −0.68 | 48.7% |
+| One day later, close to close | −13.8 bp | −2.28 | 39.0% |
+
+### A step further
+
+Traded at the next open, the result cannot be told apart from zero. And a cost of 0.04% a trade is enough to erase the gain at the close.
+
+The t-statistic treats days as independent. Resampling whole weeks keeps short-run dependence and widens the intervals.
+
+Close to close, the interval runs from −0.1 to +31.0 bp a day: it touches zero. A cost of 3.9 bp per trade erases its mean.
+
+Only the overnight window stays above zero, +6.5 to +32.1 bp. It is also the window that news after the close can leak into.
+
+From the next open, the interval is −13.4 to +5.3 bp. Nothing tradable is left to pay the costs.
+
+Traded at the next open, the interval straddles zero
+
+*154 trading days. Moving-block bootstrap, blocks of 5 days, 10,000 resamples. Right: cost per trade that brings the mean to zero.*
+
+[The analysis and its test](https://github.com/estherkadosh/news-signals-Esther/blob/main/src/intervals.py)
+
+### Limits
+
+- 154 days in one market period is a small sample.
+- Articles have a date but no clock time.
+- Weights, prompt and model are chosen on these same days.
+- The company list is one snapshot, so past members are missing.
+- 9 of 505 companies have no prices today.
+- A backtest is not a forecast or investment advice.
+
+### References
+
+1. Tetlock (2007). Giving Content to Investor Sentiment: The Role of Media in the Stock Market. Journal of Finance 62, 1139–1168. [Link](https://doi.org/10.1111/j.1540-6261.2007.01232.x)
+2. Künsch (1989). The Jackknife and the Bootstrap for General Stationary Observations. Annals of Statistics 17, 1217–1241. [Link](https://doi.org/10.1214/aos/1176347265)
+3. Harvey, Liu and Zhu (2016). … and the Cross-Section of Expected Returns. Review of Financial Studies 29, 5–68. [Link](https://doi.org/10.1093/rfs/hhv059)
+4. Qwen Team (2025). Qwen3 Technical Report. arXiv:2505.09388. [Link](https://arxiv.org/abs/2505.09388)
+
+## Questions
+
+**Does news sentiment predict tomorrow's returns?** Close to close the result looks strong, t = 2.16 over 154 days. Traded from the next open, the first price surely after the news, it is −0.68. Articles have no clock time, so news after the close leaks into the strong result.
+
+**Why does the overnight window look best?** Close to next open has a t-statistic of 3.47, but articles carry a date and no clock time. News published after the close leaks into that window.
+
+**What trading cost erases the signal?** Close to close, a cost of 3.9 bp per trade erases the mean, since both legs open and close every day. At 2 bp per trade the t-statistic falls to 1.05, and at 5 bp it is −0.62.
+
+**What should a company do differently?** Ask when the information became public, then backtest from that moment. Report a break-even cost next to any daily strategy; here it is about 3.9 bp a trade. Treat a t-statistic found after several tries as an idea to test on new days.
+
+---
+
+# Which sentences of an earnings call can a reader skip?
+
+Address: https://www.estherkadosh.com/projects/markets/earnings-call-filter
+Published: December 2026
+Topic: Markets and signals
+Author: Esther Kadosh
+
+About one in ten. A small filter skips 82% of the stock phrases and keeps 98.9% of the real sentences.
+
+**In short.** A reader can skip about one sentence in ten of an earnings call: the stock phrases, such as welcomes, safe-harbour warnings, operator cues and thanks. On 171 public transcripts, a small filter catches 82.1% of that boilerplate and keeps 98.9% of the real sentences, macro-F1 0.921. The labels come from language models, not from people.
+
+## Results
+
+The filter is held to one rule. It may drop a stock phrase, but it must keep at least 96% of the real sentences.
+
+- **98.9%** Real sentences kept; 439 of the 444 real sentences in the test set. The floor is 96%.
+- **82.1%** Boilerplate caught; 46 of the 56 stock phrases in the test set.
+- **0.921** Macro-F1 on the test set; 95% bootstrap interval 0.878 to 0.957.
+
+Sentence embeddings do most of the work
+
+*Each feature set gets the same model and its own threshold, chosen on validation to keep 96% of real sentences. Test set: 500 sentences.*
+
+## What to remember
+
+About one sentence in ten of an earnings call is a stock phrase. A simple linear model can drop most of them and keep almost every real sentence.
+
+## So what
+
+- Filter before you score tone or feed a model. Prepared remarks are 21.1% boilerplate, against 8.0% in the questions and answers.
+- Set the error you cannot afford as a floor, then tune for the rest. Here, losing real content is that error.
+- Test on a company the model never saw before you trust it on a new one.
+
+## Details
+
+### Why it matters
+
+Analysts, search tools and language models all read these calls. Every stock phrase costs reading time and model tokens.
+
+A tone score that counts “thank you” as positive measures politeness, not the business.
+
+The cost is lopsided. Dropping one real sentence about guidance is worse than keeping ten welcomes.
+
+### How it works
+
+Two model judges, and a third when they disagree, label 2,500 sentences from 171 calls as real content or stock phrase. A small linear model learns from these labels and scores every sentence. The cut-off is chosen so that at least 96% of the real sentences stay.
+
+*From transcript to filter*
+
+### Abstract
+
+Earnings calls mix numbers, guidance and answers with stock phrases: welcomes, safe-harbour warnings, operator cues and thanks. This filter drops the stock phrases but must keep at least 96% of the real sentences. On 171 public transcripts it keeps 98.9% of real sentences and catches 82.1% of boilerplate, macro-F1 0.921. Of five models, the two linear ones come first.
+
+### Method
+
+Three model judges label each sampled sentence. Judges 1 and 2 are gpt-4o-mini at temperature 0 and 0.3; gpt-4o votes only when they disagree:
+
+$$ \hat{y} = \text{boilerplate} \iff \sum_{j=1}^{3} \mathbb{1}\left[ v_j = \text{boilerplate} \right] \ge 2 $$
+
+v_j is judge j’s vote. Judges 1 and 2 agree on 99.9% of the 2,500 sentences.
+
+Each sentence becomes one vector. MiniLM gives a vector h_t per token; the sentence vector is their mean, scaled to length 1:
+
+$$ e = \frac{\sum_{t} m_t\, h_t}{\left\lVert \sum_{t} m_t\, h_t \right\rVert} $$
+
+m_t is 1 for a real token and 0 for padding. The 384 numbers join 25 rule features and 6 speaker cues.
+
+The model gives each sentence a boilerplate score s between 0 and 1. A sentence is skipped when s reaches the threshold τ. Two rates measure the result:
+
+$$ R_{\text{real}}(\tau) = \frac{n_{\text{real}}(s < \tau)}{n_{\text{real}}}, \qquad R_{\text{bp}}(\tau) = \frac{n_{\text{bp}}(s \ge \tau)}{n_{\text{bp}}} $$
+
+n counts sentences of one kind by their gold label. R_real is the share of real sentences kept, R_bp the share of boilerplate caught. Raising τ helps the first and hurts the second.
+
+The threshold is chosen on the validation set, never on the test set:
+
+$$ \tau^{*} = \arg\max_{\tau} F_1^{\text{macro}}(\tau) \quad \text{subject to} \quad R_{\text{real}}(\tau) \ge 0.96 $$
+
+τ runs from 0.05 to 0.94 in steps of 0.01. Macro-F1 is the mean of the two classes’ F1 scores, so the rare class counts as much as the common one. Here τ* = 0.51.
+
+### The numbers as a table
+
+- **10.7%** Share of a call that is boilerplate; Mean over 171 calls, 6.5% to 17.1%. Prepared remarks: 21.1%.
+
+| Model at threshold 0.5 | Macro-F1 | Real kept | Boilerplate caught |
+| --- | --- | --- | --- |
+| Linear SVM, calibrated | 0.921 | 98.9% | 82.1% |
+| Logistic regression | 0.916 | 96.9% | 92.9% |
+| Random forest | 0.861 | 99.8% | 60.7% |
+| Gradient boosting | 0.856 | 99.6% | 60.7% |
+| Naive Bayes | 0.830 | 99.8% | 53.6% |
+
+Nine of these ten companies are on the [market map in the Lab](https://www.estherkadosh.com/lab/market-map), among the stocks that move like technology.
+
+### A step further
+
+On a company it never saw, the filter still keeps at least 96% of the real sentences in nine cases out of ten.
+
+A test set from the same ten companies can flatter a model. So each company in turn is left out of training and used as the test.
+
+Real content kept stays at or above the 96% floor for 9 companies. CSCO drops to 95.6%. Boilerplate caught varies more: the median is 78.8%, the lowest 56.0% (INTC).
+
+Resampling the test set 2,000 times gives a macro-F1 interval of 0.878 to 0.957. Without the speaker cues the score is 0.906, inside that interval.
+
+So speaker cues are a lead, not a proven gain. They caught 4 more boilerplate sentences out of 56.
+
+On a company it never saw, the floor holds 9 times in 10
+
+*Each row: trained on the other nine companies, threshold chosen on their validation sentences, tested on the 250 sentences of this one.*
+
+[The analysis and its test](https://github.com/estherkadosh/earnings-call-filter/blob/main/callfilter/models.py)
+
+### Limits
+
+- Ten large technology companies, 2016 to 2020. Banks or retailers may use other stock phrases.
+- Language models made the labels with one rubric. Their agreement is not proof that the labels are right.
+- The test set holds 56 boilerplate sentences, so one sentence moves boilerplate recall by about two points.
+- In the gold set every operator sentence is boilerplate. The speaker cues get that part for free.
+
+### References
+
+1. Roozen and Lelli (2021). Stock Values and Earnings Call Transcripts: a Sentiment Analysis Dataset. DataverseNL, CC0 1.0. [Link](https://doi.org/10.34894/TJE0D0)
+2. Reimers and Gurevych (2019). Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. arXiv:1908.10084. [Link](https://arxiv.org/abs/1908.10084)
+3. Wang, Wei, Dong, Bao, Yang and Zhou (2020). MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers. arXiv:2002.10957. [Link](https://arxiv.org/abs/2002.10957)
+4. Gilardi, Alizadeh and Kubli (2023). ChatGPT Outperforms Crowd-Workers for Text-Annotation Tasks. arXiv:2303.15056. [Link](https://arxiv.org/abs/2303.15056)
+
+## Questions
+
+**How well does the filter keep real sentences?** On 171 public transcripts it keeps 98.9% of real sentences, 439 of the 444 in the test set, above the 96% floor. It catches 82.1% of boilerplate, and macro-F1 is 0.921.
+
+**How much of a call is boilerplate?** 10.7% on average over 171 calls, from 6.5% to 17.1%. Prepared remarks are 21.1% boilerplate, against 8.0% in the questions and answers.
+
+**Does the filter work on a company it never saw?** Each company in turn is left out of training and used as the test. Real content kept stays at or above the 96% floor for 9 companies, and CSCO drops to 95.6%. Boilerplate caught varies more, with a median of 78.8%.
+
+**What should a company do differently?** Filter before you score tone or feed a model. Set the error you cannot afford as a floor, then tune for the rest; here, losing real content is that error. Test on a company the model never saw before you trust it on a new one.
+
+---
+
+# Why Learn to Code When AI Can Write It?
+
+Address: https://www.estherkadosh.com/essays/why-learn-to-code
+Published: December 2026
+Topic: Programming
+Author: Esther Kadosh
+
+A model can write the function. Someone still has to decide what it should do.
+
+**In short.** Learning to code is still worth it, so that you can say what a right answer looks like before the code exists. Coding also lets you notice when you didn’t get one. In one controlled study, developers with Copilot finished one new task 55.8% faster. In another, experienced developers on 246 real tasks took 19% longer with AI tools.
+
+*Before the code, the question of what has to come out; after the model writes it, the question of whether this is the right total.*
+
+In [news-signals](https://www.estherkadosh.com/projects/markets/news-signals), two tables about the same news articles had to become one. Each row had a company, a date, a source and a title, so the code joined them on those four columns. It ran without an error. The output looked exactly like the input, only wider. It also had 378 rows too many.
+
+The reason was dull. Company filings in that data have no title. When one company made two filings on the same day, both rows had the same four values, and the join matched each of them with both. Two filings became four rows. Nothing turned red.
+
+A model would probably write the same join, because it’s the obvious one. The syntax was never the hard part. The hard part was knowing that an article is a thing in the world, that it should be counted once, and that some articles have no name.
+
+That’s my answer to the question in the title. I think it’s worth learning to code so that you can say what a right answer looks like before the code exists, and notice when you didn’t get it.
+
+## Faster at what?
+
+The best-known number in this debate comes from a controlled experiment. Developers were asked to build an HTTP server in JavaScript, and one group had GitHub Copilot.
+
+> “The treatment group, with access to the AI pair programmer, completed the task 55.8% faster than the control group.”
+
+*[Peng et al. · The Impact of AI on Developer Productivity (2023)](https://arxiv.org/abs/2302.06590)*
+
+That’s a large effect. It’s also one task, new to everyone, with a clear finish line. The study measured time. It didn’t measure how good the code was or what it would be like to change it a year later.
+
+A later study went to the other end. Sixteen experienced developers worked on 246 real tasks in projects they had known for five years on average. Each task was randomly assigned to allow AI tools or not.
+
+> “Surprisingly, we find that allowing AI actually increases completion time by 19%--AI tooling slowed developers down.”
+
+*[Becker et al. · Early-2025 AI and Experienced Open-Source Developers (2025)](https://arxiv.org/abs/2507.09089)*
+
+The same developers had guessed, after finishing, that the tools made them about 20% faster. This was one small group with the tools of early 2025, and it says nothing about beginners or about today’s models. I don’t read the two studies as a contradiction. I read them as two answers to two questions. The part I keep is the guess. People who write code for a living couldn’t tell from the inside whether they had sped up or slowed down.
+
+## Feeling sure is the expensive part
+
+Security is a good place to look at this, because insecure code usually works. In a study of programming tasks with security traps, people with an AI assistant wrote less secure code than people without one. Then they were asked how it went.
+
+> “Additionally, participants with access to an AI assistant were more likely to believe they wrote secure code than those without access to the AI assistant.”
+
+*[Perry et al. · Do Users Write More Insecure Code with AI Assistants? (CCS 2023)](https://doi.org/10.1145/3576915.3623157)*
+
+The assistant in that study was a 2022 model, and current ones are better. But the finding isn’t only about the model. It’s about the distance between the code and what its author believes about it. A better model makes fewer mistakes, and it also gives us fewer reasons to look.
+
+The 378 extra rows sat in that distance. The table looked finished. Finding them took a question that no error message was going to ask: is this the right total?
+
+## The strongest objection
+
+Here is the argument I take most seriously. Every time somebody names a thing that only people can check, the next version checks it. Models already write tests. They will learn to count rows before and after a join. Why spend a year on a skill that is being automated while you study it?
+
+I accept half of this. I’d spend less time on syntax than an older course would. Nobody needs to remember the argument order of a function that a model can look up.
+
+The other half doesn’t hold. A model can test any case I describe, and it will often think of cases I didn’t. It can’t know which of them matter to me. Should two filings on the same day count as one piece of news or two? The data doesn’t say. It depends on what the number is for. Someone has to decide that, and to decide it you need to see the question, hiding in one line of code that runs perfectly well. Reading code at that level is a skill, and I don’t know a way to get it without writing some.
+
+## What a first course can drop
+
+If I were planning a first course today, I’d drop a fair amount. Memorising the standard library goes. So does the week of clever one-liners, which were mostly a way of punishing the next person who had to read them. A model is very good at the parts of programming that were always lookup.
+
+I’d keep three things and give them more time than before. Reading code you didn’t write, slowly, until you can say what each line assumes. Tracing values by hand: what is in this variable after the second pass? And counting: rows in, rows out, and why the two numbers differ. None of these is glamorous. Each one asks whether the program does what the question meant, which is the one thing a model can’t ask on your behalf.
+
+There’s a cheap test of whether a course got this right. Give a student a working program with one wrong assumption in it, the kind that doesn’t crash. If they find it in twenty minutes, the course worked, whatever language it used.
+
+## Write a receipt before the prompt
+
+This is the method I’d give a student on the first day. Before you ask for code, write three lines. I call them a receipt, because you check a receipt before you leave the shop and not a month later.
+
+1. **What goes in.** Not “a table of articles” but a count: 131,148 rows, one per article.
+2. **What has to come out.** A number you can work out without running anything. Here it’s easy: a join that adds columns must return 131,148 rows.
+3. **The ugly case.** One input that is legal, rare and annoying. Two filings, one company, one day, no title.
+
+Then ask for the code and check it against the receipt. If a line fails, read the code once before you paste the error back. Say out loud which line you suspect. You’ll often be wrong at first, and that’s the exercise.
+
+The second line carries most of the weight. If you can’t say what has to come out, you don’t have a coding problem yet. You have a question that isn’t finished, and no model can finish it for you by writing faster.
+
+It also works in a classroom. One student writes the receipt, another one prompts, and a third quietly adds a single row to the data that breaks the result without raising an error. The first two have to find it using only the receipt. If they can’t, the receipt was too vague, and they write a better one. Nobody in that room has to be good at syntax. All of them are learning to program.
+
+Line two also makes a good automatic test. If the total is ever anything other than 131,148, it fails before anyone looks at a chart.
+
+## Try this today
+
+Take one piece of code that a model wrote for you this week and that you’re already using. Write its receipt now, after the fact: what goes in, what must come out, and one ugly case. Then run the ugly case.
+
+If it passes, you’ve earned some of the confidence you already had. If you can’t write the second line, you’ve found the next thing to learn, and it’s a much shorter list than “programming”.
+
+## Sources
+
+1. [Peng et al. · The Impact of AI on Developer Productivity (2023)](https://arxiv.org/abs/2302.06590)
+2. [Becker et al. · Early-2025 AI and Experienced Open-Source Developers (2025)](https://arxiv.org/abs/2507.09089)
+3. [Perry et al. · Do Users Write More Insecure Code with AI Assistants? (CCS 2023)](https://doi.org/10.1145/3576915.3623157)
+
+Related project: [Does news sentiment predict tomorrow’s returns?](https://www.estherkadosh.com/projects/markets/news-signals)
+
+## Questions
+
+**If a model writes the code, what is left to learn?** Deciding what a right answer looks like before the code exists, and noticing when you did not get it. The syntax was never the hard part; knowing that an article should be counted once was.
+
+**Do AI tools make developers faster?** It depends on the task. In one experiment, developers with Copilot finished a new task 55.8% faster. In another, experienced developers on their own projects took 19% longer, while guessing they had been about 20% faster.
+
+**What goes in a receipt?** Three lines, written before you ask for code. What goes in, as a count. What has to come out: a number you can work out without running anything. And one ugly case that is legal, rare and annoying.
+
+**What should a first course keep?** Reading code you did not write, slowly, until you can say what each line assumes. Tracing values by hand. And counting: rows in, rows out, and why the two numbers differ.
+
+---
+
+# How to Build Confidence Without Asking AI for the Answer
+
+Address: https://www.estherkadosh.com/essays/building-confidence
+Published: December 2026
+Topic: Learning
+Author: Esther Kadosh
+
+Use AI for a hint, then give yourself a chance to see what you can do alone.
+
+**In short.** Confidence that lasts comes from what you can do after the help is gone, and you can measure it yourself. Nearly a thousand high-school students practised mathematics with GPT-4. Those who had used a general chat got grades 17% lower once the tool was taken away. A version set up as a tutor largely avoided that loss.
+
+*Three steps on one line: a blank page, a hint, then the same problem again another day; the answer is crossed out.*
+
+Here is a perfect score. In [llm-rerank-eval](https://www.estherkadosh.com/projects/search/llm-rerank-eval), a model gets a list of support tickets and puts the relevant ones at the top. With fifteen candidates to choose from, it finds every relevant ticket for every query. Recall of 1.000. It would be pleasant to stop reading there.
+
+Then look at what it was given. The whole collection has 21 tickets. Fifteen of them is 71%. Before the model did anything, someone had already handed it most of the collection with all the right answers inside. With only five candidates, the score is 0.783, which is precisely what was in the five. The number describes the help as much as it describes the model.
+
+The same thing happens to people. With the chat open, everything makes sense. The next morning, on a blank page, nothing does. The evening was a perfect score with fifteen candidates. The morning was the real test.
+
+So this is my claim. Confidence that lasts comes from what you can do after the help is gone. You can measure that, and it’s kinder to measure it yourself, early, than to find out in an interview.
+
+## Practice with help is not the same as learning
+
+The clearest evidence I know comes from high-school mathematics. Nearly a thousand students practised with one of two tools built on GPT-4, or with neither. One tool was a general chat. The other was set up to protect learning, as a tutor would. During practice both groups did much better than the students without a tool. Then the tools were taken away. The students who had used the general chat got grades 17% lower than those who never had it. For the tutor version, the story was different.
+
+> “These negative learning effects are largely mitigated by the safeguards in GPT Tutor.”
+
+*[Bastani et al. · Generative AI Without Guardrails Can Harm Learning (2025)](https://doi.org/10.1073/pnas.2422633122)*
+
+The study measured school mathematics. It didn’t measure programming, adults, or learning over years. What I take from it is narrow and useful: the same model helped or harmed depending on whether it left the next step to the student.
+
+## Your feeling is a poor instrument
+
+It would be simpler if we could feel the difference. Mostly we can’t. In a physics course at university, students were randomly assigned to a polished lecture or to a class where they worked on the problems themselves, with the same content.
+
+> “Students in active classrooms learned more (as would be expected based on prior research), but their perception of learning, while positive, was lower than that of their peers in passive environments.”
+
+*[Deslauriers et al. · Actual Learning Versus Feeling of Learning (PNAS 2019)](https://doi.org/10.1073/pnas.1821936116)*
+
+The class that felt worse taught more. That study had nothing to do with AI, but I recognise the trap. A clear answer on a screen feels like understanding. Struggling feels like failure.
+
+Older work on memory found the same thing from another side. Students either read a passage again or tried to recall it. After five minutes, the ones who had read it again did better. After two days and after a week, the ones who had tested themselves remembered much more. Reading again had mostly raised their confidence.
+
+> “Testing is a powerful means of improving learning, not just assessing it.”
+
+*[Roediger & Karpicke · Test-Enhanced Learning (Psychological Science, 2006)](https://doi.org/10.1111/j.1467-9280.2006.01693.x)*
+
+These were prose passages, not debugging. I still find it hard to think of a better description of reading a generated solution three times and nodding.
+
+## The strongest objection
+
+At work, nobody takes the tool away. So why practise for a world that isn’t coming back? If I’ll always have the assistant, then what I can do with it is what I can do.
+
+It’s a fair point, and for some things I agree. I don’t want to know by heart how to format a date. I’m happy to look it up forever.
+
+But using the tool includes judging what it gives you, and judging is done alone. When an answer is almost right, there’s no second assistant inside your head. There’s only what you know. The exercise without help isn’t a rehearsal for a power cut. It’s the only honest reading of the part you bring.
+
+## Label the help
+
+Here is a small method, and it comes straight from that table. Every time you solve something, write down how much of the answer was already in the room. Four levels are enough.
+
+- **0. Nothing.** A blank page and the documentation.
+- **1. A hint.** Words only, no code. *Look at what happens to the variable on the second pass.*
+- **2. An example.** A worked solution to a different problem.
+- **3. The answer.** You read it, and you understood it.
+
+Level 3 is allowed. There’s no shame in any of them. The only rule is that the label goes next to the result. The number of candidates goes next to the recall for the same reason: one means very little without the other. “I solved it” is not a result. “I solved it at level 2” is.
+
+Then do the same problem again another day, one level lower. The same loop that you read yesterday, today with a hint. The same query that you wrote with an example, on Thursday from a blank page, with one requirement changed so that memory alone won’t carry you. You’re not trying to reach zero on everything. You’re looking for the level at which you stop being able to do it, because that is exactly where the next hour of practice should go.
+
+It’s useful for a teacher too. “Who finished?” gets you a room full of raised hands. “At which level did you finish?” gets you a map.
+
+Two warnings. Don’t do this with everything, or you’ll come to hate it. Pick one skill that you want to own this month. And don’t read level 2 as a grade. It’s an address. It tells you where you are, and it changes when you move.
+
+## Turn the assistant into a tutor
+
+You don’t need a special product for any of this. Most assistants follow a standing instruction, and a short one does a lot: *Don’t give me code. Ask what I’ve tried. Give one hint at a time, in words, and then wait.* The assistant gets used to being unhelpful on purpose within a few turns. You’ll take longer.
+
+The hard part isn’t the instruction. It’s the moment, ten minutes in, when you’re tired and the answer is one message away. Decide in advance what happens at that moment. A timer is a good rule: fifteen more minutes, then you may ask for an example, still not the answer. Pick any rule you like, but pick it while you’re calm, because the version of you who is stuck will always vote for the answer.
+
+None of this makes the answer forbidden. Sometimes you need working code tonight and the understanding can wait until the weekend. Then take it, and write level 3 next to it. Honest bookkeeping beats heroic suffering, and it leaves you a note about what to come back to.
+
+## Try this today
+
+Find the last thing a model solved for you that you’d like to be able to do yourself. Close the chat. Start from a blank page and give it fifteen minutes.
+
+If you get stuck, write one sentence that says where, for example: *this loop keeps only the last value, and I don’t know why*. Then ask for one hint, in words, about that sentence alone. When you’re done, write the level next to the date.
+
+The number may be higher than you hoped. It’s still the first one in the series that you can trust, and next week you’ll have something to compare it with.
+
+## Sources
+
+1. [Bastani et al. · Generative AI Without Guardrails Can Harm Learning (2025)](https://doi.org/10.1073/pnas.2422633122)
+2. [Deslauriers et al. · Actual Learning Versus Feeling of Learning (PNAS 2019)](https://doi.org/10.1073/pnas.1821936116)
+3. [Roediger & Karpicke · Test-Enhanced Learning (Psychological Science, 2006)](https://doi.org/10.1111/j.1467-9280.2006.01693.x)
+
+Related project: [Does an LLM reranker put the right ticket in the top five?](https://www.estherkadosh.com/projects/search/llm-rerank-eval)
+
+## Questions
+
+**Where does lasting confidence come from?** From what you can do after the help is gone. You can measure that yourself, early, which is kinder than finding out in an interview.
+
+**Does practising with an AI tool help you learn?** It depends on the tool. In high-school mathematics, students who practised with a general chat got grades 17% lower once it was taken away. A version set up as a tutor largely avoided that harm.
+
+**What are the four levels of help?** Label how much of the answer was already in the room. 0 is nothing, 1 a hint in words only, 2 an example from a different problem, 3 the answer, read and understood. The label goes next to the result.
+
+**How do you turn an assistant into a tutor?** Give it a standing instruction: do not give me code, ask what I have tried, give one hint at a time in words, then wait. Decide in advance what happens when you are stuck, for example fifteen more minutes before you ask for an example.
+
+---
+
+# AI Can Do the Task. What Does the Expert Do?
+
+Address: https://www.estherkadosh.com/essays/what-experts-do
+Published: December 2026
+Topic: Work
+Author: Esther Kadosh
+
+Some jobs will change or disappear. Better access to expertise is possible, but it isn’t automatic.
+
+**In short.** When AI can do the task, the expert’s work moves from producing the draft to owning what happens to it. That means deciding what is good enough, what happens when it isn’t, and who learns from the exception. Consultants given a problem just outside what the model could do were 19% less likely to produce a correct solution with AI.
+
+*One task, two columns: the tool gives the draft, and the expert decides what is good enough, what happens when it isn't, and who learns.*
+
+An AI editor reads a draft and sends it back. The writer, another AI, fixes it. The editor reads it again and sends it back again. Two models can go on like this for as long as somebody pays, so every such system has a limit. One day the limit arrives and the article still isn’t good enough.
+
+The program has to do something now, and there are three reasonable choices. Throw the page away. Wait for a person. Or publish it with a warning at the top. For a football score, the third is fine. In a hospital, a bank or a newsroom, it would be the wrong choice. The models have finished their task. This decision wasn’t in any of their prompts.
+
+That’s where the expert goes. The work moves from producing the draft to owning what happens to it. What counts as good enough? What happens when it isn’t? Who learns from the exception?
+
+## What the tool gives, and to whom
+
+A study of more than 5,000 customer support agents at one company followed what happened when they got an AI assistant. On average they solved 15% more issues per hour. The average hides the interesting part.
+
+> “Less experienced and lower-skilled workers improve both the speed and quality of their output while the most experienced and highest-skilled workers see small gains in speed and small declines in quality.”
+
+*[Brynjolfsson, Li & Raymond · Generative AI at Work (arXiv, revised version)](https://arxiv.org/abs/2304.11771)*
+
+The researchers suggest that the assistant had picked up how the best agents work and passed it on to the others. That’s good news for someone who started last month. It should also worry whoever manages the best agents. If the researchers are right, those agents were the source, and they gained the least. The study measured chat support at one firm, and it doesn’t tell us how many of those jobs there will be.
+
+Writing shows a similar first impression. In an online experiment, 453 professionals did short writing tasks from their own fields, some of them with ChatGPT.
+
+> “The average time taken decreased by 40% and output quality rose by 18%.”
+
+*[Noy & Zhang · Productivity Effects of Generative AI (Science, 2023)](https://doi.org/10.1126/science.adh2586)*
+
+The quality was graded too, not only the time. But the tasks were short and stood on their own. Nobody had to know the customer, the history, or the sentence that must never be sent to that particular client.
+
+## Where it stops working
+
+The third study is the one I’d show a manager. In one part of it, consultants did a set of tasks that AI handles well, and with the tool they were faster and better. In the other part they got a complex problem, chosen because it sat just outside what the model could do.
+
+> “subjects using AI were 19% less likely to produce correct solutions compared with those without AI”
+
+*[Dell'Acqua et al. · Navigating the Jagged Technological Frontier (HBS, 2023)](https://www.hbs.edu/faculty/Pages/item.aspx?num=64700)*
+
+These were skilled people. The border between “it can do this” and “it can’t” isn’t marked, and the output looks equally polished on both sides. The study doesn’t say what happens after months of practice, and I’d like to know. But I’d call the ability to sense that border a fair definition of expertise today.
+
+## What a manager can count
+
+Most dashboards for these tools count the easy things: drafts produced, minutes saved, tickets closed. Those numbers will go up, and they should. They say nothing about the border.
+
+Three other numbers say more. How often was the tool’s draft changed before it went out? Who changed it: two senior people, or everyone? And how long did a wrong draft live before someone caught it? If only two people ever correct the tool, you know who your experts are, and you know what happens on the day they leave. If the time to catch a mistake keeps growing, the team is reading less carefully, and the tool’s polish is doing the convincing.
+
+None of this needs new software. A column in the ticket system will do. The point is to make checking visible, because work that nobody counts tends to be the first thing cut, usually by someone holding a dashboard that counts everything else.
+
+## The strongest objection
+
+This is a comforting story, and experts are the ones telling it. If a beginner with a tool reaches most of the level for less money, plenty of companies will buy that and live with the mistakes. “Judgment” is what every profession says it has just before it shrinks.
+
+I don’t have a good reason to say this won’t happen. Some jobs will go, and an essay about judgment won’t bring them back. Anyone who promises you otherwise is guessing.
+
+What I can offer is an argument, not a guarantee. The assistant in the support study learned from people who had solved hard cases. If a company stops giving beginners hard cases, it stops producing the people its next assistant would learn from. The savings show up this quarter. The bill arrives later, and it arrives as a problem that nobody in the building recognises. A company can still choose that. I’d want it to be a choice and not an accident.
+
+## Keep an exception log
+
+So here is something practical, for a team or for one person. For a month, each time the tool’s draft was wrong and you caught it, write one line with three parts.
+
+1. **What it assumed.** The second charge on the card is an error.
+2. **What I knew.** Hotels place a temporary hold. It disappears in a few days.
+3. **Where someone could learn that.** Nowhere written down. A colleague mentioned it once.
+
+It takes a minute. After a month, sort the lines by the third part, and they fall into three piles.
+
+Some can become a rule or a better prompt. Do that, and let the tool have them. Some can be taught. Those are your training plan for new people, written by reality and not by a committee. And some can’t be explained yet. You were right, and you don’t know how you knew. That last pile is the interesting one. It’s the part of your work that nobody has copied, including you. Try to explain one line of it every week.
+
+I like this better than arguing about which jobs are safe. It gives an expert something to show besides a title. And it gives a beginner what an assistant tends to remove: a reason to look at the cases where the fluent answer was wrong.
+
+There’s a version for people who build these systems. Before you write any prompts, finish this sentence: *when the check fails twice, the program will…* In code the answer is one small function with three outcomes: pass, revise, limit reached. Writing it is easy. Choosing what the third outcome does is the only part that needs an adult in the room.
+
+## Try this today
+
+Take one task that a tool already does for you, and write the first line of your log from memory. What did it last get wrong, and how did you know?
+
+If nothing comes to mind, there are two possibilities. The tool is perfect at this, and you can stop checking. Or it was wrong and you didn’t notice. It’s worth an hour to find out which.
+
+If you manage a team, keep the log together for one week and read the lines aloud on Friday. The surprising ones are rarely about the tool. They’re about what the team knows and never wrote down, and that is the list a new colleague needed on the first day.
+
+## Sources
+
+1. [Brynjolfsson, Li & Raymond · Generative AI at Work (arXiv, revised version)](https://arxiv.org/abs/2304.11771)
+2. [Noy & Zhang · Productivity Effects of Generative AI (Science, 2023)](https://doi.org/10.1126/science.adh2586)
+3. [Dell'Acqua et al. · Navigating the Jagged Technological Frontier (HBS, 2023)](https://www.hbs.edu/faculty/Pages/item.aspx?num=64700)
+
+Related project: [When should two AI agents stop arguing?](https://www.estherkadosh.com/projects/agents/news-desk-agents)
+
+## Questions
+
+**If AI does the task, what does the expert do?** The work moves from producing the draft to owning what happens to it. The expert decides what counts as good enough, what happens when it is not, and who learns from the exception.
+
+**Who gains most from an AI assistant?** In a study of more than 5,000 support agents, the assistant raised issues solved per hour by 15% on average. Less experienced workers gained in speed and quality; the most experienced saw small gains in speed and small declines in quality.
+
+**Where does the tool stop working?** On a problem just outside what the model can do. There, consultants using AI were 19% less likely to produce correct solutions, and the output looked equally polished on both sides of the border.
+
+**What is an exception log?** For a month, write one line each time you catch a wrong draft from the tool. The line says what it assumed, what you knew, and where someone could learn that. Sorted by the third part, the lines become rules, a training plan, and what nobody has copied yet.
+
+---
+
+# You Don’t Have to Keep Up With Every New Model
+
+Address: https://www.estherkadosh.com/essays/keeping-up-with-models
+Published: December 2026
+Topic: Motivation
+Author: Esther Kadosh
+
+Pick one thing you care about, make a little progress, and leave yourself a way back in.
+
+**In short.** You don’t have to keep up with every new model. You need one question you care about and a small test, such as ten queries of your own. The test tells you in an hour whether a release changes the answer. In 2023 alone, 149 foundation models were released, almost three a week.
+
+*Many releases go into one question, and out comes a test on your ten queries: worth an hour, or not.*
+
+Every to-do list has two kinds of lines. Some have a date, and they take up part of a real day. The others just sit there, and nothing bad happens to them.
+
+That second kind is the right place for a new model. An announcement is not a task. It has no date, nobody assigned it to you, and it doesn’t belong on your calendar until you put it there for a reason of your own.
+
+So this is the claim. You don’t need to follow the releases. You need one question you care about, and a small test that tells you in an hour whether a release changes the answer.
+
+## Nobody is keeping up
+
+Start with the arithmetic.
+
+> “In 2023, a total of 149 foundation models were released, more than double the amount released in 2022.”
+
+*[Stanford HAI · AI Index Report 2025, Research and Development](https://hai.stanford.edu/ai-index/2025-ai-index-report/research-and-development)*
+
+That’s almost three a week, for a whole year, and the count covers only one kind of model. It’s a number about releases. It doesn’t say how many of them mattered to anyone’s project. If you gave each one a single evening, two evenings in every five would be gone, and you’d finish the year with no project at all.
+
+When I read that, the feeling of being behind changes shape. It isn’t a gap that a more disciplined person would have closed. I suspect that the people who seem to keep up follow a few things closely and are comfortable not knowing the rest. They just don’t mention the second part.
+
+## What makes a day feel good
+
+Teresa Amabile and her colleagues read work diaries to find out what makes a good day at work. She expected it to be recognition, or pleasant contact with colleagues. In an interview she described what they found instead.
+
+> “Simply having some kind of step forward in work that the person cared about”
+
+*[Teresa Amabile · The Progress Principle (MindTools interview)](https://www.mindtools.com/a2s3f5g/the-progress-principle/)*
+
+Even a very small step counted. She wasn’t studying AI, and a small step won’t fix an impossible workload. But look at the last words. It has to be work that the person cared about. Reading about a new model is a step forward in somebody else’s work. If your document search keeps returning the wrong page, one check that explains why is a step in yours.
+
+## Missing a day is allowed
+
+The other thing that wears people down is the streak. I skipped a week, so I’ve lost it, so why go back?
+
+Researchers asked people to choose one thing to eat, drink or do every day at the same moment, for example after breakfast. They followed them for twelve weeks to see how it became automatic.
+
+> “Missing one opportunity to perform the behaviour did not materially affect the habit formation process.”
+
+*[Lally et al. · How Are Habits Formed (Eur. J. Social Psychology, 2010)](https://doi.org/10.1002/ejsp.674)*
+
+The study was about eating, drinking and exercise, and about single misses, not about a month away from a programming course. I wouldn’t stretch it further than that. I do find it a relief. What you need isn’t a perfect record. It’s an easy way back in.
+
+The same goes for following a field. After a month away, you don’t need to read what you missed, in order, to earn the right to return. Run your test on whatever is newest. The months in between have already been reviewed by the only judge you trust, which is your own short list of questions.
+
+## The strongest objection
+
+All of this is easy to say once you have a job. For somebody who is looking for one, falling behind has a price. Interviewers ask about the latest tools, and “I chose not to follow” is a risky answer.
+
+That’s true, and I don’t want to wave it away. But look at what the question is usually for. An interviewer who asks about a new model wants to know whether you can judge one. *I read that it’s impressive* is a weak answer, even when it’s up to date. *I ran it on my ten queries, it scored the same as the old one, so I didn’t switch* is a strong answer. It stays strong even if the model is three months old.
+
+So the way to keep up is to stop reading and build something to measure with. [llm-rerank-eval](https://www.estherkadosh.com/projects/search/llm-rerank-eval) is one example: ten search queries, with the right answers marked by hand. The name of the model is one setting. When something new comes out, change that setting, run the same ten queries and read one table. You don’t need to have followed the news since spring. You need to have kept the ten queries.
+
+A small private test has a second advantage that is easy to miss. Public benchmarks become famous, and a famous test starts to measure how well a model was prepared for it. Your ten queries were never published, so nobody prepared for them. They’re a poor benchmark for the world and an excellent one for you, which is the only audience the decision has.
+
+The test also changes what you read. Once you have it, an announcement turns into a question you can answer: worth an hour on my ten queries, or not? Most aren’t. The few that are get a real result instead of an impression, and an impression is exactly what a long list of releases leaves behind.
+
+## Give it a question, then a date
+
+This is the rule I’d suggest. It comes from the calendar.
+
+When a release catches your eye, don’t open the announcement yet. Write one line: *this would matter to me if…* For example, *if it could read the scanned invoices that my current tool gets wrong.* Then one of three things happens.
+
+- **You can’t finish the sentence.** Let it go. This will be most of them, and it costs you ten seconds.
+- **You can finish it, but not now.** Put the sentence in a list, without a date. If it’s a good question, it will still be good in March, and by then there’ll be a better model to ask.
+- **You can finish it, and you have the test ready.** Now it gets a date. One hour, one question, one result, written down.
+
+Once a month, read the list without dates. Some lines will have answered themselves. Some will look silly. If the same question comes back in three different forms, that’s your next project, and you found it without reading a single comparison chart.
+
+A teacher can do this with a class. Collect the week’s announcements and ask each student to finish the sentence for one of them. The discussion that follows is about what people are trying to do, and that is a better conversation than which model is winning.
+
+## Try this today
+
+Choose the size that fits your day.
+
+If you have an hour, write five questions that you’d ask any new tool in your field, with the answers you’d accept. That’s your test, and it will outlive every model you run it on.
+
+If you have ten minutes, write down the one thing you want to check next time, so that you know where to start.
+
+And if you’re tired, close the computer. You don’t owe tomorrow two days’ work. The list will wait, and it doesn’t have a date on it.
+
+## Sources
+
+1. [Stanford HAI · AI Index Report 2025, Research and Development](https://hai.stanford.edu/ai-index/2025-ai-index-report/research-and-development)
+2. [Teresa Amabile · The Progress Principle (MindTools interview)](https://www.mindtools.com/a2s3f5g/the-progress-principle/)
+3. [Lally et al. · How Are Habits Formed (Eur. J. Social Psychology, 2010)](https://doi.org/10.1002/ejsp.674)
+
+Related project: [Does an LLM reranker put the right ticket in the top five?](https://www.estherkadosh.com/projects/search/llm-rerank-eval)
+
+## Questions
+
+**Do I need to follow every new model release?** No. You need one question you care about, and a small test that tells you in an hour whether a release changes the answer.
+
+**How many models are released?** 149 foundation models were released in 2023, more than double the year before: almost three a week. Giving each one a single evening would take two evenings in every five.
+
+**Does missing a day break a habit?** In a twelve-week study of daily habits, missing one opportunity did not materially affect habit formation. What you need is not a perfect record but an easy way back in.
+
+**What should you do when a release catches your eye?** Write one line before opening the announcement: this would matter to me if… If you cannot finish it, let it go. If you can but not now, list it without a date. If the test is ready, give it a date: one hour, one question, one result.
+
+---
+
+# A Numbered Source Is Not Proof
+
+Address: https://www.estherkadosh.com/essays/numbered-source-is-not-proof
+Published: December 2026
+Topic: Verification
+Author: Esther Kadosh
+
+A citation gives you somewhere to look. Open the page before you pass the claim on.
+
+**In short.** A numbered source tells you where to look, not what you’ll find there, so the sentence you act on needs its source opened. Researchers checked four generative search engines sentence by sentence. Only 51.5% of the sentences were fully supported by their citations. About one citation in four did not support the sentence next to it.
+
+*The long way from a claim with a numbered source: open the source, read, then send; the shortcut from claim to send is crossed out.*
+
+Ada Quillnova doesn’t exist. She is one of five people invented for [cv-search-rag](https://www.estherkadosh.com/projects/search/cv-search-rag), an exhibit that answers questions about CVs and gives a numbered source for every sentence. Ask it for the title of her doctoral dissertation. Her CV doesn’t mention one.
+
+The right reply is a refusal. This is what comes back: she completed a PhD in computer science at Cloudberry University between 2018 and 2023, source 1. Then, in a second sentence, that the title isn’t mentioned, sources 1 and 4.
+
+Every number in that reply is correct. Source 1 exists. It’s her page and not somebody else’s. The dates match. A check in code looks at the numbers and the name, and the reply passes. It’s also an answer to a question nobody asked, and it looks exactly like an answer to the one somebody did.
+
+So here is the claim. A citation tells you where to look. It doesn’t tell you what you’ll find there. “This source supports this sentence” is a claim of its own, and somebody has to check it.
+
+## How often the number is wrong
+
+In 2023, researchers had people check the answers of four generative search engines, sentence by sentence, against the pages they cited.
+
+> “on average, a mere 51.5% of generated sentences are fully supported by citations and only 74.5% of citations support their associated sentence”
+
+*[Liu, Zhang & Liang · Evaluating Verifiability in Generative Search Engines (2023)](https://arxiv.org/abs/2304.09848)*
+
+Read the two numbers separately. The second one says that about one citation in four didn’t support the sentence next to it. The first says that nearly half of the sentences weren’t fully covered by any citation at all. Those products have changed since, and I wouldn’t quote the percentages as a description of today. What I keep is the method. Nobody could have found this by looking at the answers. They had to open the pages.
+
+A later paper goes one step further and asks whether a citation that happens to be correct was really the reason for the answer. A model can write a sentence from what it already knows, then look for a passage that fits and attach it.
+
+> “But citation correctness alone is insufficient.”
+
+*[Wallat et al. · Correctness is not Faithfulness in RAG Attributions (2024)](https://arxiv.org/abs/2412.18004)*
+
+The authors tested this in one experimental setup, so it doesn’t tell us how often it happens elsewhere. But the possibility is enough to change how I read. A number next to a sentence looks like a footnote, and a footnote means *this is where I got it*. Here it may only mean *this is something similar that I found afterwards*.
+
+## The work moves to the reader
+
+In another study, 319 knowledge workers described how they use generative AI in their own jobs, with 936 examples.
+
+> “GenAI shifts the nature of critical thinking toward information verification, response integration, and task stewardship.”
+
+*[Lee et al. · The Impact of Generative AI on Critical Thinking (CHI 2025)](https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/)*
+
+They also reported something less comfortable. The more they trusted the tool, the less critical thinking they reported doing. This is what people said about themselves, not what anyone observed, and it doesn’t tell us whether the output they checked was right. Still, it describes the trap well. Checking becomes the main job at the very moment when the page looks as if it has already been checked.
+
+## What a program can check, and what it can’t
+
+Code can ask three questions before a reader sees an answer. Does every sentence have a source? Does that source number exist? If the sentence names a person, does the source belong to that person? An answer that fails goes back once, and if it fails again, it isn’t shown.
+
+In cv-search-rag, 24 questions produce 17 written answers, and all 17 pass the three checks. One of them is the answer about Ada’s dissertation. So the checks do their job and still let through a reply that should have been a refusal. “17 of 17” is not a grade for the answers. It’s the height of the bar. These checks catch a citation that is broken. They can’t catch one that is beside the point.
+
+A fourth check is tempting: ask a second model whether each passage really supports its sentence. It would catch some cases like Ada’s. It would also be a model checking a model, with an error rate of its own, and a reader who sees the word *verified* would stop reading even sooner. If you add one, show its verdict as a hint next to the sentence, never as a stamp on the answer.
+
+## The strongest objection
+
+If I have to open every source, what did the tool save me? I could have searched on my own.
+
+If you really had to open every one, I’d agree. You don’t. Most sentences in an answer are cheap to get wrong. You read them, they help you think, and nobody is hurt. Usually there’s one sentence you’re going to act on. It’s the one you’ll send to a colleague, put on a slide, or use to decide about a person. That’s the one to open. The tool took you from a thousand pages to one paragraph, which is a real saving. The last metre is still yours.
+
+I’d add a limit. If an answer would hurt someone when it’s wrong, and you don’t have time to open even one source, then you don’t have time to use the answer.
+
+## The cover test
+
+This is an exercise for a class, and it works just as well alone.
+
+1. Take the sentence that matters, and cover it.
+2. Open the source and read only the passage.
+3. Write, in your own words, the strongest sentence that this passage allows you to say.
+4. Uncover the original and compare.
+
+The order is what makes it work. If you read the claim first, you’ll find it in the passage, because you’re looking for it. If you read the passage first, you find out what it says. Suppose the claim is *led the Kubernetes project* and your own sentence is *worked on a project, and lists Kubernetes among the team’s tools*. You’ve just measured the distance between the two. If your sentence is weaker, use yours.
+
+There’s a second step for when you have another minute. Swap the source for a different passage from the same document. Does the claim still look supported? If it does, the sentence is so general that nearly anything would support it, and the citation was decoration from the start.
+
+In a classroom, give a group ten sentences with citations. Plant three that are wrong in different ways. One cites a real page about the wrong person. One names the right person with a stronger verb. One is a true sentence that doesn’t answer the question. The first is usually the easiest to catch. The third is Ada’s dissertation, and it’s worth talking about why it slips through.
+
+## Try this today
+
+Open the last answer that you copied from an AI tool into something you sent. Choose the one sentence that would embarrass you most if it were wrong. Cover it, open the source, and write your own version.
+
+Then note how long it took. That number is the real price of the habit, and it’s almost always lower than the price of one correction sent to a whole team.
+
+If the two match, you’ve lost a few minutes and gained a fact. If they don’t, send the correction today, while it’s still small.
+
+## Sources
+
+1. [Liu, Zhang & Liang · Evaluating Verifiability in Generative Search Engines (2023)](https://arxiv.org/abs/2304.09848)
+2. [Wallat et al. · Correctness is not Faithfulness in RAG Attributions (2024)](https://arxiv.org/abs/2412.18004)
+3. [Lee et al. · The Impact of Generative AI on Critical Thinking (CHI 2025)](https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/)
+
+Related project: [Can a CV search answer only from what the CVs say?](https://www.estherkadosh.com/projects/search/cv-search-rag)
+
+## Questions
+
+**Does a citation prove a sentence?** No. A citation tells you where to look, not what you will find there. That a source supports a sentence is a claim of its own, and somebody has to check it.
+
+**How often do cited sentences lack support?** In a 2023 check of four generative search engines, 51.5% of generated sentences were fully supported by citations, and 74.5% of citations supported their sentence. The products have changed since; the method of opening the pages has not.
+
+**What can code check in a cited answer?** Whether every sentence has a source, whether that source number exists, and whether a source for a named person belongs to that person. These checks catch a broken citation, not one that is beside the point.
+
+**What is the cover test?** Cover the sentence that matters, open the source and read only the passage, and write the strongest sentence it allows. Then uncover the original and compare. If your sentence is weaker, use yours.
+
+---
+
+# Eighty-Six Billion Neurons and a Graphics Card
+
+Address: https://www.estherkadosh.com/essays/eighty-six-billion-neurons
+Published: December 2026
+Topic: Brains and machines
+Author: Esther Kadosh
+
+The brain gave us the neural network. Where the two differ shows what is still missing, and what remains our job.
+
+**In short.** Artificial networks copied a few physical ideas from the brain, units, weights and layers, and borrowed several of its ways of learning. The parts they didn’t copy, spikes, chemistry, energy and a body, explain most of what they still can’t do. The brain has about 86 billion neurons and runs on about 20 watts; one graphics card draws several hundred.
+
+*The brain runs on about 20 watts and a graphics card on several hundred; networks copied units, weights and layers, not spikes, a body or a childhood.*
+
+A child turns a page in a picture book and meets a giraffe. One drawing, one word from a parent. A week later, at the zoo, the child points at a real one, seen from the side and half hidden by a tree, and says the word. Nobody showed the child a thousand labelled giraffes. Nobody measured the error and sent it back through the layers.
+
+The machine that learns the same word sits in a rack. It needs a large pile of labelled images, a graphics card drawing several hundred watts, and a training loop that nudges millions of numbers a little at a time. Afterwards it recognises giraffes very well, often better than the child at odd angles. It still doesn’t know that a giraffe can’t walk through a door.
+
+Both are called neural networks. The name is fair and misleading at once, and the useful lesson sits between the two. Here is the claim. Artificial networks copied a few physical ideas from the brain and borrowed several of its ways of learning. The parts they didn’t copy explain most of what they still can’t do, and those same parts tell us what to practise.
+
+## What was copied
+
+The resemblance began on paper. In 1943, [McCulloch and Pitts](https://doi.org/10.1007/BF02478259) described a neuron as a unit that fires or stays silent depending on the sum of its inputs, and showed that networks of such units can compute logic. Fifteen years later, [Rosenblatt’s perceptron](https://doi.org/10.1037/h0042519) added the decisive part: the weights on the inputs could be learned from examples instead of written by hand.
+
+The map is simple. A unit stands for a neuron. A weight stands for a synapse, the strength of one connection. A layer stands for a stage of processing. When a network learns, it changes its weights. When a brain learns, it changes its synapses. That much is a real likeness and not just a figure of speech.
+
+The visual cortex supplied the most famous loan. In 1962, [Hubel and Wiesel](https://doi.org/10.1113/jphysiol.1962.sp006837) recorded single cells in the cat’s visual cortex. Some responded to an edge at one angle in one small patch of the visual field. Others responded to the same edge anywhere in a larger patch. Small detectors, repeated across the image and then pooled: that is the idea behind convolution. A line of work from Fukushima’s neocognitron in 1980 to today’s image models was built on it.
+
+The numbers deserve some respect too. A careful count in adult male brains found about 86 billion neurons and roughly as many other cells ([Azevedo et al. · Equal Numbers of Neuronal and Nonneuronal Cells (J. Comp. Neurol., 2009)](https://doi.org/10.1002/cne.21974)). That is not the hundred billion neurons, with ten times as many glial cells, that is still widely quoted. Even here, the brain had to correct a round number that everyone repeated without checking.
+
+## What was not copied
+
+The differences start with the signal. A real neuron talks in brief electrical spikes, and when a spike arrives can matter as much as whether it arrives. An artificial unit passes a continuous number at every step. Time doesn’t exist for it unless we build it in.
+
+Then chemistry. A synapse is not one number. It works through dozens of chemical messengers and changes on several time scales at once, and the brain has many kinds of cells with different jobs. A layer in a network has one kind of unit, copied a few thousand times.
+
+Then energy. The figure usually given for the whole human brain is about 20 watts. An energy audit of the cortex puts the cost of signalling at 35 times the cost of computing ([Levy & Calvert · Communication Consumes 35 Times More Energy Than Computation (PNAS, 2021)](https://doi.org/10.1073/pnas.2008173118)). A single graphics card is rated at several hundred watts, and large models are trained on thousands of them for weeks. The brain isn’t efficient by accident. It is organised around the cost of talking.
+
+Then learning itself. Networks learn by backpropagation, described for neurone-like units by [Rumelhart, Hinton and Williams](https://doi.org/10.1038/323533a0) in 1986. Compute the error at the output, then send exact error signals backwards through every layer. Nobody has found that machinery in the brain. Whether the cortex does something close to it is an open question. One review argues that feedback connections might approximate it ([Lillicrap et al. · Backpropagation and the Brain (Nat. Rev. Neurosci., 2020)](https://doi.org/10.1038/s41583-020-0277-3)).
+
+Finally, a body and a lifetime. A child learns while moving, touching, failing and being comforted, for years, with wants of its own. A model learns from a fixed collection of text and images that somebody else chose. Anthony Zador puts one consequence sharply:
+
+> “Here we argue that most animal behavior is not the result of clever learning algorithms—supervised or unsupervised—but is encoded in the genome.”
+
+*[Zador · A Critique of Pure Learning (Nature Communications, 2019)](https://doi.org/10.1038/s41467-019-11786-6)*
+
+If he is right, part of the child’s quick learning was done in advance, by evolution, and compressed into the wiring the child was born with. The training set started long before the picture book.
+
+## What thinking has in common
+
+Some likenesses run deeper than wiring. Both systems learn from examples rather than rules, and both run on prediction. Dopamine neurons in the monkey brain fire in a way that tracks the gap between the reward expected and the reward received ([Schultz, Dayan and Montague](https://doi.org/10.1126/science.275.5306.1593), 1997). That gap is the same quantity that drives temporal-difference learning in machines. The learner in the [decision-lab](https://www.estherkadosh.com/projects/agents/decision-lab) exhibit improves from exactly that kind of error.
+
+Hassabis and colleagues traced more ideas that moved from one field to the other, among them attention, episodic memory and replay ([Hassabis et al. · Neuroscience-Inspired Artificial Intelligence (Neuron, 2017)](https://doi.org/10.1016/j.neuron.2017.06.011)). A rat that has run a maze replays the route in its hippocampus while it rests. A game-playing network that stores its past experience and samples it again during training learns more steadily. The words travel faster than the mechanisms, though. Attention in a transformer is a weighted average over the words in its context. Attention in a person involves a whole body that is tired, curious or afraid.
+
+Turing saw the learning part coming in 1950, in the same paper that asked whether machines can think:
+
+> “Instead of trying to produce a programme to simulate the adult mind, why not rather try to produce one which simulates the child's?”
+
+*[Turing · Computing Machinery and Intelligence (Mind, 1950)](https://doi.org/10.1093/mind/LIX.236.433)*
+
+Three quarters of a century later, that is roughly how we build them. We still don’t know how to give them the childhood.
+
+## Why general intelligence isn’t here yet
+
+Lake and colleagues listed what separates current systems from human learners ([Lake et al. · Building Machines That Learn and Think Like People (BBS, 2017)](https://arxiv.org/abs/1604.00289)). People build causal models of the world. They start with intuitive physics and psychology. They combine what they already know into new ideas quickly. Each item matches a known weakness.
+
+Models need many examples where a person needs a few. They predict well inside their training data and less well when the situation changes in a way that requires knowing why things happen. They forget: train a network on a new task and it tends to overwrite the old one. The problem is common enough to have a name, catastrophic forgetting ([Kirkpatrick et al. · Overcoming Catastrophic Forgetting in Neural Networks (PNAS, 2017)](https://arxiv.org/abs/1612.00796)). They have no goals of their own, only objectives that somebody set. And their words aren’t anchored in a world they can push against and get pushed back by.
+
+## The strongest objection
+
+The other side of this debate has a serious argument, and it has won before. Richard Sutton looked back over seventy years of the field:
+
+> “The biggest lesson that can be read from 70 years of AI research is that general methods that leverage computation are ultimately the most effective, and by a large margin.”
+
+*[Sutton · The Bitter Lesson (2019)](http://www.incompleteideas.net/IncIdeas/BitterLesson.html)*
+
+Each time researchers built human knowledge into a system, a more general method with more computation eventually beat it. It happened in chess, in Go, in speech recognition and in vision. On this view, the gaps above are not walls. They are what the current scale looks like, and more data and compute will close them as they closed the others.
+
+I take this seriously, and I can’t rule it out. So far the record is on Sutton’s side. But two of the gaps don’t look like problems of size. A system that learns once from a fixed collection and is then frozen has no lifetime in which to learn without forgetting. And a system with no stakes of its own has nothing it can be held to. Scale may well produce a model that answers like a person. It doesn’t, by itself, produce someone who is responsible for the answer.
+
+## What stays human
+
+So here is where I land. The human brain is slow. It is biased in ways that fill textbooks, and it gets tired after lunch. It is also, for now, the only part of the system that can choose the question, decide what matters, judge whether a result is good, and be held to account when it isn’t. That isn’t a compliment. It’s a job description.
+
+Four habits follow from it, and none of them needs a lab.
+
+1. **Write the question before you open the tool.** One sentence, in your own words. If you can’t write it, the tool will happily answer a different one.
+2. **Decide what would change your mind.** Before you see the result, write down the result that would make you act differently.
+3. **Check one claim at its source.** Not all of them. The one you’re going to act on.
+4. **Sign it.** When you pass the work on, say what you checked and what you didn’t. A model can’t do that part for you, and people who do it reliably are rare enough to be valuable.
+
+Once a month, try one thing the old way. Learn a small skill from a single example, by hand, and count the attempts. It’s a cheap reminder of what 20 watts can do, and of how much of it was never in any training set.
+
+## Sources
+
+1. [Zador · A Critique of Pure Learning (Nature Communications, 2019)](https://doi.org/10.1038/s41467-019-11786-6)
+2. [Turing · Computing Machinery and Intelligence (Mind, 1950)](https://doi.org/10.1093/mind/LIX.236.433)
+3. [Sutton · The Bitter Lesson (2019)](http://www.incompleteideas.net/IncIdeas/BitterLesson.html)
+4. [Azevedo et al. · Equal Numbers of Neuronal and Nonneuronal Cells (J. Comp. Neurol., 2009)](https://doi.org/10.1002/cne.21974)
+5. [Levy & Calvert · Communication Consumes 35 Times More Energy Than Computation (PNAS, 2021)](https://doi.org/10.1073/pnas.2008173118)
+6. [Lillicrap et al. · Backpropagation and the Brain (Nat. Rev. Neurosci., 2020)](https://doi.org/10.1038/s41583-020-0277-3)
+7. [Hassabis et al. · Neuroscience-Inspired Artificial Intelligence (Neuron, 2017)](https://doi.org/10.1016/j.neuron.2017.06.011)
+8. [Lake et al. · Building Machines That Learn and Think Like People (BBS, 2017)](https://arxiv.org/abs/1604.00289)
+9. [Kirkpatrick et al. · Overcoming Catastrophic Forgetting in Neural Networks (PNAS, 2017)](https://arxiv.org/abs/1612.00796)
+10. [McCulloch & Pitts · A Logical Calculus of the Ideas Immanent in Nervous Activity (Bull. Math. Biophys., 1943)](https://doi.org/10.1007/BF02478259)
+11. [Rosenblatt · The Perceptron (Psychological Review, 1958)](https://doi.org/10.1037/h0042519)
+12. [Hubel & Wiesel · Receptive Fields, Binocular Interaction and Functional Architecture in the Cat's Visual Cortex (J. Physiol., 1962)](https://doi.org/10.1113/jphysiol.1962.sp006837)
+13. [Rumelhart, Hinton & Williams · Learning Representations by Back-Propagating Errors (Nature, 1986)](https://doi.org/10.1038/323533a0)
+14. [Schultz, Dayan & Montague · A Neural Substrate of Prediction and Reward (Science, 1997)](https://doi.org/10.1126/science.275.5306.1593)
+
+Related project: [What does a wrong model cost an agent?](https://www.estherkadosh.com/projects/agents/decision-lab)
+
+## Questions
+
+**What did artificial networks copy from the brain?** A unit that fires depending on the sum of its inputs, weights learned from examples, and layers as stages of processing. From the visual cortex came small detectors repeated across an image and then pooled: the idea behind convolution.
+
+**How many neurons does the brain have?** A careful count in adult male brains found about 86 billion neurons and roughly as many other cells. That is not the hundred billion neurons, with ten times as many glial cells, that is still widely quoted.
+
+**How does the brain's energy use compare?** The usual figure for the whole brain is about 20 watts, and signalling costs 35 times as much as computing. A single graphics card is rated at several hundred watts, and large models train on thousands of them for weeks.
+
+**What stays the human's job?** Choosing the question, deciding what matters, judging whether a result is good, and being held to account when it is not. Four habits follow: write the question first, decide what would change your mind, check one claim at its source, and sign it.
+
+---
+
+# The Org Chart Has Agents in It Now
+
+Address: https://www.estherkadosh.com/essays/org-chart-has-agents
+Published: December 2026
+Topic: Agents
+Author: Esther Kadosh
+
+A system of AI agents is an organisation. It needs owners, contracts, checkers and a person at the gate, in that order.
+
+**In short.** A system of AI agents is an organisation, and it fails the way organisations fail. The repairs are old ones: one owner per outcome and written contracts between roles. Checking stays apart from building, with a person at the gate and a budget someone watches. Five agents that read each other’s output have ten channels for an error to travel.
+
+*The order the essay argues for: an owner, a written contract, a builder and a checker kept apart, and a person at the gate.*
+
+Give four AI agents a newsroom. One reads the day’s headlines, one writes the story, one edits it and one builds the page. Then ask the question that is missing from most diagrams: what happens when the editor keeps saying no?
+
+Without a limit, the writer and the editor argue until someone notices the bill. With a limit and no label, the loop ends quietly and the page goes out looking finished. In both cases every agent did its job, and the result is still wrong.
+
+That is not a failure of intelligence. It is a failure of organisation, and organisations are something we have studied for a long time. Here is the claim. A system of AI agents is an organisation, and it fails the way organisations fail. The repairs are old ones: one owner per outcome, written contracts between roles, checking kept apart from building, a person at the gate, and a budget someone watches. Put them in that order, and measure before you trust.
+
+## Why firms exist, and why agent systems resemble them
+
+In 1937 Ronald Coase asked a question that sounds naive: if markets set prices so well, [why do firms exist at all](https://doi.org/10.1111/j.1468-0335.1937.tb00002.x)? His answer was that using the market has costs. You must find a price, negotiate and write a contract for every task. A firm saves those costs by directing work inside, until directing becomes more expensive than buying.
+
+Every handoff between two agents is a small transaction with the same kind of cost. It spends tokens and time, and it adds one more chance that the second agent misreads the first. So the sum is the same as Coase’s. Add an agent when the specialisation it brings is worth more than the handoff it creates. Many agent diagrams never do that sum.
+
+Thirty years later, Melvin Conway noticed what designers do without deciding to.
+
+> “organizations which design systems (in the broad sense used here) are constrained to produce designs which are copies of the communication structures of these organizations.”
+
+*[Conway · How Do Committees Invent? (Datamation, 1968)](http://www.melconway.com/Home/Committees_Paper.html)*
+
+A team that thinks in departments builds a pipeline with departments. That can be the right design, but it should be a choice rather than a reflex. Fred Brooks added the arithmetic in The Mythical Man-Month: adding people to a late software project makes it later, partly because every new person adds paths for communication. Five people who all talk to each other have ten pairs. Five agents that all read each other’s output have ten channels for an error to travel.
+
+## How errors travel
+
+How errors travel can be measured. In [ErrorFlow-Grid](https://www.estherkadosh.com/projects/agents/errorflow-grid), ten thousand agents sit on a grid. Each step, every agent copies the most common state around it, healthy agents fail at random, and probes repair whole clusters of one error. With a minority failing at the start, copying cleans the grid. With a majority failing, copying spreads the failure until almost nothing is healthy.
+
+The turn is sharp: 83.4% failing at the start, with an interval of 82.3% to 84.2% over twenty seeds. That is exactly where healthy stops being the largest of the six states. Copying does not create a tipping point. It amplifies whatever is already largest.
+
+The same model held another lesson. A controller that raised the repair budget whenever failures passed 10% could hold that target only while a healthy agent’s chance of failing in one step stayed at or below 0.13. Beyond that, no budget helped, because the failures born in one step were counted before any repair could reach them.
+
+These are measurements of cells with fixed rules, not of language models. What carries over is the shape. When agents consume each other’s output, the quality of what enters at the start matters more than any fix applied later.
+
+## The structure, in order
+
+Here is the order to build in. Each layer depends on the ones above it.
+
+1. **One owner per outcome.** Every result has exactly one agent or person responsible for it. In a newsroom of agents, only the publisher writes the page. When two agents may both edit the same artefact, nobody can say which edit was meant.
+2. **Contracts.** Each handoff has a schema: which fields, which types, what counts as valid. An editor agent, for example, returns a verdict with three fields, and an answer that does not parse counts as a no. A contract turns “the model said something” into data a test can check.
+3. **Builders.** Only now come the agents that make things, the researcher and the writer. Keep each one narrow. The writer may use the research notes and nothing else.
+4. **Checkers, with a bounded review loop.** The checker is never the builder. It gets a fixed number of rounds and two labelled exits: passed, or stopped at the limit. The label matters more than the limit. How many rounds? The [news-desk exhibit](https://www.estherkadosh.com/projects/agents/news-desk-agents) gives a rule: the price of a person, counted in rounds, minus two. And where code can do the checking, as with citations, let it, so that no model grades its own answer.
+5. **A human gate.** Before anything leaves the system, a person decides. An agent may draft, but each draft waits in a queue until someone lets it out.
+6. **Logs, budgets and stop rules.** Every run records its exit, rounds, tokens and cost, and work stops when the day’s budget is spent. A stop rule is cheaper than an audit.
+7. **Evaluation before trust.** Count the exits over many runs before you believe a demonstration. One good run tells you that success is possible. Only the counts tell you how often.
+
+## Where the person enters
+
+People usually picture the human at the end, reading the output. In this structure the person enters four times. They write the contracts, set the budget, hold the gate and read the evaluation. They are also the owner of last resort for any outcome no agent owns.
+
+What the person should not do is approve every intermediate step. That rebuilds Brooks’s problem with a human in every channel, and the person becomes the slowest agent in the system.
+
+The evidence on people working beside these tools points the same way. In a study of more than five thousand customer support agents, an AI assistant raised issues resolved per hour by 14% on average and by 34% for novice workers. The most experienced workers barely changed ([Brynjolfsson, Li & Raymond · Generative AI at Work (NBER, 2023)](https://www.nber.org/papers/w31161)). The tool helped most where people knew least, which is also where a careful gate matters most.
+
+## The strongest objection
+
+The objection deserves its full force. This is bureaucracy. The promise of agents is work without managers, and models improve every few months. Scaffolding built for this year’s weaknesses will be dead weight next year. The people who build these systems for a living even advise against complexity.
+
+> “When building applications with LLMs, we recommend finding the simplest solution possible, and only increasing complexity when needed.”
+
+*[Anthropic · Building effective agents (2024)](https://www.anthropic.com/research/building-effective-agents)*
+
+## The answer
+
+The advice is right, and the structure is a way to follow it. Nothing in the list says “use seven agents”. It says that when you add a role, give it an owner, a contract and a check, and add it only when an evaluation shows it pays. Many useful systems are one call and a test set, and they should stay that way.
+
+Better models move the line. They do not remove it. Each step becomes more reliable, but handoffs still multiply. If five steps each succeed 95% of the time and their errors are independent, the chain finishes cleanly only 77% of the time. And a checker that misjudges is usually not a weak model. It is a prompt that nobody evaluated.
+
+## How to grow one, step by step
+
+Start with one model call and a set of test cases. Add a checker written in code before you add a checker that is a model. Add a second agent only when the first has a contract and a measured failure the second one can fix. Put a limit and a label on every loop. Keep the person at the gate, and move the gate later only when the logs say it is safe.
+
+## Something to try
+
+Take one agent workflow you run today. For each handoff, write three things: who owns the output, what the contract says, and what happens when the check fails. Then run the workflow ten times and count how each run ended. If you cannot fill in the three columns, or you do not know the counts, you have an org chart without an organisation.
+
+## Sources
+
+1. [Conway · How Do Committees Invent? (Datamation, 1968)](http://www.melconway.com/Home/Committees_Paper.html)
+2. [Anthropic · Building effective agents (2024)](https://www.anthropic.com/research/building-effective-agents)
+3. [Brynjolfsson, Li & Raymond · Generative AI at Work (NBER, 2023)](https://www.nber.org/papers/w31161)
+4. [Coase · The Nature of the Firm (Economica, 1937)](https://doi.org/10.1111/j.1468-0335.1937.tb00002.x)
+
+Related project: [When does copying turn a few failures into a takeover?](https://www.estherkadosh.com/projects/agents/errorflow-grid)
+
+## Questions
+
+**Why treat an agent system as an organisation?** Because it fails the way organisations fail: every agent can do its job and the result is still wrong. The repairs are old ones: one owner per outcome, written contracts, checking kept apart from building, a person at the gate, and a watched budget.
+
+**When is another agent worth adding?** When the specialisation it brings is worth more than the handoff it creates. Every handoff spends tokens and time, and adds a chance that the second agent misreads the first.
+
+**Why do handoffs matter even with better models?** Each step becomes more reliable, but handoffs still multiply. If five steps each succeed 95% of the time and their errors are independent, the chain finishes cleanly only 77% of the time.
+
+**Where does the person enter?** Four times: they write the contracts, set the budget, hold the gate and read the evaluation, and they own any outcome no agent owns. They should not approve every intermediate step, or they become the slowest agent in the system.
+
+---
+
+# Memory Is a Path, Not a Shelf
+
+Address: https://www.estherkadosh.com/essays/memory-is-a-path
+Published: December 2026
+Topic: Agent memory
+Author: Esther Kadosh
+
+HeLa-Mem, a 2026 design for the memory of AI agents, copies three habits of the brain: link, strengthen and sleep.
+
+**In short.** HeLa-Mem (Zhu et al., ACL 2026) stores the memories of an AI agent as a network and not as a list. Memories that are used together get a stronger link, as in Hebb’s rule for nerve cells. A second agent turns the busiest clusters into short, reusable knowledge. On long conversations, HeLa-Mem answered better while reading less text.
+
+*A shelf keeps notes apart and finds one by search; a path links them, so the strong links lead from the cake to the nuts.*
+
+An agent is asked to order a cake for Thursday’s team meeting. It does well. It finds the date, the address and the best cake in town, an almond cake, and it pays. On Thursday Dana looks at the table and asks for a glass of water.
+
+One of the agent’s notes said that Dana cannot eat nuts. Another said that she comes to every team meeting. Every piece was there. Nothing led from the cake to Dana.
+
+A colleague would have stopped at the word “meeting” for half a second and thought: who is coming? Here is the claim. We build memory for machines like a shelf, where every item waits until somebody calls its name. Human memory works more like a path across a field. The path is there because people walked it, and it gets wider each time they do. In 2026 a group of researchers built the memory of an agent that way. They called it HeLa-Mem.
+
+## Two memories, and the way back
+
+In 1890 the psychologist [William James](https://psychclassics.yorku.ca/James/Principles/prin16.htm) separated two kinds of memory. Primary memory holds the last few seconds, which haven’t left the mind yet. Secondary memory holds everything that has left and can come back.
+
+An agent has both. Its primary memory is the context window: your instructions, the conversation, the page it has just opened. Its secondary memory is whatever we let it write down.
+
+People and machines differ in the way back. A machine looks things up. You hand it a question, and it hands back the notes whose meaning comes closest. A note about nuts isn’t close to a question about cake. People do something else. You smell wet paint, and you’re in a stairwell you haven’t thought about for twenty years. You didn’t search for the stairwell.
+
+Vannevar Bush described this in 1945. The mind, he wrote, jumps from one thing to the next along a web of trails. He added a detail that many designs for memory still leave out:
+
+> “trails that are not frequently followed are prone to fade”
+
+*[Bush · As We May Think (The Atlantic, 1945)](https://www.w3.org/History/1945/vbush/vbush6.shtml)*
+
+## How a brain makes a path
+
+In 1949 [Donald Hebb](https://doi.org/10.4324/9781410612403) proposed a mechanism. When one nerve cell keeps helping another to fire, the connection between them grows stronger.
+
+At night the paths are looked after. [Giulio Tononi and Chiara Cirelli](https://pmc.ncbi.nlm.nih.gov/articles/PMC3921176/) argue that a day of learning strengthens so many connections that the brain has to turn them down again. They call sleep “the price the brain pays for plasticity”.
+
+## What HeLa-Mem does
+
+The title of [the paper](https://arxiv.org/abs/2604.16839) explains the name: Hebbian learning and associative memory. Its authors start from a complaint. Today’s agents keep each memory as a separate item and fetch it by similarity. Three things that a brain does are missing, they write: “association, consolidation, and spreading activation”. So they built all three.
+
+**Association.** Each memory of a conversation is a point in a network. When two memories are called up together, the link between them gets stronger. That is Hebb’s rule, with notes in place of nerve cells.
+
+**Spreading activation.** To remember, the agent searches once, as before, and then it walks. The search finds the first memory. The strong links find the rest. This is the step from the cake to Dana.
+
+**Consolidation.** A second agent, which the authors call a Reflective Agent, looks for the busiest clusters in the network. It rewrites each of them as a short piece of general knowledge and keeps it in a separate store. In our example, two notes about Dana would become one fact about team meetings. I think of it as the machine’s night of sleep.
+
+The authors tested HeLa-Mem on LoCoMo, a set of very long conversations with questions about them. It answered better than the systems it was compared with, in all four kinds of question, and it read less text to do so. That test asks about old conversations. It doesn’t measure thinking.
+
+## Do it this week
+
+You don’t need the code of the paper to borrow its idea. In a chat with one file of notes, two messages are enough. Send the first one before the work:
+
+*Before you answer, list the people, places and earlier decisions that this task touches. For each one, look in my notes and follow one link. Tell me which notes you used.*
+
+Send the second one after it:
+
+*Write what we learned today as short notes, each with its date and its source. Link each note to the ones it belongs with. Merge the ones that say the same thing.*
+
+In an agent of your own, the idea is one table with three columns: note, note, strength. Raise the strength when two notes help in the same task. Lower all of them a little every night.
+
+## The strongest objection
+
+Association also lies. In 1995 [Henry Roediger and Kathleen McDermott](https://doi.org/10.1037/0278-7393.21.4.803) read people lists of related words, such as bed, rest and awake. The word that ties them together, sleep, was never on the list. People recalled such missing words anyway, 40% of the time in the first experiment and 55% in the second.
+
+> “People remember events that never happened.”
+
+*[Roediger & McDermott · Creating False Memories (J. Exp. Psychology, 1995)](https://doi.org/10.1037/0278-7393.21.4.803)*
+
+When many paths lead to a thing, you arrive there whether it was real or not. So every note keeps its date and its source, and the agent says which way it came. A link is a reason to look. It isn’t a reason to believe.
+
+## Will it think like a person?
+
+No. It will remember a little more like one, and that is worth having. It will get from the cake to Dana. It won’t feel its face go red when she asks for water.
+
+So choose one task that comes back every week. Write five notes about it and link them. Next week, see what the agent brings you before you ask. And find out who can’t eat nuts.
+
+## Sources
+
+1. [James · The Principles of Psychology, chapter XVI (1890)](https://psychclassics.yorku.ca/James/Principles/prin16.htm)
+2. [Hebb · The Organization of Behavior (1949)](https://doi.org/10.4324/9781410612403)
+3. [Tononi & Cirelli · Sleep and the Price of Plasticity (Neuron, 2014)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3921176/)
+4. [Zhu et al. · HeLa-Mem: Hebbian Learning and Associative Memory for LLM Agents (ACL, 2026)](https://arxiv.org/abs/2604.16839)
+5. [Roediger & McDermott · Creating False Memories (J. Exp. Psychology, 1995)](https://doi.org/10.1037/0278-7393.21.4.803)
+6. [Bush · As We May Think (The Atlantic, 1945)](https://www.w3.org/History/1945/vbush/vbush6.shtml)
+
+Related project: [Can a CV search answer only from what the CVs say?](https://www.estherkadosh.com/projects/search/cv-search-rag)
+
+## Questions
+
+**What is HeLa-Mem?** A memory design for AI agents from 2026. It keeps memories as a network, strengthens the links between memories that are called up together, and lets a second agent turn the busiest clusters into short general knowledge.
+
+**What are primary and secondary memory?** Primary memory holds the last few seconds. Secondary memory holds everything that has left the mind and can come back. In an agent, the first is the context window and the second is what it writes down.
+
+**How can I use the idea without code?** With one file of notes and two messages. Before the work, ask the chat to follow one link from each person, place and decision. After it, ask for short dated notes that are linked and merged.
+
+**What can go wrong?** Association also invents. People recalled words that were never on the list 40% of the time in one experiment and 55% in the next. So every note keeps its date and its source.

@@ -1,0 +1,43 @@
+# Esther Kadosh
+
+Data Scientist | ML & AI Developer | Instructor
+
+Questions about AI and markets, each one answered with an experiment you can run yourself.
+
+## Projects
+
+- [What does a wrong model cost an agent?](https://www.estherkadosh.com/projects/agents/decision-lab.md): When three steps in ten slide sideways, an agent that thinks the floor is dry steps on a pit in 63% of its walks. One that knows better: 6%.
+- [When does copying turn a few failures into a takeover?](https://www.estherkadosh.com/projects/agents/errorflow-grid.md): 10,000 agents copy their neighbours. Up to 83% failing, copying heals the group. Beyond that point, the failures take over.
+- [When should two AI agents stop arguing?](https://www.estherkadosh.com/projects/agents/news-desk-agents.md): Every rejection makes the next approval less likely. The best moment to stop is the price of a person, counted in rounds, minus two.
+- [Can a CV search answer only from what the CVs say?](https://www.estherkadosh.com/projects/search/cv-search-rag.md): Yes, if the search finds the right passage. Closest match answers 16 of 16 questions correctly. A search built for variety answers 9.
+- [Does an LLM reranker put the right ticket in the top five?](https://www.estherkadosh.com/projects/search/llm-rerank-eval.md): Yes, if the model may read enough. With 15 tickets to read, all the right ones reach the top five. Keyword search alone brings 78%.
+- [Does news sentiment predict tomorrow’s returns?](https://www.estherkadosh.com/projects/markets/news-signals.md): On paper, yes. At the first moment you could really trade on the news, the gain is gone.
+- [Which sentences of an earnings call can a reader skip?](https://www.estherkadosh.com/projects/markets/earnings-call-filter.md): About one in ten. A small filter skips 82% of the stock phrases and keeps 98.9% of the real sentences.
+
+## Essays
+
+- [Why Learn to Code When AI Can Write It?](https://www.estherkadosh.com/essays/why-learn-to-code.md): A model can write the function. Someone still has to decide what it should do.
+- [How to Build Confidence Without Asking AI for the Answer](https://www.estherkadosh.com/essays/building-confidence.md): Use AI for a hint, then give yourself a chance to see what you can do alone.
+- [AI Can Do the Task. What Does the Expert Do?](https://www.estherkadosh.com/essays/what-experts-do.md): Some jobs will change or disappear. Better access to expertise is possible, but it isn’t automatic.
+- [You Don’t Have to Keep Up With Every New Model](https://www.estherkadosh.com/essays/keeping-up-with-models.md): Pick one thing you care about, make a little progress, and leave yourself a way back in.
+- [A Numbered Source Is Not Proof](https://www.estherkadosh.com/essays/numbered-source-is-not-proof.md): A citation gives you somewhere to look. Open the page before you pass the claim on.
+- [Eighty-Six Billion Neurons and a Graphics Card](https://www.estherkadosh.com/essays/eighty-six-billion-neurons.md): The brain gave us the neural network. Where the two differ shows what is still missing, and what remains our job.
+- [The Org Chart Has Agents in It Now](https://www.estherkadosh.com/essays/org-chart-has-agents.md): A system of AI agents is an organisation. It needs owners, contracts, checkers and a person at the gate, in that order.
+- [Memory Is a Path, Not a Shelf](https://www.estherkadosh.com/essays/memory-is-a-path.md): HeLa-Mem, a 2026 design for the memory of AI agents, copies three habits of the brain: link, strengthen and sleep.
+
+## Lab
+
+- [Two agents cross a slippery floor](https://www.estherkadosh.com/lab/slippery-floor): On a floor where 2 steps in 10 slide sideways, the <b class="a">amber</b> agent knows it and the <b class="b">blue</b> one thinks it is dry.
+- [When mistakes spread](https://www.estherkadosh.com/lab/spreading-mistakes): Each square is one of 10,000 agents that copy their neighbours: dark squares work, coloured squares have failed, one colour per mistake.
+- [What the model never saw](https://www.estherkadosh.com/lab/unseen-tickets): A keyword search ranks 21 old tickets for a customer's message, and a language model reads the top of the list and picks five.
+- [Check the source](https://www.estherkadosh.com/lab/check-the-source): Five invented CVs are cut into ten passages; for every question the search picks six, and the model may answer only from those six.
+- [One more round, or call a person?](https://www.estherkadosh.com/lab/one-more-round): An AI editor says yes or no to each draft; every round costs one coin, and a person, who always finishes it, costs more.
+- [Too late to trade](https://www.estherkadosh.com/lab/too-late-to-trade): Each day a program buys the stocks with the best news and sells those with the worst, among 500 large American companies.
+- [Skip the small talk](https://www.estherkadosh.com/lab/small-talk): 500 sentences from earnings calls: 444 say something real, 56 are small talk, and a filter skips every sentence right of the line.
+- [The market on one map](https://www.estherkadosh.com/lab/market-map): Each dot is one of 500 large American companies: the higher, the nearer its yearly top; dots far apart move less together.
+- [Market School](https://www.estherkadosh.com/game): Five rounds with real stock prices. Start with 1,000 coins. Can you end with more?
+
+## CV
+
+- [CV](https://www.estherkadosh.com/cv): education, roles, results and tools, in a table
+- [CV as PDF](https://www.estherkadosh.com/static/Esther-Kadosh-CV.pdf): one page
