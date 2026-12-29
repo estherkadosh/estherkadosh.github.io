@@ -5,7 +5,6 @@
 (() => {
   const panel = document.getElementById("questions");
   if (!panel) return;
-  panel.classList.add("has-js");
 
   // 2- Quiz: one sentence on why and a link, no score kept
   for (const set of panel.querySelectorAll(".quiz")) {
@@ -28,9 +27,10 @@
   // 3- Answer audio: one clip at a time
   let clip = null;
   let playing = null;
-  const reset = (b) => { if (b) b.textContent = b.dataset.label; };
+  const labels = new Map(); // no DOM writes before the first click
+  const reset = (b) => { if (b) b.textContent = labels.get(b); };
   for (const b of panel.querySelectorAll(".qa-play")) {
-    b.dataset.label = b.textContent;
+    labels.set(b, b.textContent);
     b.addEventListener("click", () => {
       if (playing === b && clip && !clip.paused) { clip.pause(); reset(b); playing = null; return; }
       if (clip) { clip.pause(); reset(playing); }

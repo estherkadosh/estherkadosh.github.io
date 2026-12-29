@@ -499,7 +499,7 @@ body.has-mini { padding-bottom: 64px; }
 .quiz-fb:empty { display: none; }
 .quiz-fb { font-size: var(--t-16); }
 .quiz-reveal summary { padding: var(--s2) 0; font-weight: 500; font-size: var(--t-14); color: var(--muted); }
-.has-js .quiz-reveal { display: none; }
+@media (scripting: enabled) { .quiz-reveal { display: none; } }  /* the quiz explains itself with JS */
 .ask { display: grid; gap: var(--s3); margin-top: var(--s3); }
 .ask label { color: var(--muted); font-size: var(--t-14); }
 .ask textarea { width: 100%; font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-s); padding: var(--s3); min-height: 5rem; resize: vertical; }
