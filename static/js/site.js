@@ -64,3 +64,28 @@ if (listen) {
     }, { once: true });
   }
 }
+
+// 5- A formula or table that still scrolls sideways fades at its right edge
+const sideways = document.querySelectorAll(".math, .scroll");
+const fade = (el) => el.classList.toggle("fades", el.scrollWidth - el.clientWidth - el.scrollLeft > 2);
+for (const el of sideways) el.addEventListener("scroll", () => fade(el), { passive: true });
+const fadeAll = () => sideways.forEach(fade);
+addEventListener("resize", fadeAll);
+addEventListener("load", fadeAll);
+fadeAll();
+
+// 6- Tables a script builds get the same stacked rows below 640 px: each cell carries its column name
+function stack(table) {
+  const head = [...table.querySelectorAll("thead th, thead td")].map((c) => c.textContent.trim());
+  if (!head.length) return;
+  table.classList.add("stack");
+  for (const tr of table.querySelectorAll("tbody tr")) {
+    [...tr.children].forEach((c, i) => { if (!c.dataset.label && head[i]) c.dataset.label = head[i]; });
+  }
+}
+const unstacked = document.getElementsByTagName("table");  // live list, no query per change
+let queued = false;
+const restack = () => { queued = false; for (const t of unstacked) if (!t.classList.contains("stack")) stack(t); };
+restack();
+new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(restack); } })
+  .observe(document.querySelector("main") || document.body, { childList: true, subtree: true });

@@ -207,7 +207,13 @@ thead th { font: 600 var(--t-13)/1.4 var(--mono); color: var(--muted); }
 .two-col { display: grid; gap: var(--s6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
 .formula { margin: var(--s6) 0; padding: var(--s6); border-radius: 14px; background: rgb(0 0 0 / .25); border: 1px solid var(--border); }
 .formula .math { overflow-x: auto; padding-bottom: var(--s1); }
-.formula math { font-size: 1.25rem; color: var(--text); }
+.formula math { font-size: clamp(.95rem, 3.4vw, 1.25rem); color: var(--text); }
+.m-rows { display: none; }
+.m-row math { math-style: normal; }
+.m-row + .m-row { margin-top: var(--s2); }
+.m-row.cont { padding-left: 1.4em; }
+@media (max-width: 40rem) { .formula { padding: var(--s4); } .m-line { display: none; } .m-rows { display: block; } }
+.fades { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
 .formula p { margin-top: var(--s3); font-size: var(--t-16); color: var(--muted); text-align: center; max-width: none; }
 .metrics { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .metric { padding: var(--s6); border-radius: 14px; background: rgb(255 255 255 / .03); border: 1px solid var(--border); }
@@ -218,6 +224,15 @@ thead th { font: 600 var(--t-13)/1.4 var(--mono); color: var(--muted); }
 .results-table { border: 1px solid var(--border); border-radius: 14px; background: rgb(0 0 0 / .18); }
 .results-table th.hot, .results-table td.hot { color: var(--warm); font-weight: 600; }
 .results-table tr:last-child > * { border-bottom: 0; }
+/* 11b- Below 640 px a table becomes stacked rows, each cell with its column name */
+@media (max-width: 40rem) {
+  .stack, .stack tbody, .stack tr, .stack th, .stack td { display: block; width: 100%; }
+  .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stack tr { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--border); }
+  .stack tbody th, .stack td { border: 0; padding: var(--s1) 0; display: flex; justify-content: space-between; gap: var(--s4); text-align: right; }
+  .stack tbody th::before, .stack td::before { content: attr(data-label); color: var(--muted); font-weight: 400; text-align: left; }
+  .results-table .stack tr:last-child { border-bottom: 0; }
+}
 .table-note { margin-top: var(--s3); font-size: var(--t-14, .875rem); color: var(--muted); }
 .figure { margin: var(--s8) 0 0; }
 .figure .panel-in { padding: var(--s6); border-radius: 14px; background: rgb(0 0 0 / .2); border: 1px solid var(--border); }
@@ -251,6 +266,7 @@ thead th { font: 600 var(--t-13)/1.4 var(--mono); color: var(--muted); }
 @media (max-width: 47.99rem) { .chart svg.wide { display: none; } .chart svg.narrow { display: block; } }
 .chart text { font: 400 12.5px var(--sans); fill: var(--muted); font-variant-numeric: tabular-nums; }
 .chart .val { fill: var(--text); font-weight: 600; }
+.chart .ytitle { fill: var(--muted); font-weight: 500; }
 .chart .grid { stroke: var(--border); stroke-width: 1; }
 .chart .zero { stroke: var(--faint); stroke-width: 1; }
 .chart .ref { stroke: var(--faint); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
@@ -491,7 +507,8 @@ body.has-mini { padding-bottom: 64px; }
 .qa-refs, .ask-note, .quiz-reveal p { font-size: var(--t-14); color: var(--muted); }
 .qa-play { min-height: 44px; padding: 0 var(--s4); font-size: var(--t-14); }
 .quiz { margin: var(--s4) 0 0; padding: var(--s4); display: grid; gap: var(--s2); min-width: 0; }
-.quiz legend { font-weight: 600; padding: 0 var(--s2); }
+.quiz legend { font-weight: 600; padding: 0; float: left; width: 100%; }  /* inside the box, on any number of lines */
+.quiz legend + * { clear: both; }
 .quiz-opt { display: flex; align-items: center; gap: var(--s3); min-height: 44px; padding: var(--s2) var(--s3); border: 1px solid var(--border); border-radius: var(--radius-s); cursor: pointer; }
 .quiz-opt input { accent-color: var(--warm); width: 1.1rem; height: 1.1rem; flex: none; }
 .quiz-opt.is-right { border-color: var(--teal); }
