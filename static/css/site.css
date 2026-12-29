@@ -260,6 +260,7 @@ thead th { font: 600 var(--t-13)/1.4 var(--mono); color: var(--muted); }
 .chart .dot { fill: var(--warm); stroke: var(--surface); stroke-width: 2; }
 .chart .dot.ctx { fill: var(--context); }
 .chart .dot.sub { fill: var(--teal); }
+.chart .mark { fill: none; stroke: var(--text); stroke-width: 2; }
 .chart .l-context { stroke: var(--context); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .chart .hit { fill: transparent; cursor: default; }
 .chart .band { fill: var(--warm); opacity: .2; }

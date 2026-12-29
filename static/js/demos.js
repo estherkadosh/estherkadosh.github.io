@@ -125,7 +125,7 @@ function rag(stage, data) {
   }
 
   stage.replaceChildren(el("div", { class: "controls" }, pick("Question", data.questions.map((q) => q.q), (v) => { state.q = v; draw(); }),
-    choice("Retrieval", [["mmr", "MMR (first version)"], ["similarity", "Similarity (now)"]], state.mode, (v) => { state.mode = v; draw(); })), out);
+    choice("Retrieval", [["mmr", "MMR"], ["similarity", "Similarity search"]], state.mode, (v) => { state.mode = v; draw(); })), out);
   draw();
 }
 
@@ -134,7 +134,7 @@ function loop(stage, data) {
   const limit = data.numbers.max_rounds;
   const state = { 1: "no", 2: "no" };
   const out = el("div", { class: "stage", "aria-live": "polite" });
-  const words = { yes: "approved", no: "not approved, with notes", bad: "verdict could not be read, so it counts as not approved" };
+  const words = { yes: "approved", no: "sent back with notes", bad: "verdict could not be read, so it counts as a no" };
   const nextStep = (approved, round) => (approved ? "approved" : round >= limit ? "round_limit" : "revise");
 
   function draw() {
@@ -147,7 +147,7 @@ function loop(stage, data) {
       steps.push(el("li", {}, round === 1 ? "Writer, round 1: drafts from the notes." : `Writer, round ${round}: fixes the points in the editor's notes.`));
       steps.push(el("li", {}, `Editor, round ${round}: ${words[state[round]]}. Next step: ${exit}.`));
     }
-    steps.push(el("li", {}, exit === "approved" ? `Page footer: approved by the editor in round ${round}.` : `Page footer: published at the round limit (${limit}) WITHOUT editor approval.`));
+    steps.push(el("li", {}, exit === "approved" ? `Page footer: approved by the editor in round ${round}.` : `Page footer: stopped at the round limit (${limit}).`));
     second.hidden = round < 2;
     out.replaceChildren(el("ol", { class: "steps" }, ...steps));
   }
@@ -251,7 +251,7 @@ function signals(stage, data) {
     const s = tstat(net(state.key));
     out.replaceChildren(stat(`${signed(s.mean)} bp`, "Mean per day"), stat(signed(s.t, 2), "t-statistic"), stat(`${signed(lines[state.key].at(-1))}%`, `Sum of ${days} days`));
     note.textContent = {
-      close_to_close: state.cost ? "The original test, after costs. Each day both sides are opened and closed, which makes four trades." : "The original test, before costs. This is the line that looked like a result.",
+      close_to_close: state.cost ? "After costs. Each day both sides are opened and closed, which makes four trades." : "Before costs. This is the line that looks like a result.",
       overnight: "All of the gain is here. It may include news published after the close, so nobody could have traded it.",
       next_day_open: "The first trade that surely comes after the news. The gain is gone.",
       lag_one_day: "One day later the same portfolio loses.",

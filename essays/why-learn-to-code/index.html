@@ -23,9 +23,9 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=f6cd30b922">
+<link rel="stylesheet" href="/static/css/site.css?v=0a45cd2c45">
 <script src="/static/js/site.js?v=2780bf6938" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Why Learn to Code When AI Can Write It?", "description": "A model can write the function. Someone still has to decide what it should do.", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist, ML & AI Developer & Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}, "inLanguage": "en", "wordCount": 1265, "image": "https://estherkadosh.github.io/static/img/og/essay-why-learn-to-code.png", "mainEntityOfPage": "https://estherkadosh.github.io/essays/why-learn-to-code"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Why Learn to Code When AI Can Write It?", "description": "A model can write the function. Someone still has to decide what it should do.", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist | ML & AI Developer | Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}, "inLanguage": "en", "wordCount": 1254, "image": "https://estherkadosh.github.io/static/img/og/essay-why-learn-to-code.png", "mainEntityOfPage": "https://estherkadosh.github.io/essays/why-learn-to-code"}</script>
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"></div>
@@ -59,7 +59,7 @@
   <div class="paper essay-body">
     <p>In <a href="/projects/markets/news-signals">news-signals</a>, two tables about the same news articles had to become one. Each row had a company, a date, a source and a title, so the code joined them on those four columns. It ran without an error. The output looked exactly like the input, only wider. It also had 378 rows too many.</p>
 <p>The reason was dull. Company filings in that data have no title. When one company made two filings on the same day, both rows had the same four values, and the join matched each of them with both. Two filings became four rows. Nothing turned red.</p>
-<p>I could have asked a model to write that join, and I&rsquo;d probably have got the same one, because it&rsquo;s the obvious join. The syntax was never the hard part. The hard part was knowing that an article is a thing in the world, that it should be counted once, and that some articles have no name.</p>
+<p>A model would probably write the same join, because it&rsquo;s the obvious one. The syntax was never the hard part. The hard part was knowing that an article is a thing in the world, that it should be counted once, and that some articles have no name.</p>
 <p>That&rsquo;s my answer to the question in the title. I think it&rsquo;s worth learning to code so that you can say what a right answer looks like before the code exists, and notice when you didn&rsquo;t get it.</p>
 <h2>Faster at what?</h2>
 <p>The best-known number in this debate comes from a controlled experiment. Developers were asked to build an HTTP server in JavaScript, and one group had GitHub Copilot.</p>
@@ -75,7 +75,7 @@
 <figure class="quote"><blockquote cite="https://doi.org/10.1145/3576915.3623157"><p>“Additionally, participants with access to an AI assistant were more likely to believe they wrote secure code than those without access to the AI assistant.”</p></blockquote><figcaption><a href="https://doi.org/10.1145/3576915.3623157" rel="noopener">Perry et al. · Do Users Write More Insecure Code with AI Assistants? (CCS 2023)</a></figcaption></figure>
 
 <p>The assistant in that study was a 2022 model, and current ones are better. But the finding isn&rsquo;t only about the model. It&rsquo;s about the distance between the code and what its author believes about it. A better model makes fewer mistakes, and it also gives us fewer reasons to look.</p>
-<p>My 378 rows sat in that distance. The table looked finished. Finding them took a question that no error message was going to ask: is this the right total?</p>
+<p>The 378 extra rows sat in that distance. The table looked finished. Finding them took a question that no error message was going to ask: is this the right total?</p>
 <h2>The strongest objection</h2>
 <p>Here is the argument I take most seriously. Every time somebody names a thing that only people can check, the next version checks it. Models already write tests. They will learn to count rows before and after a join. Why spend a year on a skill that is being automated while you study it?</p>
 <p>I accept half of this. I&rsquo;d spend less time on syntax than an older course would. Nobody needs to remember the argument order of a function that a model can look up.</p>
@@ -94,7 +94,7 @@
 <p>Then ask for the code and check it against the receipt. If a line fails, read the code once before you paste the error back. Say out loud which line you suspect. You&rsquo;ll often be wrong at first, and that&rsquo;s the exercise.</p>
 <p>The second line carries most of the weight. If you can&rsquo;t say what has to come out, you don&rsquo;t have a coding problem yet. You have a question that isn&rsquo;t finished, and no model can finish it for you by writing faster.</p>
 <p>It also works in a classroom. One student writes the receipt, another one prompts, and a third quietly adds a single row to the data that breaks the result without raising an error. The first two have to find it using only the receipt. If they can&rsquo;t, the receipt was too vague, and they write a better one. Nobody in that room has to be good at syntax. All of them are learning to program.</p>
-<p>In my project, line two is now an automatic test. If the total is ever anything other than 131,148, it fails before anyone looks at a chart.</p>
+<p>Line two also makes a good automatic test. If the total is ever anything other than 131,148, it fails before anyone looks at a chart.</p>
 <h2>Try this today</h2>
 <p>Take one piece of code that a model wrote for you this week and that you&rsquo;re already using. Write its receipt now, after the fact: what goes in, what must come out, and one ugly case. Then run the ugly case.</p>
 <p>If it passes, you&rsquo;ve earned some of the confidence you already had. If you can&rsquo;t write the second line, you&rsquo;ve found the next thing to learn, and it&rsquo;s a much shorter list than &ldquo;programming&rdquo;.</p>
