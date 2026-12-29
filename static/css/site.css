@@ -147,6 +147,7 @@ thead th { font: 600 .85rem/1.4 var(--sans); color: var(--muted); }
 .prow:hover h2, .prow:hover h3 { color: var(--warm); }
 .prow p { color: var(--muted); margin-top: .25rem; max-width: 62ch; }
 .prow .m { font-size: .88rem; color: var(--faint); }
+.prow.text { grid-template-columns: minmax(0, 1fr); }  /* a row without a painting (/more, home) */
 @media (max-width: 40rem) { .prow { grid-template-columns: 96px minmax(0, 1fr); gap: .9rem; align-items: start; } .prow img { width: 96px; height: 72px; } .prow p { font-size: .96rem; line-height: 1.45; } }
 
 /* 10- An article and an essay (V5 2.4, 2.5): one column of 720 px, closed sections, Try it yourself */
@@ -169,7 +170,7 @@ thead th { font: 600 .85rem/1.4 var(--sans); color: var(--muted); }
 .col details > summary { cursor: pointer; padding: .95rem 0; font-weight: 600; min-height: 48px; }
 .col details > div { padding: 0 0 1.2rem; }
 .col details > div > :first-child { margin-top: 0; }
-.qa > summary h2 { display: inline; font: inherit; margin: 0; }
+.qa > summary h2, .art-more > summary h2 { display: inline; font: inherit; margin: 0; }
 .tryit { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 1.1rem; align-items: center; margin-top: 2rem; padding: .8rem; border: 1px solid var(--border);
   border-radius: 12px; background: var(--surface); color: inherit; text-decoration: none; }
 .tryit .pic-still { height: 84px; border-radius: 8px; }
