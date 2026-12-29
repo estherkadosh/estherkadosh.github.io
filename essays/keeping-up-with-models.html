@@ -23,8 +23,8 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=0a45cd2c45">
-<script src="/static/js/site.js?v=2780bf6938" defer></script>
+<link rel="stylesheet" href="/static/css/site.css?v=b9928ea056">
+<script src="/static/js/site.js?v=d156533a84" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "You Don’t Have to Keep Up With Every New Model", "description": "Pick one thing you care about, make a little progress, and leave yourself a way back in.", "author": {"@type": "Person", "name": "Esther Kadosh", "jobTitle": "Data Scientist | ML & AI Developer | Instructor", "url": "https://estherkadosh.github.io/", "email": "mailto:esther.kadosh@mail.huji.ac.il", "sameAs": ["https://github.com/estherkadosh", "https://www.linkedin.com/in/esther-kadosh-942377199"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The Hebrew University of Jerusalem"}}, "inLanguage": "en", "wordCount": 1152, "image": "https://estherkadosh.github.io/static/img/og/essay-keeping-up-with-models.png", "mainEntityOfPage": "https://estherkadosh.github.io/essays/keeping-up-with-models"}</script>
 </head>
 <body>
@@ -46,10 +46,11 @@
   <header class="page-head">
     <div class="head-text">
       <p class="kicker"><a href="/essays">Essays</a> · Motivation</p>
-      <h1>You Don’t Have to Keep Up With Every New Model</h1>
-      <p class="lede">Pick one thing you care about, make a little progress, and leave yourself a way back in.</p>
+      <h1 id="b-aa8cde">You Don’t Have to Keep Up With Every New Model</h1>
+      <p id="b-ba2e3b" class="lede">Pick one thing you care about, make a little progress, and leave yourself a way back in.</p>
       <p class="byline">By Esther Kadosh · 5 min read</p>
 
+      <div class="listen" hidden data-slug="keeping-up-with-models" data-engine="mp3" data-src="/static/audio/keeping-up-with-models.mp3?v=cbeee40d3a71758e" data-js="/static/js/listen.js?v=77cd909fa4"><button type="button" class="btn secondary" data-listen aria-expanded="false">Listen · 7 min</button></div>
     </div>
     <figure class="painting tone-murnau head-art"><div class="frame"><img src="/static/img/art/murnau-full-720.webp" srcset="/static/img/art/murnau-full-400.webp 400w, /static/img/art/murnau-full-720.webp 720w, /static/img/art/murnau-full-843.webp 843w" sizes="(min-width: 900px) 380px, 80vw"
  width="843" height="650" alt="Yellow and blue houses stand along a dark slope beside a hill of yellow and orange brushstrokes." fetchpriority="high" decoding="async"></div>
@@ -57,48 +58,48 @@
 
   </header>
   <div class="paper essay-body">
-    <p>Every to-do list has two kinds of lines. Some have a date, and they take up part of a real day. The others just sit there, and nothing bad happens to them.</p>
-<p>That second kind is the right place for a new model. An announcement is not a task. It has no date, nobody assigned it to you, and it doesn&rsquo;t belong on your calendar until you put it there for a reason of your own.</p>
-<p>So this is the claim. You don&rsquo;t need to follow the releases. You need one question you care about, and a small test that tells you in an hour whether a release changes the answer.</p>
-<h2>Nobody is keeping up</h2>
-<p>Start with the arithmetic.</p>
-<figure class="quote"><blockquote cite="https://hai.stanford.edu/ai-index/2025-ai-index-report/research-and-development"><p>“In 2023, a total of 149 foundation models were released, more than double the amount released in 2022.”</p></blockquote><figcaption><a href="https://hai.stanford.edu/ai-index/2025-ai-index-report/research-and-development" rel="noopener">Stanford HAI · AI Index Report 2025, Research and Development</a></figcaption></figure>
+    <p id="b-c10673">Every to-do list has two kinds of lines. Some have a date, and they take up part of a real day. The others just sit there, and nothing bad happens to them.</p>
+<p id="b-1ee736">That second kind is the right place for a new model. An announcement is not a task. It has no date, nobody assigned it to you, and it doesn&rsquo;t belong on your calendar until you put it there for a reason of your own.</p>
+<p id="b-247251">So this is the claim. You don&rsquo;t need to follow the releases. You need one question you care about, and a small test that tells you in an hour whether a release changes the answer.</p>
+<h2 id="b-29cb85">Nobody is keeping up</h2>
+<p id="b-a0ca21">Start with the arithmetic.</p>
+<figure id="b-658d15" class="quote"><blockquote cite="https://hai.stanford.edu/ai-index/2025-ai-index-report/research-and-development"><p>“In 2023, a total of 149 foundation models were released, more than double the amount released in 2022.”</p></blockquote><figcaption><a href="https://hai.stanford.edu/ai-index/2025-ai-index-report/research-and-development" rel="noopener">Stanford HAI · AI Index Report 2025, Research and Development</a></figcaption></figure>
 
-<p>That&rsquo;s almost three a week, for a whole year, and the count covers only one kind of model. It&rsquo;s a number about releases. It doesn&rsquo;t say how many of them mattered to anyone&rsquo;s project. If you gave each one a single evening, two evenings in every five would be gone, and you&rsquo;d finish the year with no project at all.</p>
-<p>When I read that, the feeling of being behind changes shape. It isn&rsquo;t a gap that a more disciplined person would have closed. I suspect that the people who seem to keep up follow a few things closely and are comfortable not knowing the rest. They just don&rsquo;t mention the second part.</p>
-<h2>What makes a day feel good</h2>
-<p>Teresa Amabile and her colleagues read work diaries to find out what makes a good day at work. She expected it to be recognition, or pleasant contact with colleagues. In an interview she described what they found instead.</p>
-<figure class="quote"><blockquote cite="https://www.mindtools.com/a2s3f5g/the-progress-principle/"><p>“Simply having some kind of step forward in work that the person cared about”</p></blockquote><figcaption><a href="https://www.mindtools.com/a2s3f5g/the-progress-principle/" rel="noopener">Teresa Amabile · The Progress Principle (MindTools interview)</a></figcaption></figure>
+<p id="b-d3072c">That&rsquo;s almost three a week, for a whole year, and the count covers only one kind of model. It&rsquo;s a number about releases. It doesn&rsquo;t say how many of them mattered to anyone&rsquo;s project. If you gave each one a single evening, two evenings in every five would be gone, and you&rsquo;d finish the year with no project at all.</p>
+<p id="b-c65d56">When I read that, the feeling of being behind changes shape. It isn&rsquo;t a gap that a more disciplined person would have closed. I suspect that the people who seem to keep up follow a few things closely and are comfortable not knowing the rest. They just don&rsquo;t mention the second part.</p>
+<h2 id="b-02f8a6">What makes a day feel good</h2>
+<p id="b-a937bd">Teresa Amabile and her colleagues read work diaries to find out what makes a good day at work. She expected it to be recognition, or pleasant contact with colleagues. In an interview she described what they found instead.</p>
+<figure id="b-1a208f" class="quote"><blockquote cite="https://www.mindtools.com/a2s3f5g/the-progress-principle/"><p>“Simply having some kind of step forward in work that the person cared about”</p></blockquote><figcaption><a href="https://www.mindtools.com/a2s3f5g/the-progress-principle/" rel="noopener">Teresa Amabile · The Progress Principle (MindTools interview)</a></figcaption></figure>
 
-<p>Even a very small step counted. She wasn&rsquo;t studying AI, and a small step won&rsquo;t fix an impossible workload. But look at the last words. It has to be work that the person cared about. Reading about a new model is a step forward in somebody else&rsquo;s work. If your document search keeps returning the wrong page, one check that explains why is a step in yours.</p>
-<h2>Missing a day is allowed</h2>
-<p>The other thing that wears people down is the streak. I skipped a week, so I&rsquo;ve lost it, so why go back?</p>
-<p>Researchers asked people to choose one thing to eat, drink or do every day at the same moment, for example after breakfast. They followed them for twelve weeks to see how it became automatic.</p>
-<figure class="quote"><blockquote cite="https://doi.org/10.1002/ejsp.674"><p>“Missing one opportunity to perform the behaviour did not materially affect the habit formation process.”</p></blockquote><figcaption><a href="https://doi.org/10.1002/ejsp.674" rel="noopener">Lally et al. · How Are Habits Formed (Eur. J. Social Psychology, 2010)</a></figcaption></figure>
+<p id="b-efebdc">Even a very small step counted. She wasn&rsquo;t studying AI, and a small step won&rsquo;t fix an impossible workload. But look at the last words. It has to be work that the person cared about. Reading about a new model is a step forward in somebody else&rsquo;s work. If your document search keeps returning the wrong page, one check that explains why is a step in yours.</p>
+<h2 id="b-cb0a23">Missing a day is allowed</h2>
+<p id="b-67d4e8">The other thing that wears people down is the streak. I skipped a week, so I&rsquo;ve lost it, so why go back?</p>
+<p id="b-e63361">Researchers asked people to choose one thing to eat, drink or do every day at the same moment, for example after breakfast. They followed them for twelve weeks to see how it became automatic.</p>
+<figure id="b-3e923a" class="quote"><blockquote cite="https://doi.org/10.1002/ejsp.674"><p>“Missing one opportunity to perform the behaviour did not materially affect the habit formation process.”</p></blockquote><figcaption><a href="https://doi.org/10.1002/ejsp.674" rel="noopener">Lally et al. · How Are Habits Formed (Eur. J. Social Psychology, 2010)</a></figcaption></figure>
 
-<p>The study was about eating, drinking and exercise, and about single misses, not about a month away from a programming course. I wouldn&rsquo;t stretch it further than that. I do find it a relief. What you need isn&rsquo;t a perfect record. It&rsquo;s an easy way back in.</p>
-<p>The same goes for following a field. After a month away, you don&rsquo;t need to read what you missed, in order, to earn the right to return. Run your test on whatever is newest. The months in between have already been reviewed by the only judge you trust, which is your own short list of questions.</p>
-<h2>The strongest objection</h2>
-<p>All of this is easy to say once you have a job. For somebody who is looking for one, falling behind has a price. Interviewers ask about the latest tools, and &ldquo;I chose not to follow&rdquo; is a risky answer.</p>
-<p>That&rsquo;s true, and I don&rsquo;t want to wave it away. But look at what the question is usually for. An interviewer who asks about a new model wants to know whether you can judge one. <em>I read that it&rsquo;s impressive</em> is a weak answer, even when it&rsquo;s up to date. <em>I ran it on my ten queries, it scored the same as the old one, so I didn&rsquo;t switch</em> is a strong answer. It stays strong even if the model is three months old.</p>
-<p>So the way to keep up is to stop reading and build something to measure with. <a href="/projects/search/llm-rerank-eval">llm-rerank-eval</a> is one example: ten search queries, with the right answers marked by hand. The name of the model is one setting. When something new comes out, change that setting, run the same ten queries and read one table. You don&rsquo;t need to have followed the news since spring. You need to have kept the ten queries.</p>
-<p>A small private test has a second advantage that is easy to miss. Public benchmarks become famous, and a famous test starts to measure how well a model was prepared for it. Your ten queries were never published, so nobody prepared for them. They&rsquo;re a poor benchmark for the world and an excellent one for you, which is the only audience the decision has.</p>
-<p>The test also changes what you read. Once you have it, an announcement turns into a question you can answer: worth an hour on my ten queries, or not? Most aren&rsquo;t. The few that are get a real result instead of an impression, and an impression is exactly what a long list of releases leaves behind.</p>
-<h2>Give it a question, then a date</h2>
-<p>This is the rule I&rsquo;d suggest. It comes from the calendar.</p>
-<p>When a release catches your eye, don&rsquo;t open the announcement yet. Write one line: <em>this would matter to me if…</em> For example, <em>if it could read the scanned invoices that my current tool gets wrong.</em> Then one of three things happens.</p>
+<p id="b-0a889c">The study was about eating, drinking and exercise, and about single misses, not about a month away from a programming course. I wouldn&rsquo;t stretch it further than that. I do find it a relief. What you need isn&rsquo;t a perfect record. It&rsquo;s an easy way back in.</p>
+<p id="b-b51884">The same goes for following a field. After a month away, you don&rsquo;t need to read what you missed, in order, to earn the right to return. Run your test on whatever is newest. The months in between have already been reviewed by the only judge you trust, which is your own short list of questions.</p>
+<h2 id="b-3a08f5">The strongest objection</h2>
+<p id="b-20ed27">All of this is easy to say once you have a job. For somebody who is looking for one, falling behind has a price. Interviewers ask about the latest tools, and &ldquo;I chose not to follow&rdquo; is a risky answer.</p>
+<p id="b-5657a6">That&rsquo;s true, and I don&rsquo;t want to wave it away. But look at what the question is usually for. An interviewer who asks about a new model wants to know whether you can judge one. <em>I read that it&rsquo;s impressive</em> is a weak answer, even when it&rsquo;s up to date. <em>I ran it on my ten queries, it scored the same as the old one, so I didn&rsquo;t switch</em> is a strong answer. It stays strong even if the model is three months old.</p>
+<p id="b-5d905e">So the way to keep up is to stop reading and build something to measure with. <a href="/projects/search/llm-rerank-eval">llm-rerank-eval</a> is one example: ten search queries, with the right answers marked by hand. The name of the model is one setting. When something new comes out, change that setting, run the same ten queries and read one table. You don&rsquo;t need to have followed the news since spring. You need to have kept the ten queries.</p>
+<p id="b-021c96">A small private test has a second advantage that is easy to miss. Public benchmarks become famous, and a famous test starts to measure how well a model was prepared for it. Your ten queries were never published, so nobody prepared for them. They&rsquo;re a poor benchmark for the world and an excellent one for you, which is the only audience the decision has.</p>
+<p id="b-4f6ffa">The test also changes what you read. Once you have it, an announcement turns into a question you can answer: worth an hour on my ten queries, or not? Most aren&rsquo;t. The few that are get a real result instead of an impression, and an impression is exactly what a long list of releases leaves behind.</p>
+<h2 id="b-07ab5a">Give it a question, then a date</h2>
+<p id="b-a74ab6">This is the rule I&rsquo;d suggest. It comes from the calendar.</p>
+<p id="b-b4fec3">When a release catches your eye, don&rsquo;t open the announcement yet. Write one line: <em>this would matter to me if…</em> For example, <em>if it could read the scanned invoices that my current tool gets wrong.</em> Then one of three things happens.</p>
 <ul>
-<li><strong>You can&rsquo;t finish the sentence.</strong> Let it go. This will be most of them, and it costs you ten seconds.</li>
-<li><strong>You can finish it, but not now.</strong> Put the sentence in a list, without a date. If it&rsquo;s a good question, it will still be good in March, and by then there&rsquo;ll be a better model to ask.</li>
-<li><strong>You can finish it, and you have the test ready.</strong> Now it gets a date. One hour, one question, one result, written down.</li>
+<li id="b-779356"><strong>You can&rsquo;t finish the sentence.</strong> Let it go. This will be most of them, and it costs you ten seconds.</li>
+<li id="b-12d704"><strong>You can finish it, but not now.</strong> Put the sentence in a list, without a date. If it&rsquo;s a good question, it will still be good in March, and by then there&rsquo;ll be a better model to ask.</li>
+<li id="b-ea7df3"><strong>You can finish it, and you have the test ready.</strong> Now it gets a date. One hour, one question, one result, written down.</li>
 </ul>
-<p>Once a month, read the list without dates. Some lines will have answered themselves. Some will look silly. If the same question comes back in three different forms, that&rsquo;s your next project, and you found it without reading a single comparison chart.</p>
-<p>A teacher can do this with a class. Collect the week&rsquo;s announcements and ask each student to finish the sentence for one of them. The discussion that follows is about what people are trying to do, and that is a better conversation than which model is winning.</p>
-<h2>Try this today</h2>
-<p>Choose the size that fits your day.</p>
-<p>If you have an hour, write five questions that you&rsquo;d ask any new tool in your field, with the answers you&rsquo;d accept. That&rsquo;s your test, and it will outlive every model you run it on.</p>
-<p>If you have ten minutes, write down the one thing you want to check next time, so that you know where to start.</p>
-<p>And if you&rsquo;re tired, close the computer. You don&rsquo;t owe tomorrow two days&rsquo; work. The list will wait, and it doesn&rsquo;t have a date on it.</p>
+<p id="b-b93a1d">Once a month, read the list without dates. Some lines will have answered themselves. Some will look silly. If the same question comes back in three different forms, that&rsquo;s your next project, and you found it without reading a single comparison chart.</p>
+<p id="b-fb2e01">A teacher can do this with a class. Collect the week&rsquo;s announcements and ask each student to finish the sentence for one of them. The discussion that follows is about what people are trying to do, and that is a better conversation than which model is winning.</p>
+<h2 id="b-b7f36f">Try this today</h2>
+<p id="b-4a3c8a">Choose the size that fits your day.</p>
+<p id="b-b3b30a">If you have an hour, write five questions that you&rsquo;d ask any new tool in your field, with the answers you&rsquo;d accept. That&rsquo;s your test, and it will outlive every model you run it on.</p>
+<p id="b-f0dd43">If you have ten minutes, write down the one thing you want to check next time, so that you know where to start.</p>
+<p id="b-928cd0">And if you&rsquo;re tired, close the computer. You don&rsquo;t owe tomorrow two days&rsquo; work. The list will wait, and it doesn&rsquo;t have a date on it.</p>
     <section class="refs" aria-labelledby="sources"><h2 id="sources">Sources</h2>
       <ol><li><a href="https://hai.stanford.edu/ai-index/2025-ai-index-report/research-and-development" rel="noopener">Stanford HAI · AI Index Report 2025, Research and Development <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://www.mindtools.com/a2s3f5g/the-progress-principle/" rel="noopener">Teresa Amabile · The Progress Principle (MindTools interview) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li><li><a href="https://doi.org/10.1002/ejsp.674" rel="noopener">Lally et al. · How Are Habits Formed (Eur. J. Social Psychology, 2010) <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></li></ol>
     </section>

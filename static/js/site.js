@@ -44,3 +44,23 @@ if (!calm) {
     });
   }
 }
+
+// 4- Listen: the button shows only where a voice can play; the player loads on the first press
+const listen = document.querySelector(".listen[hidden]");
+if (listen) {
+  const mp3 = listen.dataset.engine === "mp3" && document.createElement("audio").canPlayType("audio/mpeg");
+  if (mp3 || "speechSynthesis" in window) {
+    listen.hidden = false;
+    listen.querySelector("[data-listen]").addEventListener("click", () => {
+      if (mp3) {
+        window.listenAudio = new Audio();
+        window.listenAudio.preload = "none";
+        window.listenAudio.src = listen.dataset.src;
+        window.listenAudio.play().catch(() => {}); // inside the press, so phones allow it
+      }
+      const s = document.createElement("script");
+      s.src = listen.dataset.js;
+      document.head.append(s);
+    }, { once: true });
+  }
+}

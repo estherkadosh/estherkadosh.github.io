@@ -460,6 +460,24 @@ details summary { cursor: pointer; }
 .item .src { display: flex; gap: var(--s4); flex-wrap: wrap; }
 .notice { color: var(--muted); }
 
+/* 16b- Listen: buttons under the byline, the player, the mini bar, the block being read */
+.listen { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
+.listen .btn, .player .btn, .mini .btn { min-height: 44px; padding: 0 var(--s4); font-size: var(--t-14); }
+.player { margin-top: var(--s4); padding: var(--s4); border: 1px solid var(--border-strong); border-radius: var(--radius-s); background: var(--surface); }
+.pl-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.pl-row input[type="range"] { flex: 1 1 10rem; min-width: 8rem; accent-color: var(--warm); min-height: 44px; }
+.pl-time { font: 500 var(--t-14) var(--mono); color: var(--muted); min-width: 6.5rem; }
+.pl-speed { font-size: var(--t-14); color: var(--muted); display: inline-flex; align-items: center; gap: var(--s2); }
+.pl-speed select { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-s); min-height: 44px; padding: 0 var(--s2); }
+.pl-note { margin-top: var(--s2); font-size: var(--t-13); color: var(--faint); }
+.mini { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s4);
+  background: var(--surface); border-top: 1px solid var(--border-strong); }
+.mini[hidden], .player[hidden] { display: none; }
+.mini-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-14); }
+body.has-mini { padding-bottom: 64px; }
+.reading { background: color-mix(in srgb, var(--warm) 14%, transparent); border-radius: 6px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--warm) 14%, transparent); }
+@media (max-width: 36rem) { .mini .pl-time { display: none; } }
+
 /* 17- Footer robots: decoration, never over content */
 .robots { position: relative; height: 54px; overflow: hidden; container-type: inline-size; pointer-events: none; }
 .robot { position: absolute; bottom: 6px; left: 0; overflow: visible; }
@@ -494,7 +512,7 @@ details summary { cursor: pointer; }
 
 /* 19- Print */
 @media print {
-  .backdrop, .top nav, .robots, .sim, .actions { display: none !important; }
+  .backdrop, .top nav, .robots, .sim, .actions, .listen, .player, .mini { display: none !important; }
   body { background: #fff; color: #000; }
   .paper, .exhibit, .essay-card { background: none; box-shadow: none; border-color: #ccc; }
 }
