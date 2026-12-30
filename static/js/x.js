@@ -74,6 +74,14 @@ const core = {
     const i = ns.findIndex((n) => { const c = core.tickets(q, n); return c.b === Math.min(c.r, 5); });
     return i < 0 ? ns.length - 1 : i;
   },
+  allFull(qs, ns = [5, 10, 15]) {  // V6 fixes 1.1: the same, for every test message at once
+    const i = ns.findIndex((n) => qs.every((q) => { const c = core.tickets(q, n); return c.b === Math.min(c.r, 5); }));
+    return i < 0 ? null : ns[i];
+  },
+  // V6 fixes 1.3: a right guess is called right; a wrong one names both
+  guessLine: (guess, answer) => (guess === answer
+    ? `Right: ${/^[A-Z][a-z]/.test(answer) ? answer[0].toLowerCase() + answer.slice(1) : answer}.`
+    : `You guessed “${guess}”. It was “${answer}”.`),
   nextPass: (R) => 1 / (R + 2),
   compare: (a, b) => (a > b + 1e-12 ? 0 : a < b - 1e-12 ? 2 : 1),  // more, the same, less
   kept: (before, after) => { const r = after / before; return r >= 0.75 ? 0 : r >= 0.25 ? 1 : 2; },  // stays, halves, is gone
@@ -171,7 +179,7 @@ function guess(watch) {
     const right = buttons[out.right], line = $("[data-catch-line]");
     right.classList.add("right");
     right.append(H("span", { "aria-hidden": "true" }, " ✓"), H("span", { class: "sr" }, " (the answer)"));
-    $("[data-verdict]").textContent = `You guessed “${labels[i]}”. It was “${labels[out.right]}”.`;
+    $("[data-verdict]").textContent = core.guessLine(labels[i], labels[out.right]);
     const own = page.dataset.first || $("[data-say]").textContent;  // no catch in the file: the page's own result sentence
     line.textContent = page.dataset.catch ? core.fill(page.dataset.catch, out.values || {}) : own;
     if (!page.dataset.catch && !page.dataset.first) $("[data-say]").hidden = true;  // said once, in the catch
@@ -262,13 +270,16 @@ async function floor() {
     for (let i = 0; i < 100; i++) { a += walk(w, amber, r).some((s) => pits.has(s)); b += walk(w, blue, r).some((s) => pits.has(s)); }
     const ea = Math.round(100 * pitChance(w, amber)), eb = Math.round(100 * pitChance(w, blue));
     say(slip === 0 ? "On a dry floor nobody slides. Both take the same shortcut, and the wrong idea costs nothing."
-      : `Amber touched a pit in ${a} of 100 walks, blue in ${b}. The exact chances are ${ea}% and ${eb}%. Same floor, same goal: only the idea of the floor is different.`);
+      : `Thinks the floor is dry: ${eb} in 100. Knows the floor: ${ea} in 100. Same floor, same goal: only the idea of the floor is different.`);
+    page.querySelector("[data-sample-a]").textContent = String(a);  // the walks watched: one sample, in the closed section
+    page.querySelector("[data-sample-b]").textContent = String(b);
+    page.querySelector("[data-sample]").hidden = false;
     bars.replaceChildren();
-    for (const [n, v, c] of [["Knows the floor", a, C.a], ["Thinks it is dry", b, C.b]]) {
+    for (const [n, v, c] of [["Knows the floor", ea, C.a], ["Thinks it is dry", eb, C.b]]) {  // the exact chances, as in the catch
       const fill = H("i");
       fill.style.width = `${v}%`; // CSSOM, allowed by the page's policy
       fill.style.background = c;
-      bars.append(H("span", {}, n), H("span", { class: "bar", role: "img", "aria-label": `${v} of 100` }, fill), H("b", {}, String(v)));
+      bars.append(H("span", {}, n), H("span", { class: "bar", role: "img", "aria-label": `${v} in 100` }, fill), H("b", {}, String(v)));
     }
     bars.hidden = slip === 0;
   }
@@ -281,8 +292,9 @@ async function floor() {
     setSlip("0.2");
     await both();
     hundred(4242, true);
-    const { w, amber } = get(slip);
-    return { right: core.nearest(nums(), 100 * pitChance(w, blue)), values: { amber: Math.round(100 * pitChance(w, amber)) } };
+    const { w, amber } = get(slip), eb = Math.round(100 * pitChance(w, blue));
+    $("[data-say]").hidden = true;  // the catch says the two chances; the line returns with the next setting
+    return { right: core.nearest(nums(), eb), values: { amber: Math.round(100 * pitChance(w, amber)), blue: eb } };
   });
 }
 
@@ -496,7 +508,7 @@ async function unseen() {
   guess(async () => {  // the model reads 5, then more, until every right ticket is in its five
     const ns = nums(), right = core.firstFull(d.queries[q], ns);
     for (let k = 0; k <= right; k++) { n = ns[k]; setN(String(n)); draw(); if (k < right) await wait(1300); }
-    return { right };
+    return { right, values: { all: core.allFull(d.queries, ns) } };
   });
 }
 

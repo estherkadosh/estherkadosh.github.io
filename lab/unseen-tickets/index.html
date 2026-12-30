@@ -23,9 +23,9 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=7346d22c62">
+<link rel="stylesheet" href="/static/css/site.css?v=d2f4e6b46e">
 <script src="/static/js/site.js?v=569c27e2a7" defer></script>
-<script src="/static/js/x.js?v=bac8eb1725" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://www.estherkadosh.com/lab/unseen-tickets", "url": "https://www.estherkadosh.com/lab/unseen-tickets", "name": "What the model never saw", "inLanguage": "en", "author": {"@id": "https://www.estherkadosh.com/#esther"}, "isPartOf": {"@id": "https://www.estherkadosh.com/#website"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.estherkadosh.com/"}, {"@type": "ListItem", "position": 2, "name": "Lab", "item": "https://www.estherkadosh.com/lab"}, {"@type": "ListItem", "position": 3, "name": "What the model never saw", "item": "https://www.estherkadosh.com/lab/unseen-tickets"}]}]}</script>
+<script src="/static/js/x.js?v=398e8afd82" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://www.estherkadosh.com/lab/unseen-tickets", "url": "https://www.estherkadosh.com/lab/unseen-tickets", "name": "What the model never saw", "inLanguage": "en", "author": {"@id": "https://www.estherkadosh.com/#esther"}, "isPartOf": {"@id": "https://www.estherkadosh.com/#website"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.estherkadosh.com/"}, {"@type": "ListItem", "position": 2, "name": "Lab", "item": "https://www.estherkadosh.com/lab"}, {"@type": "ListItem", "position": 3, "name": "What the model never saw", "item": "https://www.estherkadosh.com/lab/unseen-tickets"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,14 +40,14 @@
   </ul></nav>
 </div></header>
 <main id="main" tabindex="-1">
-<article class="wrap xp" data-x="unseen-tickets" data-src="/demos/llm-rerank-eval.json" data-failed="The data did not load. Reload the page to try again." data-catch="A model cannot rank what it never saw." data-first="">
+<article class="wrap xp" data-x="unseen-tickets" data-src="/demos/llm-rerank-eval.json" data-failed="The data did not load. Reload the page to try again." data-catch="A model cannot rank what it never saw. Over all ten test messages, it takes {all}." data-first="">
   <a class="back" href="/lab">All experiments</a>
   <h1>What the model never saw</h1>
   <p class="x-see">A keyword search ranks 21 old tickets for a customer's message, and a language model reads the top of the list and picks five.</p>
-  <noscript><p class="x-noscript">How many messages must the model read before every right one reaches the top five? The answer: “10”. A model cannot rank what it never saw. The experiment itself runs in your browser and needs JavaScript.</p></noscript>
+  <noscript><p class="x-noscript">For this one message, how many tickets must the model read before every right one reaches the top five? The answer: “10”. A model cannot rank what it never saw. Over all ten test messages, it takes 15. The experiment itself runs in your browser and needs JavaScript.</p></noscript>
   <div class="x-grid">
     <div class="x-guess" role="group" aria-labelledby="x-ask">
-      <h2 id="x-ask"><span>Your guess:</span> How many messages must the model read before every right one reaches the top five?</h2>
+      <h2 id="x-ask"><span>Your guess:</span> For this one message, how many tickets must the model read before every right one reaches the top five?</h2>
       <div class="x-seg" data-n="3" data-guesses><button type="button" data-guess="0" aria-pressed="false">5</button><button type="button" data-guess="1" aria-pressed="false">10</button><button type="button" data-guess="2" aria-pressed="false">15</button></div>
     </div>
     <div class="x-pic"><p class="x-key x-wrote"><span data-wrote>The customer wrote: “My order is late”.</span><span>The right tickets have an <b class="a">amber frame</b>.</span></p><div class="x-tickets" data-tickets></div></div>

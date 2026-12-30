@@ -62,6 +62,11 @@ const core = {
     return line[end] / line[win.start];
   },
   yearCoins(coins, ratio) { return Math.round(coins * (ratio - 1)); },
+  // V6 fixes 1.4: the result of round 5; the average is named once when it was the pick
+  yearSay(pick, all, mine, avg, d) {
+    const p = (x) => `${x >= 0 ? "+" : "−"}${Math.abs(100 * x).toFixed(1)}%`, c = `${d >= 0 ? "+" : "−"}${Math.abs(d).toLocaleString("en-US")} coins.`;
+    return pick ? `Your pick, ${pick}: ${p(mine)}. All ${all}: ${p(avg)}. ${c}` : `All ${all}: ${p(mine)} in the year. ${c}`;
+  },
 };
 if (typeof module !== "undefined") module.exports = core;
 if (typeof document === "undefined") return;
@@ -363,7 +368,7 @@ function year(i) {
     const ratio = core.yearRatio(win, k), d = core.yearCoins(coins, ratio), avg = core.yearRatio(win, lines.length) - 1;
     earn(d);
     draw(k);
-    say(fb, `${k < lines.length ? name(win.t[k]) : `All ${all}`}: ${pct(ratio - 1)} in the year. All ${all}: ${pct(avg)}. ${signed(d)} coins.`);
+    say(fb, core.yearSay(k < lines.length ? win.t[k] : null, all, ratio - 1, avg, d));
     fb.append(facts([`${win.t.map((t, j) => `${LETTERS[j]}: ${name(t)}`).join(" · ")}. The year ran from ${day(win.from)} to ${day(win.to)}.`]));
     catchLine(i, fb);
   };

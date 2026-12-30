@@ -23,9 +23,9 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=7346d22c62">
+<link rel="stylesheet" href="/static/css/site.css?v=d2f4e6b46e">
 <script src="/static/js/site.js?v=569c27e2a7" defer></script>
-<script src="/static/js/lab.js?v=399f01b26d" defer></script><script src="/static/js/x.js?v=bac8eb1725" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://www.estherkadosh.com/lab/slippery-floor", "url": "https://www.estherkadosh.com/lab/slippery-floor", "name": "Two agents cross a slippery floor", "inLanguage": "en", "author": {"@id": "https://www.estherkadosh.com/#esther"}, "isPartOf": {"@id": "https://www.estherkadosh.com/#website"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.estherkadosh.com/"}, {"@type": "ListItem", "position": 2, "name": "Lab", "item": "https://www.estherkadosh.com/lab"}, {"@type": "ListItem", "position": 3, "name": "Two agents cross a slippery floor", "item": "https://www.estherkadosh.com/lab/slippery-floor"}]}]}</script>
+<script src="/static/js/lab.js?v=399f01b26d" defer></script><script src="/static/js/x.js?v=398e8afd82" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://www.estherkadosh.com/lab/slippery-floor", "url": "https://www.estherkadosh.com/lab/slippery-floor", "name": "Two agents cross a slippery floor", "inLanguage": "en", "author": {"@id": "https://www.estherkadosh.com/#esther"}, "isPartOf": {"@id": "https://www.estherkadosh.com/#website"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.estherkadosh.com/"}, {"@type": "ListItem", "position": 2, "name": "Lab", "item": "https://www.estherkadosh.com/lab"}, {"@type": "ListItem", "position": 3, "name": "Two agents cross a slippery floor", "item": "https://www.estherkadosh.com/lab/slippery-floor"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,11 +40,11 @@
   </ul></nav>
 </div></header>
 <main id="main" tabindex="-1">
-<article class="wrap xp" data-x="slippery-floor" data-src="/demos/decision-lab.json" data-failed="The data did not load. Reload the page to try again." data-catch="The agent that knows the floor: {amber} in 100. A wrong picture of the world is the expensive part." data-first="">
+<article class="wrap xp" data-x="slippery-floor" data-src="/demos/decision-lab.json" data-failed="The data did not load. Reload the page to try again." data-catch="Thinks the floor is dry: {blue} in 100. Knows the floor: {amber} in 100. A wrong picture of the world is the expensive part." data-first="">
   <a class="back" href="/lab">All experiments</a>
   <h1>Two agents cross a slippery floor</h1>
   <p class="x-see">On a floor where 2 steps in 10 slide sideways, the <b class="a">amber</b> agent knows it and the <b class="b">blue</b> one thinks it is dry.</p>
-  <noscript><p class="x-noscript">100 walks. How often does the agent who thinks the floor is dry step on a pit? The answer: “About 50”. The agent that knows the floor: 14 in 100. A wrong picture of the world is the expensive part. The experiment itself runs in your browser and needs JavaScript.</p></noscript>
+  <noscript><p class="x-noscript">100 walks. How often does the agent who thinks the floor is dry step on a pit? The answer: “About 50”. Thinks the floor is dry: 51 in 100. Knows the floor: 14 in 100. A wrong picture of the world is the expensive part. The experiment itself runs in your browser and needs JavaScript.</p></noscript>
   <div class="x-grid">
     <div class="x-guess" role="group" aria-labelledby="x-ask">
       <h2 id="x-ask"><span>Your guess:</span> 100 walks. How often does the agent who thinks the floor is dry step on a pit?</h2>
@@ -68,7 +68,7 @@
   <div class="stage"><noscript><p>The experiment needs JavaScript. The results on the page do not.</p></noscript></div>
 </section>
 </div>
-<h3>The technical words</h3><p class="x-words">Both agents plan with value iteration. The amber one uses the true slip rate, the blue one uses zero. A pit costs 100 points, and the agent walks on. At 30% the amber agent leans on the wall first, so that a slip carries it up, away from the pits.</p>  </div></details>
+<h3>The technical words</h3><p class="x-words">Both agents plan with value iteration. The amber one uses the true slip rate, the blue one uses zero. A pit costs 100 points, and the agent walks on. At 30% the amber agent leans on the wall first, so that a slip carries it up, away from the pits.<span data-sample hidden> The 100 walks you watched are one sample: amber <span data-sample-a></span>, blue <span data-sample-b></span>.</span></p>  </div></details>
   <p class="x-next"><a href="/projects/agents/decision-lab">Read the article: What does a wrong model cost an agent?</a><a href="/lab/spreading-mistakes">Next experiment: When mistakes spread</a></p>
 </article>
 </main>
