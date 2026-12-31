@@ -2,7 +2,7 @@
 
 Data Scientist | ML & AI Developer | Instructor
 
-Questions about AI and markets, each one answered with an experiment you can run yourself.
+Seven projects by Esther Kadosh in financial markets, language and search, and AI agents. Each one is explained in plain words, with its results and its code.
 
 ## Projects
 
