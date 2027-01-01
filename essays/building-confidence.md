@@ -94,7 +94,7 @@ The number may be higher than you hoped. It’s still the first one in the serie
 2. [Deslauriers et al. · Actual Learning Versus Feeling of Learning (PNAS 2019)](https://doi.org/10.1073/pnas.1821936116)
 3. [Roediger & Karpicke · Test-Enhanced Learning (Psychological Science, 2006)](https://doi.org/10.1111/j.1467-9280.2006.01693.x)
 
-Related project: [Does an LLM reranker put the right ticket in the top five?](https://www.estherkadosh.com/projects/search/llm-rerank-eval)
+Related project: [Ticket Search](https://www.estherkadosh.com/projects/search/llm-rerank-eval)
 
 ## Questions
 

@@ -93,7 +93,7 @@ If it passes, you’ve earned some of the confidence you already had. If you can
 2. [Becker et al. · Early-2025 AI and Experienced Open-Source Developers (2025)](https://arxiv.org/abs/2507.09089)
 3. [Perry et al. · Do Users Write More Insecure Code with AI Assistants? (CCS 2023)](https://doi.org/10.1145/3576915.3623157)
 
-Related project: [Does news sentiment predict tomorrow’s returns?](https://www.estherkadosh.com/projects/markets/news-signals)
+Related project: [News Signals](https://www.estherkadosh.com/projects/markets/news-signals)
 
 ## Questions
 

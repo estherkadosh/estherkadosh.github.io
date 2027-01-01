@@ -1,35 +1,82 @@
-# Can a CV search answer only from what the CVs say?
+# CV Search
 
 Address: https://www.estherkadosh.com/projects/search/cv-search-rag
 Published: December 2026
-Topic: Search and retrieval
+Topic: Language and search
 Author: Esther Kadosh
 
-Yes, if the search finds the right passage. Closest match answers 16 of 16 questions correctly. A search built for variety answers 9.
+A tool that answers questions about a pile of CVs. Every answer names its source, and when the CVs do not contain the answer, the tool says so.
 
 **In short.** A CV search answers only from the CVs when the search finds the right passage. The test has 24 questions over five invented one-page CVs. Plain similarity search answers 16 of 16 answerable questions correctly; a search built for variety (MMR) answers 9. Code checks every citation; the gold set shows the mechanism, not a general rate.
 
-## Results
+*Two real replies of the tool. The people are invented.*
+
+## What I built
+
+- A question-and-answer tool over a folder of PDF files, here five invented CVs.
+- A checker in ordinary code that rejects every sentence without a real source.
+- An honest way out: one fixed reply for questions that the CVs cannot answer.
+- An exam of 24 questions with known answers, so that the tool is measured and not just trusted.
+
+## Background
+
+A recruiter who asks “who speaks German?” has to open every CV. A chatbot could answer in a second. But a chatbot can also invent an answer, or give one person’s experience to another, and it sounds just as sure.
+
+The usual cure is called RAG, short for retrieval-augmented generation. First a search finds the passages that fit the question. Then a language model writes the answer from those passages only. It is like an exam with open books: the model may use only the pages on its desk.
+
+So everything depends on the search. If the right page is not on the desk, the best model in the world cannot answer.
+
+## How it works
+
+1. **Cut**The CVs become ten short passages, each marked with its owner, file and page.
+2. **Find**For every question, the search picks the six passages closest to it in meaning.
+3. **Answer**A language model writes a short answer and names a passage for every sentence.
+4. **Check**Code confirms that each source exists and belongs to the right person. An answer that fails twice is thrown out.
+
+## What came out
+
+- **16 of 16** Right answers, when the CVs contain the answer; With a search for the closest match.
+- **7 of 8** Honest refusals, when they do not; The eighth reply was true, but it was not a refusal.
+- **9 of 16** Right answers with a search that prefers variety; It left out the passages that held the answer.
+
+The closest match finds the answer more often
+
+*24 questions over 5 invented CVs, gpt-4o-mini.*
+
+How to read the chart: two kinds of search take the same exam. A longer bar is better.
+
+## What it means
+
+The search decides how good the answer can be. Test the search on its own, and let code, not the model, check the sources.
+
+## Words on this page
+
+- **Language model** A program that has learned from huge amounts of text to read and write. Here gpt-4o-mini, by OpenAI.
+- **RAG** Retrieval-augmented generation: search first, then let a language model answer only from what was found.
+- **Passage** A short piece of a document, here up to 500 characters.
+- **Vector search** Search by meaning instead of by exact words.
+- **MMR** A search setting that avoids passages that look alike. Here it hurt the result.
+- **Hallucination** An answer that a language model made up.
+
+## The full analysis: method, tests, limits and sources
+
+**The question.** Can a CV search answer only from what the CVs say? Yes, if the search finds the right passage. Closest match answers 16 of 16 questions correctly. A search built for variety answers 9.
+
+### Results in numbers
 
 - **16 of 16** Correct answers, similarity search; 16 questions whose answer is in the CVs.
 - **9 of 16** Correct answers, MMR; Same questions. MMR drops the passages that hold the answer.
 - **7 of 8** Correct refusals, similarity search; 8 questions with no answer in the CVs. MMR: 8 of 8.
 
-Similarity search finds the answer more often
-
-*24 questions over 5 invented CVs, gpt-4o-mini.*
-
-## What to remember
+### What to remember
 
 Variety is a cost in retrieval when the answer sits in one document. MMR traded the proving passages for other people's CVs.
 
-## So what
+### So what
 
 - Measure retrieval on its own, before the model, with the proving passages marked in the gold set.
 - Choose variety only when answers are spread over many documents.
 - Check citations in code, not in a prompt. The model should not grade itself.
-
-## Details
 
 ### Why it matters
 

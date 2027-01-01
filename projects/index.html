@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.add("js")</script>
 <title>Projects · Esther Kadosh</title>
-<meta name="description" content="Seven questions, each with a short answer, the evidence and an experiment.">
+<meta name="description" content="Seven projects by Esther Kadosh in financial markets, language and search, and AI agents. Each one is explained in plain words, with its results and its code.">
 <link rel="canonical" href="https://www.estherkadosh.com/projects">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="See the Art in Data">
 <meta property="og:title" content="Projects · Esther Kadosh">
-<meta property="og:description" content="Seven questions, each with a short answer, the evidence and an experiment.">
+<meta property="og:description" content="Seven projects by Esther Kadosh in financial markets, language and search, and AI agents. Each one is explained in plain words, with its results and its code.">
 <meta property="og:url" content="https://www.estherkadosh.com/projects">
 <meta property="og:image" content="https://www.estherkadosh.com/static/img/og/projects.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=09e42d9608">
 <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/site.css?v=2cd1431d1a">
+<link rel="stylesheet" href="/static/css/site.css?v=da0fcec4ae">
 <script src="/static/js/site.js?v=569c27e2a7" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://www.estherkadosh.com/projects", "url": "https://www.estherkadosh.com/projects", "name": "Projects", "inLanguage": "en", "author": {"@id": "https://www.estherkadosh.com/#esther"}, "isPartOf": {"@id": "https://www.estherkadosh.com/#website"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.estherkadosh.com/"}, {"@type": "ListItem", "position": 2, "name": "Projects", "item": "https://www.estherkadosh.com/projects"}]}]}</script>
 </head>
@@ -42,36 +42,81 @@
 <main id="main" tabindex="-1">
 <div class="wrap list">
   <h1>Projects</h1>
-  <p class="lede">Seven questions, each with a short answer, the evidence and an experiment.</p>
-  <section aria-labelledby="g-agents">
-    <h2 class="grp" id="g-agents">Agents and decisions</h2>
-    <a class="prow" href="/projects/agents/decision-lab"><img src="/static/img/art/lozenge-card-800.webp" srcset="/static/img/art/lozenge-card-480.webp 480w, /static/img/art/lozenge-card-800.webp 800w" sizes="168px"
- width="1686" height="1124" alt="A diamond-shaped canvas divided by black lines into pale fields, with a yellow triangle at the top left, a black square and a blue triangle on the right." fetchpriority="high" decoding="async"><div><h3>What does a wrong model cost an agent?</h3><p>When three steps in ten slide sideways, an agent that thinks the floor is dry steps on a pit in 63% of its walks. One that knows better: 6%.</p><p class="m"><time datetime="2026-12">December 2026</time> · Python, value iteration, Q-learning</p></div></a>
-
-    <a class="prow" href="/projects/agents/errorflow-grid"><img src="/static/img/art/big-tree-card-800.webp" srcset="/static/img/art/big-tree-card-480.webp 480w, /static/img/art/big-tree-card-800.webp 800w" sizes="168px"
- width="1686" height="1124" alt="Twisting trees spread over a green garden with a pink-roofed hut. A woman sits in the grass beside a dog." loading="lazy" decoding="async"><div><h3>When does copying turn a few failures into a takeover?</h3><p>10,000 agents copy their neighbours. Up to 83% failing, copying heals the group. Beyond that point, the failures take over.</p><p class="m"><time datetime="2026-12">December 2026</time> · Python, NumPy, cellular automata</p></div></a>
-
-    <a class="prow" href="/projects/agents/news-desk-agents"><img src="/static/img/art/movement-card-800.webp" srcset="/static/img/art/movement-card-480.webp 480w, /static/img/art/movement-card-800.webp 800w" sizes="168px"
- width="1686" height="1124" alt="Bold black, red, yellow and blue shapes with zigzags and arrow marks, packed tightly together." loading="lazy" decoding="async"><div><h3>When should two AI agents stop arguing?</h3><p>Every rejection makes the next approval less likely. The best moment to stop is the price of a person, counted in rounds, minus two.</p><p class="m"><time datetime="2026-12">December 2026</time> · Python, CrewAI, Pydantic</p></div></a>
-
+  <p class="lede">Seven projects in three fields, each explained in plain words.</p>
+  <section class="area-sec" aria-labelledby="g-markets">
+    <h2 id="g-markets">Financial markets</h2>
+    <p>What can news and company calls say about a stock?</p>
+    <div class="proj-row">
+      <a href="/projects/markets/news-signals" tabindex="-1" aria-hidden="true"><img src="/static/img/projects/news-signals-720.webp" srcset="/static/img/projects/news-signals-720.webp 720w, /static/img/projects/news-signals-1440.webp 1440w" sizes="(min-width: 62rem) 320px, (min-width: 40rem) 240px, 92vw" width="720" height="450" alt="Screenshot of the live app: the title News-Driven Equity Signals, the filters, and the first companies of the ranking with their scores." fetchpriority="high" decoding="async"></a>
+      <div>
+<p class="area-label">Selected work</p>        <h3><a href="/projects/markets/news-signals">News Signals</a> <span class="live-tag">Live app</span></h3>
+        <p>A live app that ranks 505 large American companies by the tone of their news, from the best to the worst.</p>
+        <p class="proj-stack">Python, Qwen3-4B, Streamlit</p>
+        <div class="proj-go"><a class="btn" href="https://esther-news-signals.streamlit.app/" target="_blank" rel="noopener">Open the app</a><a href="/projects/markets/news-signals">How it was built</a><a href="/lab/too-late-to-trade">Try the experiment</a><a href="https://github.com/estherkadosh/news-signals-Esther" rel="noopener">Code</a></div>
+      </div>
+    </div>
+    <div class="proj-row">
+      <a href="/projects/markets/earnings-call-filter" tabindex="-1" aria-hidden="true"><img src="/static/img/projects/earnings-call-filter-720.webp" srcset="/static/img/projects/earnings-call-filter-720.webp 720w, /static/img/projects/earnings-call-filter-1440.webp 1440w" sizes="(min-width: 62rem) 320px, (min-width: 40rem) 240px, 92vw" width="720" height="450" alt="Six lines of an invented call. Greetings and a legal warning are crossed out. Two sentences, about closing plants and lower sales, are kept." loading="lazy" decoding="async"></a>
+      <div>
+<p class="area-label">More projects</p>        <h3><a href="/projects/markets/earnings-call-filter">Earnings Call Filter</a></h3>
+        <p>A filter that reads a company’s call with its investors, cuts the empty phrases and keeps the sentences that matter.</p>
+        <p class="proj-stack">Python, scikit-learn, MiniLM</p>
+        <div class="proj-go"><a href="/projects/markets/earnings-call-filter">How it was built</a><a href="/lab/small-talk">Try the experiment</a><a href="https://github.com/estherkadosh/earnings-call-filter" rel="noopener">Code</a></div>
+      </div>
+    </div>
   </section>
-  <section aria-labelledby="g-search">
-    <h2 class="grp" id="g-search">Search and retrieval</h2>
-    <a class="prow" href="/projects/search/cv-search-rag"><img src="/static/img/art/geranium-card-800.webp" srcset="/static/img/art/geranium-card-480.webp 480w, /static/img/art/geranium-card-800.webp 800w" sizes="168px"
- width="1686" height="1124" alt="A potted geranium beside a white and blue jug, against a pale blue and pink background." loading="lazy" decoding="async"><div><h3>Can a CV search answer only from what the CVs say?</h3><p>Yes, if the search finds the right passage. Closest match answers 16 of 16 questions correctly. A search built for variety answers 9.</p><p class="m"><time datetime="2026-12">December 2026</time> · LangChain, Chroma, Pydantic</p></div></a>
-
-    <a class="prow" href="/projects/search/llm-rerank-eval"><img src="/static/img/art/green-center-card-800.webp" srcset="/static/img/art/green-center-card-480.webp 480w, /static/img/art/green-center-card-800.webp 800w" sizes="168px"
- width="1686" height="1124" alt="A green shape sits in the middle of crossing lines and patches of red, blue, ochre and white." loading="lazy" decoding="async"><div><h3>Does an LLM reranker put the right ticket in the top five?</h3><p>Yes, if the model may read enough. With 15 tickets to read, all the right ones reach the top five. Keyword search alone brings 78%.</p><p class="m"><time datetime="2026-12">December 2026</time> · Python, BM25, OpenAI API</p></div></a>
-
+  <section class="area-sec" aria-labelledby="g-search">
+    <h2 id="g-search">Language and search</h2>
+    <p>Finding the right answer in a pile of text.</p>
+    <div class="proj-row">
+      <a href="/projects/search/cv-search-rag" tabindex="-1" aria-hidden="true"><img src="/static/img/projects/cv-search-rag-720.webp" srcset="/static/img/projects/cv-search-rag-720.webp 720w, /static/img/projects/cv-search-rag-1440.webp 1440w" sizes="(min-width: 62rem) 320px, (min-width: 40rem) 240px, 92vw" width="720" height="450" alt="Two questions and their replies. Who speaks German? Ada Quillnova speaks German, from CV 5, page 1. Who has worked at Google? The documents do not contain the answer to this question." loading="lazy" decoding="async"></a>
+      <div>
+<p class="area-label">Selected work</p>        <h3><a href="/projects/search/cv-search-rag">CV Search</a></h3>
+        <p>A tool that answers questions about a pile of CVs. Every answer names its source, and when the CVs do not contain the answer, the tool says so.</p>
+        <p class="proj-stack">Python, LangChain, Chroma</p>
+        <div class="proj-go"><a href="/projects/search/cv-search-rag">How it was built</a><a href="/lab/check-the-source">Try the experiment</a><a href="https://github.com/estherkadosh/cv-search-rag" rel="noopener">Code</a></div>
+      </div>
+    </div>
+    <div class="proj-row">
+      <a href="/projects/search/llm-rerank-eval" tabindex="-1" aria-hidden="true"><img src="/static/img/projects/llm-rerank-eval-720.webp" srcset="/static/img/projects/llm-rerank-eval-720.webp 720w, /static/img/projects/llm-rerank-eval-1440.webp 1440w" sizes="(min-width: 62rem) 320px, (min-width: 40rem) 240px, 92vw" width="720" height="450" alt="Two lists for the message My order is late. In the keyword search, two right complaints stand in places three and five. After the language model, three right complaints stand in places one to three." loading="lazy" decoding="async"></a>
+      <div>
+<p class="area-label">More projects</p>        <h3><a href="/projects/search/llm-rerank-eval">Ticket Search</a></h3>
+        <p>A two-step search that finds the right customer complaint, even when the customer used other words.</p>
+        <p class="proj-stack">Python, BM25, OpenAI API</p>
+        <div class="proj-go"><a href="/projects/search/llm-rerank-eval">How it was built</a><a href="/lab/unseen-tickets">Try the experiment</a><a href="https://github.com/estherkadosh/llm-rerank-eval" rel="noopener">Code</a></div>
+      </div>
+    </div>
   </section>
-  <section aria-labelledby="g-markets">
-    <h2 class="grp" id="g-markets">Markets and signals</h2>
-    <a class="prow" href="/projects/markets/news-signals"><img src="/static/img/art/two-poplars-card-800.webp" srcset="/static/img/art/two-poplars-card-480.webp 480w, /static/img/art/two-poplars-card-800.webp 800w" sizes="168px"
- width="1686" height="1124" alt="Blue and green trees rise between red, yellow and teal patches of a village landscape." loading="lazy" decoding="async"><div><h3>Does news sentiment predict tomorrow’s returns?</h3><p>On paper, yes. At the first moment you could really trade on the news, the gain is gone.</p><p class="m"><time datetime="2026-12">December 2026</time> · Python, Qwen3-4B, pandas</p></div></a>
-
-    <a class="prow" href="/projects/markets/earnings-call-filter"><img src="/static/img/art/fishing-card-800.webp" srcset="/static/img/art/fishing-card-480.webp 480w, /static/img/art/fishing-card-800.webp 800w" sizes="168px"
- width="1686" height="1124" alt="Rowing boats on a green river under a steel bridge, with spring trees on the bank." loading="lazy" decoding="async"><div><h3>Which sentences of an earnings call can a reader skip?</h3><p>About one in ten. A small filter skips 82% of the stock phrases and keeps 98.9% of the real sentences.</p><p class="m"><time datetime="2026-12">December 2026</time> · Python, scikit-learn, MiniLM</p></div></a>
-
+  <section class="area-sec" aria-labelledby="g-agents">
+    <h2 id="g-agents">AI agents</h2>
+    <p>Programs that work in a team and make decisions.</p>
+    <div class="proj-row">
+      <a href="/projects/agents/news-desk-agents" tabindex="-1" aria-hidden="true"><img src="/static/img/projects/news-desk-agents-720.webp" srcset="/static/img/projects/news-desk-agents-720.webp 720w, /static/img/projects/news-desk-agents-1440.webp 1440w" sizes="(min-width: 62rem) 320px, (min-width: 40rem) 240px, 92vw" width="720" height="450" alt="Four robots in a row: researcher, writer, editor and publisher. An arrow goes from the editor back to the writer, with the words back with notes." loading="lazy" decoding="async"></a>
+      <div>
+<p class="area-label">Selected work</p>        <h3><a href="/projects/agents/news-desk-agents">AI Newsroom</a></h3>
+        <p>A team of four AI agents that finds the day’s news, writes an article, checks it and builds the page.</p>
+        <p class="proj-stack">Python, CrewAI, Pydantic</p>
+        <div class="proj-go"><a href="/projects/agents/news-desk-agents">How it was built</a><a href="/lab/one-more-round">Try the experiment</a><a href="https://github.com/estherkadosh/news-desk-agents" rel="noopener">Code</a></div>
+      </div>
+    </div>
+    <div class="proj-row">
+      <a href="/projects/agents/errorflow-grid" tabindex="-1" aria-hidden="true"><img src="/static/img/projects/errorflow-grid-720.webp" srcset="/static/img/projects/errorflow-grid-720.webp 720w, /static/img/projects/errorflow-grid-1440.webp 1440w" sizes="(min-width: 62rem) 320px, (min-width: 40rem) 240px, 92vw" width="720" height="450" alt="Two boards after twenty rounds of copying. With 60 percent failing at the start, most squares are dark and healthy. With 89 percent, coloured faults cover the board." loading="lazy" decoding="async"></a>
+      <div>
+<p class="area-label">More projects</p>        <h3><a href="/projects/agents/errorflow-grid">ErrorFlow Grid</a></h3>
+        <p>A simulation of 10,000 agents that copy each other. It finds the point where mistakes take over the whole group.</p>
+        <p class="proj-stack">Python, NumPy</p>
+        <div class="proj-go"><a href="/projects/agents/errorflow-grid">How it was built</a><a href="/lab/spreading-mistakes">Try the experiment</a><a href="https://github.com/estherkadosh/errorflow-grid" rel="noopener">Code</a></div>
+      </div>
+    </div>
+    <div class="proj-row">
+      <a href="/projects/agents/decision-lab" tabindex="-1" aria-hidden="true"><img src="/static/img/projects/decision-lab-720.webp" srcset="/static/img/projects/decision-lab-720.webp 720w, /static/img/projects/decision-lab-1440.webp 1440w" sizes="(min-width: 62rem) 320px, (min-width: 40rem) 240px, 92vw" width="720" height="450" alt="A grid with a row of red pits along the bottom. The dotted blue route runs right above the pits. The amber route keeps one row further away." loading="lazy" decoding="async"></a>
+      <div>
+        <h3><a href="/projects/agents/decision-lab">Decision Lab</a></h3>
+        <p>A small test world for decisions. It measures what a wrong assumption costs an agent, and what it costs to learn with no map at all.</p>
+        <p class="proj-stack">Python, reinforcement learning</p>
+        <div class="proj-go"><a href="/projects/agents/decision-lab">How it was built</a><a href="/lab/slippery-floor">Try the experiment</a><a href="https://github.com/estherkadosh/decision-lab" rel="noopener">Code</a></div>
+      </div>
+    </div>
   </section>
 </div>
 </main>

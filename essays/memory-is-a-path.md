@@ -45,7 +45,7 @@ The title of [the paper](https://arxiv.org/abs/2604.16839) explains the name: He
 
 **Spreading activation.** To remember, the agent searches once, as before, and then it walks. The search finds the first memory. The strong links find the rest. This is the step from the cake to Dana.
 
-**Consolidation.** A second agent, which the authors call a Reflective Agent, looks for the busiest clusters in the network. It rewrites each of them as a short piece of general knowledge and keeps it in a separate store. In our example, two notes about Dana would become one fact about team meetings. I think of it as the machine’s night of sleep.
+**Consolidation.** A second agent, which the authors call a Reflective Agent, looks for the busiest clusters in the network. It rewrites each of them as a short piece of general knowledge and keeps it in a separate store. In our example, two notes about Dana would become one fact about team meetings. The authors compare it to what the brain does in its sleep.
 
 The authors tested HeLa-Mem on LoCoMo, a set of very long conversations with questions about them. It answered better than the systems it was compared with, in all four kinds of question, and it read less text to do so. That test asks about old conversations. It doesn’t measure thinking.
 
@@ -86,7 +86,7 @@ So choose one task that comes back every week. Write five notes about it and lin
 5. [Roediger & McDermott · Creating False Memories (J. Exp. Psychology, 1995)](https://doi.org/10.1037/0278-7393.21.4.803)
 6. [Bush · As We May Think (The Atlantic, 1945)](https://www.w3.org/History/1945/vbush/vbush6.shtml)
 
-Related project: [Can a CV search answer only from what the CVs say?](https://www.estherkadosh.com/projects/search/cv-search-rag)
+Related project: [CV Search](https://www.estherkadosh.com/projects/search/cv-search-rag)
 
 ## Questions
 

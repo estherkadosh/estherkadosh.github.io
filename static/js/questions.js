@@ -46,7 +46,7 @@
   const STOP = new Set(`a an the and or but if of to in on at by for with from as is are was were be been being it its this that these those
 there here what which who whom whose when where why how do does did done can could should would will shall may might must not no
 yes i you we they he she them his her our your their my me us than then so such into about over under after before between more
-most less least very also only just any all each every some other another one get gets got has have had`.split(/\s+/));
+most less least very also only just any all each every some other another one get gets got has have had instead much`.split(/\s+/));
   const PASSAGE = "p, li, aside, figure.quote, div.metric, div.tile, blockquote";
   const K1 = 1.2;
   const B = 0.75;

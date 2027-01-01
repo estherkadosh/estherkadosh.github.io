@@ -1,15 +1,69 @@
-# When should two AI agents stop arguing?
+# AI Newsroom
 
 Address: https://www.estherkadosh.com/projects/agents/news-desk-agents
 Published: December 2026
-Topic: Agents and decisions
+Topic: AI agents
 Author: Esther Kadosh
 
-Every rejection makes the next approval less likely. The best moment to stop is the price of a person, counted in rounds, minus two.
+A team of four AI agents that finds the day’s news, writes an article, checks it and builds the page.
 
-**In short.** Two AI agents should stop arguing at the price of a person, counted in rounds, minus two. Every rejection is evidence. After R rejections, the chance that the next round passes is 1 in R + 2. After two rejections, a third round passes 1 time in 4. The rule assumes the chance stays the same in every round.
+**In short.** Two AI agents should stop arguing when a person is cheaper than another round. If a person costs as much as ten rounds, the best limit is eight. Every rejection is evidence: after two of them, a third round passes only 1 time in 4. The rule assumes the chance stays the same in every round.
 
-## Results
+*The team. The editor can send the article back to the writer.*
+
+## What I built
+
+- Four AI agents with one job each: researcher, writer, editor and publisher.
+- A review loop: the editor can send an article back with notes, for up to two rounds.
+- A safety gate in ordinary code: a page with an unknown link or a broken structure is never published.
+- A rule for the moment to stop arguing and call a person.
+
+## Background
+
+Ask one AI to write today’s news, and it can write a fluent article with invented facts. Real newsrooms solved this long ago, with roles. One person collects facts, another writes, and an editor refuses to print what nobody can prove.
+
+This project gives the same roles to four AI agents. The researcher may use only what the news feed returned. The writer may use only the researcher’s notes. The editor compares the two, and sends back anything without proof.
+
+Then a new problem appears. Two agents can argue for ever, and every round costs money. The team needs a rule: when is it cheaper to stop and call a person?
+
+## How it works
+
+1. **Research**The first agent reads the day’s headlines, picks one story and lists five to eight facts, each with its source.
+2. **Write**The second agent turns the facts into a short article.
+3. **Check**The third agent compares the article with the facts. Anything without proof goes back to the writer, with notes.
+4. **Publish**The fourth agent builds the page, with a label that says whether the article passed the check.
+
+## What came out
+
+- **1 in 4** Chance that a third round succeeds, after two rejections; A calculation. Before the first round it is 1 in 2.
+- **2 rounds** Best limit when a person costs as much as four rounds; A calculation too. When a person costs ten rounds, it is eight.
+- **½ cent** The model’s price for one full run; Measured over twelve runs, at December 2026 prices.
+
+When to stop depends on the price of a person
+
+*Expected cost in rounds, a round costing 1, with nothing known in advance about the pass chance. Limits 2 and 3 tie when a person costs four rounds.*
+
+How to read the chart: the lowest point of each line is the cheapest moment to stop.
+
+## What it means
+
+Every rejection makes the next approval less likely. So give every loop between AI agents a limit, and decide in advance when a person takes over.
+
+## Words on this page
+
+- **Language model** A program that has learned from huge amounts of text to read and write.
+- **AI agent** A language model with a job, rules and tools, such as a search.
+- **CrewAI** A free toolkit for building teams of AI agents.
+- **Feedback loop** Work that goes back to the previous step until it is good enough.
+- **News feed** A list of headlines that a program can read.
+- **Structured output** An answer in fixed fields, such as “approved: no”, that code can read.
+- **Expected cost** The average cost over many runs.
+
+## The full analysis: method, tests, limits and sources
+
+**The question.** When should two AI agents stop arguing? Every rejection makes the next approval less likely. The best moment to stop is the price of a person, counted in rounds, minus two.
+
+### Results in numbers
 
 Each rejection lowers the chance of a pass, so a longer limit stops paying after a few rounds.
 
@@ -17,21 +71,15 @@ Each rejection lowers the chance of a pass, so a longer limit stops paying after
 - **2 rounds** The best limit when a person costs four rounds; A round costs 1. At ten rounds for a person, the best limit is 8.
 - **No ceiling** Expected rounds without a limit; The harmonic sum 1 + 1/2 + 1/3 + … keeps growing.
 
-The best limit is the price of a person, minus two rounds
-
-*Expected cost in rounds, a round costing 1, with nothing known in advance about the pass chance. Limits 2 and 3 tie when a person costs four rounds.*
-
-## What to remember
+### What to remember
 
 Every rejection makes the next approval less likely. Stop when a person is cheaper than another round.
 
-## So what
+### So what
 
 - Give every review loop a limit and a label for each exit.
 - Price the handoff to a person in rounds, and set the limit from that price.
 - Keep a log of how often drafts pass: it tells you how much patience the loop deserves.
-
-## Details
 
 ### Why it matters
 

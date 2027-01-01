@@ -95,7 +95,7 @@ And if you’re tired, close the computer. You don’t owe tomorrow two days’ 
 2. [Teresa Amabile · The Progress Principle (MindTools interview)](https://www.mindtools.com/a2s3f5g/the-progress-principle/)
 3. [Lally et al. · How Are Habits Formed (Eur. J. Social Psychology, 2010)](https://doi.org/10.1002/ejsp.674)
 
-Related project: [Does an LLM reranker put the right ticket in the top five?](https://www.estherkadosh.com/projects/search/llm-rerank-eval)
+Related project: [Ticket Search](https://www.estherkadosh.com/projects/search/llm-rerank-eval)
 
 ## Questions
 

@@ -107,7 +107,7 @@ Once a month, try one thing the old way. Learn a small skill from a single examp
 13. [Rumelhart, Hinton & Williams · Learning Representations by Back-Propagating Errors (Nature, 1986)](https://doi.org/10.1038/323533a0)
 14. [Schultz, Dayan & Montague · A Neural Substrate of Prediction and Reward (Science, 1997)](https://doi.org/10.1126/science.275.5306.1593)
 
-Related project: [What does a wrong model cost an agent?](https://www.estherkadosh.com/projects/agents/decision-lab)
+Related project: [Decision Lab](https://www.estherkadosh.com/projects/agents/decision-lab)
 
 ## Questions
 

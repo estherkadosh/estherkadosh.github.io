@@ -1,15 +1,70 @@
-# Which sentences of an earnings call can a reader skip?
+# Earnings Call Filter
 
 Address: https://www.estherkadosh.com/projects/markets/earnings-call-filter
 Published: December 2026
-Topic: Markets and signals
+Topic: Financial markets
 Author: Esther Kadosh
 
-About one in ten. A small filter skips 82% of the stock phrases and keeps 98.9% of the real sentences.
+A filter that reads a company’s call with its investors, cuts the empty phrases and keeps the sentences that matter.
 
 **In short.** A reader can skip about one sentence in ten of an earnings call: the stock phrases, such as welcomes, safe-harbour warnings, operator cues and thanks. On 171 public transcripts, a small filter catches 82.1% of that boilerplate and keeps 98.9% of the real sentences, macro-F1 0.921. The labels come from language models, not from people.
 
-## Results
+*The idea in one picture: greetings and legal warnings go, news stays. The sentences are invented.*
+
+## What I built
+
+- A program that reads a call sentence by sentence and marks what a reader can skip.
+- A set of 2,500 labelled sentences, the examples that the filter learned from.
+- A comparison of five learning methods, to find the best balance between cutting and keeping.
+- A test on companies that the filter had never seen.
+
+## Background
+
+Four times a year, the heads of a public company present their results to investors in a phone call, and then answer questions. The written version of one call has about 370 sentences.
+
+Many of them say nothing new: good afternoon, thank you for joining, next question please, and a long legal warning. A person skips these lines without thinking. A computer that measures the mood of the call does not, and counts every thank you as good news.
+
+The two possible mistakes are not equal. Keeping one thank you too many costs nothing. Losing the sentence that says sales will fall can cost a lot. So the filter obeys one strict rule: at least 96 of every 100 real sentences must stay.
+
+## How it works
+
+1. **Collect**171 public calls of ten large technology companies, cut into sentences.
+2. **Label**Language models mark 2,500 of the sentences as real content or as an empty phrase.
+3. **Learn**Each sentence becomes a list of numbers that stands for its meaning. A simple model learns to separate the two kinds.
+4. **Check**The filter is graded on 500 sentences it has never seen, and then on whole companies it has never seen.
+
+## What came out
+
+- **98.9%** Real sentences that stay; 439 of 444 in the test.
+- **82.1%** Empty phrases that go; 46 of 56 in the test.
+- **9 of 10** New companies where the rule still holds; The tenth came close, with 95.6%.
+
+Understanding the meaning does most of the work
+
+*Each feature set gets the same model and its own threshold, chosen on validation to keep 96% of real sentences. Test set: 500 sentences.*
+
+How to read the chart: each bar is one version of the filter. A longer bar means more empty phrases cut, under the same rule about real sentences.
+
+## What it means
+
+About one sentence in ten can be skipped, and a small, cheap model is enough to find it. Clean the text first, and measure its mood after that.
+
+## Words on this page
+
+- **Earnings call** A phone call, usually four times a year, in which a company presents its results to investors.
+- **Transcript** The written version of the call.
+- **Boilerplate** Empty phrases that appear in almost every call, such as greetings and legal warnings.
+- **Model** Here, a program that learns a rule from examples, then applies it to new sentences.
+- **Regex** A pattern of letters that a program looks for, such as “thank you”.
+- **Embedding** A list of numbers that stands for the meaning of a sentence. Similar sentences get similar numbers.
+- **Threshold** The score above which a sentence is cut.
+- **Macro-F1** One grade between 0 and 1 for the whole filter. The rare kind of sentence counts as much as the common kind.
+
+## The full analysis: method, tests, limits and sources
+
+**The question.** Which sentences of an earnings call can a reader skip? About one in ten. A small filter skips 82% of the stock phrases and keeps 98.9% of the real sentences.
+
+### Results in numbers
 
 The filter is held to one rule. It may drop a stock phrase, but it must keep at least 96% of the real sentences.
 
@@ -17,21 +72,15 @@ The filter is held to one rule. It may drop a stock phrase, but it must keep at 
 - **82.1%** Boilerplate caught; 46 of the 56 stock phrases in the test set.
 - **0.921** Macro-F1 on the test set; 95% bootstrap interval 0.878 to 0.957.
 
-Sentence embeddings do most of the work
-
-*Each feature set gets the same model and its own threshold, chosen on validation to keep 96% of real sentences. Test set: 500 sentences.*
-
-## What to remember
+### What to remember
 
 About one sentence in ten of an earnings call is a stock phrase. A simple linear model can drop most of them and keep almost every real sentence.
 
-## So what
+### So what
 
 - Filter before you score tone or feed a model. Prepared remarks are 21.1% boilerplate, against 8.0% in the questions and answers.
 - Set the error you cannot afford as a floor, then tune for the rest. Here, losing real content is that error.
 - Test on a company the model never saw before you trust it on a new one.
-
-## Details
 
 ### Why it matters
 

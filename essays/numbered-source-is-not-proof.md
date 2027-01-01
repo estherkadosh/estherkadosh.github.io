@@ -92,7 +92,7 @@ If the two match, you’ve lost a few minutes and gained a fact. If they don’t
 2. [Wallat et al. · Correctness is not Faithfulness in RAG Attributions (2024)](https://arxiv.org/abs/2412.18004)
 3. [Lee et al. · The Impact of Generative AI on Critical Thinking (CHI 2025)](https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/)
 
-Related project: [Can a CV search answer only from what the CVs say?](https://www.estherkadosh.com/projects/search/cv-search-rag)
+Related project: [CV Search](https://www.estherkadosh.com/projects/search/cv-search-rag)
 
 ## Questions
 

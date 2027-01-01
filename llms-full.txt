@@ -1,143 +1,963 @@
-# What does a wrong model cost an agent?
+# News Signals
 
-Address: https://www.estherkadosh.com/projects/agents/decision-lab
-Published: December 2026
-Topic: Agents and decisions
+Address: https://www.estherkadosh.com/projects/markets/news-signals
+Published: August 2026
+Analysis updated: December 2026
+Topic: Financial markets
 Author: Esther Kadosh
 
-When three steps in ten slide sideways, an agent that thinks the floor is dry steps on a pit in 63% of its walks. One that knows better: 6%.
+A live app that ranks 505 large American companies by the tone of their news, from the best to the worst.
 
-**In short.** A wrong model of its world costs an agent ten times the risk. On a grid where three steps in ten slide sideways, a planner that assumes no slips steps on a pit in 63% of its walks. A planner that knows the slip rate: 6%. The chances are solved exactly, on small grids with chosen rewards.
+**In short.** News sentiment predicts tomorrow’s returns only on paper. Qwen3-4B scores 131,148 articles about S&P 500 companies. A long-short portfolio on the daily tone reaches t = 2.16 from close to next close over 154 days. From the next open, the first price surely after the news, it is −0.68. The articles carry a date and no clock time.
 
-## Results
+The news in the app ends on 13 August 2026. The app runs on a free server that falls asleep. If it does, press “Yes, get this app back up” and wait a minute.
 
-Two planners cross the same shortcut beside a row of pits. One knows how often a move slides sideways, the other assumes it never does.
+*The live app. Every company gets a card with its score, its price chart and the news behind it.*
 
-- **63% → 6%** Chance of a pit, wrong model → right model; 30% slip rate. Exact from the transition model, not sampled.
-- **36 episodes** For the learner to match the planner; Median of 20 seeds, about 3,678 moves of trial and error. γ = 0.9, p = 0.8.
-- **22.53 vs 22.50** Sampled steps against the exact answer; 10,000 runs. The exact answer is 18 moves ÷ 0.8.
+## What I built
 
-Knowing the slip rate cuts the risk of a pit
+- Programs that collect the news from five sources: 131,148 articles, from January 2024 to August 2026.
+- An article reader: a language model gives every article a score, from −1 (bad news for the company) to +1 (good news).
+- An app where anyone can open the ranking, see a company’s price next to its news, and read the headlines behind the score.
+- A test on real prices: could someone have earned money from the ranking?
 
-*Shortcut world, eight pits along the shortest path. Exact chance of stepping on a pit before the goal, by slip rate.*
+## Background
 
-## What to remember
+Stock prices move when people learn something new. A company reports strong results, the news spreads, and the price rises. So the idea is tempting: let a computer read all the news, and buy the companies with the best of it.
 
-A model's errors are free until they are not. The wrong plan costs nothing at 5% slips, and 216 points a run at 40%.
+The catch is time. By the time an article is published, other people have read it too. A test on past prices can look wonderful only because it uses news that nobody could have known at that moment. The trap is well known, and still easy to miss.
 
-## So what
+This project builds the whole chain, from the raw article to a ranking that anyone can open. Then it tries hard to break its own good result.
 
-- Before trusting a plan, ask which assumption it rests on and how often that assumption fails.
-- Measure the price of an assumption across its whole range, not at one point.
-- Learning from experience removes the model risk, but here it costs about 3,678 moves of trial and error.
+## How it works
 
-## Details
+1. **Collect**Five sources, one row per article, duplicates removed.
+2. **Read**Qwen3-4B, a small free language model, gives every article a score.
+3. **Rank**The scores of one company on one day become one number, and the app sorts the companies by it.
+4. **Test**Every trading day, the test buys the fifth of companies with the best news and sells the fifth with the worst. Then it repeats the same trades a few hours later.
+
+## What came out
+
+- **+23.9%** On paper, January to August 2026; Trading at the closing price of the same day, before fees.
+- **−5.9%** The same trades from the next morning; The first price that surely comes after the news.
+- **505** Companies in the ranking; Each with its score, its price and its headlines.
+
+The whole gain comes overnight
+
+*154 trading days, 2026-01-02 to 2026-08-13. Each day: long the top fifth by news tone, short the bottom fifth.*
+
+How to read the chart: bars to the right are gains, bars to the left are losses. A bar shorter than 2 could be luck. The amber bar is the first trade that surely comes after the news.
+
+## What it means
+
+The ranking shows which companies are in the news, and why. It does not predict prices: the gain is gone at the first moment when a person could surely have used the news.
+
+## Words on this page
+
+- **S&P 500** A list of about 500 of the largest companies on American stock exchanges.
+- **Sentiment** The tone of a text, from bad to good. Here it is a number between −1 and +1.
+- **Language model** A program that has learned from huge amounts of text to read and write.
+- **Long and short** Long means buying a stock and hoping that it rises. Short means selling a borrowed stock and hoping that it falls.
+- **Backtest** Trying a trading rule on past prices, to see what it would have earned.
+- **Open and close** The first and the last price of a trading day. From close to next open is the night.
+- **t-statistic** How far a result stands out from luck. Around 2 or more is usually taken seriously.
+
+## The full analysis: method, tests, limits and sources
+
+**The question.** Does news sentiment predict tomorrow’s returns? On paper, yes. At the first moment you could really trade on the news, the gain is gone.
+
+### Results in numbers
+
+A shift of a few hours turns a significant result into a leak.
+
+- **2.16** t-statistic, close to next close; 154 trading days, before costs.
+- **3.47** t-statistic, close to next open; Articles have no clock time, so news after the close leaks in.
+- **−0.68** t-statistic, next open to close; The first trade surely after the news. 154 trading days.
+
+### What to remember
+
+A signal is only as good as the first moment you could trade on it. Moved to that moment, this one is gone.
+
+### So what
+
+- Ask when the information became public, then backtest from that moment.
+- Report a break-even cost next to any daily strategy. Here it is about 3.9 bp a trade.
+- Treat a t-statistic found after several tries as an idea to test on new days.
 
 ### Why it matters
 
-Every agent that plans uses a model of what its actions do. When the model is wrong, the plan can look perfect and still fail.
+A backtest that looks significant is the cheapest way to lose money, first on paper and then for real.
 
-Learning without a model avoids that risk, but pays in experience. This exhibit measures both prices on the same worlds.
+News tone is a popular signal, and the timing of the trade is the easiest thing to get wrong.
 
 ### How it works
 
-Two agents plan a route over a grid. One uses the true chance that a step slides sideways, the other assumes it never happens. Both then walk the same slippery floor. A third agent has no model at all and learns by trial and error.
+A language model scores the tone of 131,148 articles about S&P 500 companies. Each day the test buys the 20% of stocks with the best news and sells the 20% with the worst. The same trades are then timed in four ways, from the close of the news day to a day later.
 
-*From a world to a measured policy*
+*News to signal*
 
 ### Abstract
 
-What does an agent pay for a wrong model of its world? Value iteration plans with a model and Q-learning learns without one. Each policy's expected steps and pit chance are solved exactly, without sampling. At a 30% slip rate, a planner that ignores slips steps on a pit 63% of the time, against 6% for one that knows. The worlds are small and the rewards are chosen, so the numbers describe these grids only.
+Does the tone of a day's news predict which S&P 500 stocks rise next? Qwen3-4B scores 131,148 articles, the scores become one signal per company per day, and a long-short portfolio trades on it at four different times. Close to close the result looks strong, t = 2.16 over 154 days; from the next open, the first price surely after the news, it is −0.68. Articles carry a date and no clock time, so the data cannot separate an overnight effect from a leak.
 
 ### Method
 
-The world is a grid. A move goes where intended with probability p and slides sideways otherwise. Value iteration solves the Bellman equation:
+Each article gets a tone score s from −1 to +1. Per company and day, the scores are averaged with weights:
 
-$$ V(s) = \max_{a} \sum_{s'} P(s' \mid s, a) \left[ r(s, a, s') + \gamma V(s') \right] $$
+$$ S_{c,t} = \frac{\sum_{a} w_a\, s_a}{\sum_{a} w_a}, \qquad w_a = q_{\text{src}(a)} \left( |s_a| + 0.1 \right) $$
 
-V(s) is the value of a cell, P the transition model, r the reward and γ the discount. The sweeps repeat until no value moves by more than a small tolerance.
+q is the source’s quality weight, from 1 to 3. Neutral articles count for little.
 
-The learner gets no model. After each move it updates one entry of its table:
+Each day the test buys the top fifth by signal and sells the bottom fifth:
 
-$$ Q(s, a) \leftarrow Q(s, a) + \eta \left[ r + \gamma \max_{a'} Q(s', a') - Q(s, a) \right] $$
+$$ r^{\text{LS}}_t = \bar{r}_{\text{top fifth}} - \bar{r}_{\text{bottom fifth}} $$
 
-It nudges its estimate toward the reward plus the best estimate at the next cell, with step size η.
+Each leg’s mean is weighted by coverage. The return runs over one of four windows: close to next close, close to next open, next open to next close, or one day later.
 
-Policies are compared without sampling. For a fixed policy π, the expected steps to the goal solve a linear system:
+$$ t = \frac{\bar{r}}{s_r / \sqrt{T}} $$
 
-$$ T(s) = 1 + \sum_{s'} P_{\pi}(s' \mid s)\, T(s'), \qquad T(\text{goal}) = 0 $$
+T = 154 trading days. It assumes the days are independent.
 
-The pit chance comes from a similar system on the same chain. Two policies then differ by their rules, not by luck.
+Neighbouring days can move together. The moving-block bootstrap resamples runs of b = 5 days:
 
-The price of a wrong model is the reward it gives up when moves really slip at rate σ:
+$$ \bar{r}^{*} = \frac{1}{T} \sum_{j=1}^{\lceil T/b \rceil} \sum_{u=0}^{b-1} r_{\tau_j + u} $$
 
-$$ \Delta(\sigma) = \mathbb{E}\left[ R \mid \pi_{\text{right}}, \sigma \right] - \mathbb{E}\left[ R \mid \pi_{\text{wrong}}, \sigma \right] $$
+τ_j are random block starts, and the series is cut back to T days. Repeating it 10,000 times gives the interval.
 
-Both policies run in the same world. Only the model behind each plan differs.
+$$ c^{*} = \frac{\bar{r}}{4} $$
+
+Both legs open and close every day, so there are four trades. Any cost per trade above c* turns the mean negative.
 
 ### The numbers as a table
 
-| Slip rate | Right model: steps | Right model: pit chance | Wrong model: steps | Wrong model: pit chance |
-| --- | --- | --- | --- | --- |
-| 0% | 11.0 | 0% | 11.0 | 0% |
-| 10% | 15.0 | 7% | 13.0 | 32% |
-| 20% | 17.8 | 14% | 15.5 | 51% |
-| 30% | 26.8 | 6% | 18.8 | 63% |
+- **1.05** t-statistic with a 2 bp cost; Close to next close, 2 bp per trade. At 5 bp: −0.62.
+
+| Position held | Mean per day | t-statistic | Days with a gain |
+| --- | --- | --- | --- |
+| Close of the news day to next close | +15.5 bp | 2.16 | 56.5% |
+| Close of the news day to next open | +19.0 bp | 3.47 | 61.7% |
+| Next open to next close | −3.8 bp | −0.68 | 48.7% |
+| One day later, close to close | −13.8 bp | −2.28 | 39.0% |
 
 ### A step further
 
-Up to a 5% slip rate the wrong model costs nothing. At 20% it costs 74 points a run, at 40% 216.
+Traded at the next open, the result cannot be told apart from zero. And a cost of 0.04% a trade is enough to erase the gain at the close.
 
-Each run earns +100 at the goal, −1 a move and −100 for each pit visit. The price is the expected reward lost by planning as if moves never slip.
+The t-statistic treats days as independent. Resampling whole weeks keeps short-run dependence and widens the intervals.
 
-Up to a 5% slip rate the price is zero. With γ = 0.9, the shortcut beside the pits is still the best route for both planners.
+Close to close, the interval runs from −0.1 to +31.0 bp a day: it touches zero. A cost of 3.9 bp per trade erases its mean.
 
-From 7.5% it grows: 24 points a run, then 74 at 20% and 216 at 40%. The more slips, the faster it grows.
+Only the overnight window stays above zero, +6.5 to +32.1 bp. It is also the window that news after the close can leak into.
 
-A wrong model costs nothing at 5% slips, then more and more
+From the next open, the interval is −13.4 to +5.3 bp. Nothing tradable is left to pay the costs.
 
-*Shortcut world. Expected reward of the right-model planner minus the wrong-model planner, per run, solved exactly at 17 slip rates.*
+Traded at the next open, the interval straddles zero
 
-[The analysis and its test](https://github.com/estherkadosh/decision-lab/blob/main/decision_lab/experiments.py)
+*154 trading days. Moving-block bootstrap, blocks of 5 days, 10,000 resamples. Right: cost per trade that brings the mean to zero.*
+
+[The analysis and its test](https://github.com/estherkadosh/news-signals-Esther/blob/main/src/intervals.py)
 
 ### Limits
 
-- Small worlds and tabular methods. Nothing here scales to large state spaces as written.
-- Rewards and penalties are chosen, not estimated. A pit costs 100 and the agent goes on.
-- 20 seeds per setting. The medians are stable, the tails are not.
-- The learner's route can drift after it is found, so the score is measured after every episode.
-- The learner in the browser draws its own random numbers, so its counts vary.
+- 154 days in one market period is a small sample.
+- Articles have a date but no clock time.
+- Weights, prompt and model are chosen on these same days.
+- The company list is one snapshot, so past members are missing.
+- 9 of 505 companies have no prices today.
+- A backtest is not a forecast or investment advice.
 
 ### References
 
-1. Bellman (1957). Dynamic Programming. Princeton University Press.
-2. Watkins and Dayan (1992). Q-learning. Machine Learning 8, 279–292. [Link](https://doi.org/10.1007/BF00992698)
-3. Sutton and Barto (2018). Reinforcement Learning: An Introduction, second edition. MIT Press. [Link](http://incompleteideas.net/book/the-book-2nd.html)
+1. Tetlock (2007). Giving Content to Investor Sentiment: The Role of Media in the Stock Market. Journal of Finance 62, 1139–1168. [Link](https://doi.org/10.1111/j.1540-6261.2007.01232.x)
+2. Künsch (1989). The Jackknife and the Bootstrap for General Stationary Observations. Annals of Statistics 17, 1217–1241. [Link](https://doi.org/10.1214/aos/1176347265)
+3. Harvey, Liu and Zhu (2016). … and the Cross-Section of Expected Returns. Review of Financial Studies 29, 5–68. [Link](https://doi.org/10.1093/rfs/hhv059)
+4. Qwen Team (2025). Qwen3 Technical Report. arXiv:2505.09388. [Link](https://arxiv.org/abs/2505.09388)
 
 ## Questions
 
-**What does a wrong model cost at a 30% slip rate?** A planner that ignores slips steps on a pit 63% of the time; one that knows the slip rate does so 6% of the time. Both chances are solved exactly from the transition model, not sampled.
+**Does news sentiment predict tomorrow's returns?** Close to close the result looks strong, t = 2.16 over 154 days. Traded from the next open, the first price surely after the news, it is −0.68. Articles have no clock time, so news after the close leaks into the strong result.
 
-**Is learning without a model the safer choice?** It removes the risk of a wrong model but pays in experience. The learner needs a median of 36 episodes, about 3,678 moves of trial and error, to match the planner.
+**Why does the overnight window look best?** Close to next open has a t-statistic of 3.47, but articles carry a date and no clock time. News published after the close leaks into that window.
 
-**When does a wrong model start to cost something?** Up to a 5% slip rate it costs nothing, because the shortcut beside the pits is still the best route for both planners. From 7.5% the price grows: 74 points a run at 20% and 216 at 40%.
+**What trading cost erases the signal?** Close to close, a cost of 3.9 bp per trade erases the mean, since both legs open and close every day. At 2 bp per trade the t-statistic falls to 1.05, and at 5 bp it is −0.62.
 
-**What should a company do differently?** Before trusting a plan, ask which assumption it rests on and how often that assumption fails. Measure the price of that assumption across its whole range, not at one point. Here a wrong model is free at 5% slips and costs 216 points a run at 40%.
+**What should a company do differently?** Ask when the information became public, then backtest from that moment. Report a break-even cost next to any daily strategy; here it is about 3.9 bp a trade. Treat a t-statistic found after several tries as an idea to test on new days.
 
 ---
 
-# When does copying turn a few failures into a takeover?
+# Earnings Call Filter
+
+Address: https://www.estherkadosh.com/projects/markets/earnings-call-filter
+Published: December 2026
+Topic: Financial markets
+Author: Esther Kadosh
+
+A filter that reads a company’s call with its investors, cuts the empty phrases and keeps the sentences that matter.
+
+**In short.** A reader can skip about one sentence in ten of an earnings call: the stock phrases, such as welcomes, safe-harbour warnings, operator cues and thanks. On 171 public transcripts, a small filter catches 82.1% of that boilerplate and keeps 98.9% of the real sentences, macro-F1 0.921. The labels come from language models, not from people.
+
+*The idea in one picture: greetings and legal warnings go, news stays. The sentences are invented.*
+
+## What I built
+
+- A program that reads a call sentence by sentence and marks what a reader can skip.
+- A set of 2,500 labelled sentences, the examples that the filter learned from.
+- A comparison of five learning methods, to find the best balance between cutting and keeping.
+- A test on companies that the filter had never seen.
+
+## Background
+
+Four times a year, the heads of a public company present their results to investors in a phone call, and then answer questions. The written version of one call has about 370 sentences.
+
+Many of them say nothing new: good afternoon, thank you for joining, next question please, and a long legal warning. A person skips these lines without thinking. A computer that measures the mood of the call does not, and counts every thank you as good news.
+
+The two possible mistakes are not equal. Keeping one thank you too many costs nothing. Losing the sentence that says sales will fall can cost a lot. So the filter obeys one strict rule: at least 96 of every 100 real sentences must stay.
+
+## How it works
+
+1. **Collect**171 public calls of ten large technology companies, cut into sentences.
+2. **Label**Language models mark 2,500 of the sentences as real content or as an empty phrase.
+3. **Learn**Each sentence becomes a list of numbers that stands for its meaning. A simple model learns to separate the two kinds.
+4. **Check**The filter is graded on 500 sentences it has never seen, and then on whole companies it has never seen.
+
+## What came out
+
+- **98.9%** Real sentences that stay; 439 of 444 in the test.
+- **82.1%** Empty phrases that go; 46 of 56 in the test.
+- **9 of 10** New companies where the rule still holds; The tenth came close, with 95.6%.
+
+Understanding the meaning does most of the work
+
+*Each feature set gets the same model and its own threshold, chosen on validation to keep 96% of real sentences. Test set: 500 sentences.*
+
+How to read the chart: each bar is one version of the filter. A longer bar means more empty phrases cut, under the same rule about real sentences.
+
+## What it means
+
+About one sentence in ten can be skipped, and a small, cheap model is enough to find it. Clean the text first, and measure its mood after that.
+
+## Words on this page
+
+- **Earnings call** A phone call, usually four times a year, in which a company presents its results to investors.
+- **Transcript** The written version of the call.
+- **Boilerplate** Empty phrases that appear in almost every call, such as greetings and legal warnings.
+- **Model** Here, a program that learns a rule from examples, then applies it to new sentences.
+- **Regex** A pattern of letters that a program looks for, such as “thank you”.
+- **Embedding** A list of numbers that stands for the meaning of a sentence. Similar sentences get similar numbers.
+- **Threshold** The score above which a sentence is cut.
+- **Macro-F1** One grade between 0 and 1 for the whole filter. The rare kind of sentence counts as much as the common kind.
+
+## The full analysis: method, tests, limits and sources
+
+**The question.** Which sentences of an earnings call can a reader skip? About one in ten. A small filter skips 82% of the stock phrases and keeps 98.9% of the real sentences.
+
+### Results in numbers
+
+The filter is held to one rule. It may drop a stock phrase, but it must keep at least 96% of the real sentences.
+
+- **98.9%** Real sentences kept; 439 of the 444 real sentences in the test set. The floor is 96%.
+- **82.1%** Boilerplate caught; 46 of the 56 stock phrases in the test set.
+- **0.921** Macro-F1 on the test set; 95% bootstrap interval 0.878 to 0.957.
+
+### What to remember
+
+About one sentence in ten of an earnings call is a stock phrase. A simple linear model can drop most of them and keep almost every real sentence.
+
+### So what
+
+- Filter before you score tone or feed a model. Prepared remarks are 21.1% boilerplate, against 8.0% in the questions and answers.
+- Set the error you cannot afford as a floor, then tune for the rest. Here, losing real content is that error.
+- Test on a company the model never saw before you trust it on a new one.
+
+### Why it matters
+
+Analysts, search tools and language models all read these calls. Every stock phrase costs reading time and model tokens.
+
+A tone score that counts “thank you” as positive measures politeness, not the business.
+
+The cost is lopsided. Dropping one real sentence about guidance is worse than keeping ten welcomes.
+
+### How it works
+
+Two model judges, and a third when they disagree, label 2,500 sentences from 171 calls as real content or stock phrase. A small linear model learns from these labels and scores every sentence. The cut-off is chosen so that at least 96% of the real sentences stay.
+
+*From transcript to filter*
+
+### Abstract
+
+Earnings calls mix numbers, guidance and answers with stock phrases: welcomes, safe-harbour warnings, operator cues and thanks. This filter drops the stock phrases but must keep at least 96% of the real sentences. On 171 public transcripts it keeps 98.9% of real sentences and catches 82.1% of boilerplate, macro-F1 0.921. Of five models, the two linear ones come first.
+
+### Method
+
+Three model judges label each sampled sentence. Judges 1 and 2 are gpt-4o-mini at temperature 0 and 0.3; gpt-4o votes only when they disagree:
+
+$$ \hat{y} = \text{boilerplate} \iff \sum_{j=1}^{3} \mathbb{1}\left[ v_j = \text{boilerplate} \right] \ge 2 $$
+
+v_j is judge j’s vote. Judges 1 and 2 agree on 99.9% of the 2,500 sentences.
+
+Each sentence becomes one vector. MiniLM gives a vector h_t per token; the sentence vector is their mean, scaled to length 1:
+
+$$ e = \frac{\sum_{t} m_t\, h_t}{\left\lVert \sum_{t} m_t\, h_t \right\rVert} $$
+
+m_t is 1 for a real token and 0 for padding. The 384 numbers join 25 rule features and 6 speaker cues.
+
+The model gives each sentence a boilerplate score s between 0 and 1. A sentence is skipped when s reaches the threshold τ. Two rates measure the result:
+
+$$ R_{\text{real}}(\tau) = \frac{n_{\text{real}}(s < \tau)}{n_{\text{real}}}, \qquad R_{\text{bp}}(\tau) = \frac{n_{\text{bp}}(s \ge \tau)}{n_{\text{bp}}} $$
+
+n counts sentences of one kind by their gold label. R_real is the share of real sentences kept, R_bp the share of boilerplate caught. Raising τ helps the first and hurts the second.
+
+The threshold is chosen on the validation set, never on the test set:
+
+$$ \tau^{*} = \arg\max_{\tau} F_1^{\text{macro}}(\tau) \quad \text{subject to} \quad R_{\text{real}}(\tau) \ge 0.96 $$
+
+τ runs from 0.05 to 0.94 in steps of 0.01. Macro-F1 is the mean of the two classes’ F1 scores, so the rare class counts as much as the common one. Here τ* = 0.51.
+
+### The numbers as a table
+
+- **10.7%** Share of a call that is boilerplate; Mean over 171 calls, 6.5% to 17.1%. Prepared remarks: 21.1%.
+
+| Model at threshold 0.5 | Macro-F1 | Real kept | Boilerplate caught |
+| --- | --- | --- | --- |
+| Linear SVM, calibrated | 0.921 | 98.9% | 82.1% |
+| Logistic regression | 0.916 | 96.9% | 92.9% |
+| Random forest | 0.861 | 99.8% | 60.7% |
+| Gradient boosting | 0.856 | 99.6% | 60.7% |
+| Naive Bayes | 0.830 | 99.8% | 53.6% |
+
+Nine of these ten companies are on the [market map in the Lab](https://www.estherkadosh.com/lab/market-map), among the stocks that move like technology.
+
+### A step further
+
+On a company it never saw, the filter still keeps at least 96% of the real sentences in nine cases out of ten.
+
+A test set from the same ten companies can flatter a model. So each company in turn is left out of training and used as the test.
+
+Real content kept stays at or above the 96% floor for 9 companies. CSCO drops to 95.6%. Boilerplate caught varies more: the median is 78.8%, the lowest 56.0% (INTC).
+
+Resampling the test set 2,000 times gives a macro-F1 interval of 0.878 to 0.957. Without the speaker cues the score is 0.906, inside that interval.
+
+So speaker cues are a lead, not a proven gain. They caught 4 more boilerplate sentences out of 56.
+
+On a company it never saw, the floor holds 9 times in 10
+
+*Each row: trained on the other nine companies, threshold chosen on their validation sentences, tested on the 250 sentences of this one.*
+
+[The analysis and its test](https://github.com/estherkadosh/earnings-call-filter/blob/main/callfilter/models.py)
+
+### Limits
+
+- Ten large technology companies, 2016 to 2020. Banks or retailers may use other stock phrases.
+- Language models made the labels with one rubric. Their agreement is not proof that the labels are right.
+- The test set holds 56 boilerplate sentences, so one sentence moves boilerplate recall by about two points.
+- In the gold set every operator sentence is boilerplate. The speaker cues get that part for free.
+
+### References
+
+1. Roozen and Lelli (2021). Stock Values and Earnings Call Transcripts: a Sentiment Analysis Dataset. DataverseNL, CC0 1.0. [Link](https://doi.org/10.34894/TJE0D0)
+2. Reimers and Gurevych (2019). Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. arXiv:1908.10084. [Link](https://arxiv.org/abs/1908.10084)
+3. Wang, Wei, Dong, Bao, Yang and Zhou (2020). MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers. arXiv:2002.10957. [Link](https://arxiv.org/abs/2002.10957)
+4. Gilardi, Alizadeh and Kubli (2023). ChatGPT Outperforms Crowd-Workers for Text-Annotation Tasks. arXiv:2303.15056. [Link](https://arxiv.org/abs/2303.15056)
+
+## Questions
+
+**How well does the filter keep real sentences?** On 171 public transcripts it keeps 98.9% of real sentences, 439 of the 444 in the test set, above the 96% floor. It catches 82.1% of boilerplate, and macro-F1 is 0.921.
+
+**How much of a call is boilerplate?** 10.7% on average over 171 calls, from 6.5% to 17.1%. Prepared remarks are 21.1% boilerplate, against 8.0% in the questions and answers.
+
+**Does the filter work on a company it never saw?** Each company in turn is left out of training and used as the test. Real content kept stays at or above the 96% floor for 9 companies, and CSCO drops to 95.6%. Boilerplate caught varies more, with a median of 78.8%.
+
+**What should a company do differently?** Filter before you score tone or feed a model. Set the error you cannot afford as a floor, then tune for the rest; here, losing real content is that error. Test on a company the model never saw before you trust it on a new one.
+
+---
+
+# CV Search
+
+Address: https://www.estherkadosh.com/projects/search/cv-search-rag
+Published: December 2026
+Topic: Language and search
+Author: Esther Kadosh
+
+A tool that answers questions about a pile of CVs. Every answer names its source, and when the CVs do not contain the answer, the tool says so.
+
+**In short.** A CV search answers only from the CVs when the search finds the right passage. The test has 24 questions over five invented one-page CVs. Plain similarity search answers 16 of 16 answerable questions correctly; a search built for variety (MMR) answers 9. Code checks every citation; the gold set shows the mechanism, not a general rate.
+
+*Two real replies of the tool. The people are invented.*
+
+## What I built
+
+- A question-and-answer tool over a folder of PDF files, here five invented CVs.
+- A checker in ordinary code that rejects every sentence without a real source.
+- An honest way out: one fixed reply for questions that the CVs cannot answer.
+- An exam of 24 questions with known answers, so that the tool is measured and not just trusted.
+
+## Background
+
+A recruiter who asks “who speaks German?” has to open every CV. A chatbot could answer in a second. But a chatbot can also invent an answer, or give one person’s experience to another, and it sounds just as sure.
+
+The usual cure is called RAG, short for retrieval-augmented generation. First a search finds the passages that fit the question. Then a language model writes the answer from those passages only. It is like an exam with open books: the model may use only the pages on its desk.
+
+So everything depends on the search. If the right page is not on the desk, the best model in the world cannot answer.
+
+## How it works
+
+1. **Cut**The CVs become ten short passages, each marked with its owner, file and page.
+2. **Find**For every question, the search picks the six passages closest to it in meaning.
+3. **Answer**A language model writes a short answer and names a passage for every sentence.
+4. **Check**Code confirms that each source exists and belongs to the right person. An answer that fails twice is thrown out.
+
+## What came out
+
+- **16 of 16** Right answers, when the CVs contain the answer; With a search for the closest match.
+- **7 of 8** Honest refusals, when they do not; The eighth reply was true, but it was not a refusal.
+- **9 of 16** Right answers with a search that prefers variety; It left out the passages that held the answer.
+
+The closest match finds the answer more often
+
+*24 questions over 5 invented CVs, gpt-4o-mini.*
+
+How to read the chart: two kinds of search take the same exam. A longer bar is better.
+
+## What it means
+
+The search decides how good the answer can be. Test the search on its own, and let code, not the model, check the sources.
+
+## Words on this page
+
+- **Language model** A program that has learned from huge amounts of text to read and write. Here gpt-4o-mini, by OpenAI.
+- **RAG** Retrieval-augmented generation: search first, then let a language model answer only from what was found.
+- **Passage** A short piece of a document, here up to 500 characters.
+- **Vector search** Search by meaning instead of by exact words.
+- **MMR** A search setting that avoids passages that look alike. Here it hurt the result.
+- **Hallucination** An answer that a language model made up.
+
+## The full analysis: method, tests, limits and sources
+
+**The question.** Can a CV search answer only from what the CVs say? Yes, if the search finds the right passage. Closest match answers 16 of 16 questions correctly. A search built for variety answers 9.
+
+### Results in numbers
+
+- **16 of 16** Correct answers, similarity search; 16 questions whose answer is in the CVs.
+- **9 of 16** Correct answers, MMR; Same questions. MMR drops the passages that hold the answer.
+- **7 of 8** Correct refusals, similarity search; 8 questions with no answer in the CVs. MMR: 8 of 8.
+
+### What to remember
+
+Variety is a cost in retrieval when the answer sits in one document. MMR traded the proving passages for other people's CVs.
+
+### So what
+
+- Measure retrieval on its own, before the model, with the proving passages marked in the gold set.
+- Choose variety only when answers are spread over many documents.
+- Check citations in code, not in a prompt. The model should not grade itself.
+
+### Why it matters
+
+A search over CVs must not move one person's experience onto another name. That error reads fluently and can cost someone a job.
+
+Retrieval decides what the model can see. If the proving passage is not retrieved, no prompt can save the answer.
+
+### How it works
+
+Five invented CVs are cut into ten passages. For each question the search hands six of them to a language model, which must cite a passage for every sentence. Code checks every citation. An answer that fails twice becomes a refusal.
+
+*Retrieval pipeline*
+
+### Abstract
+
+Can a CV search answer only from what the CVs say? 5 invented CVs become 10 chunks, the 6 closest go to gpt-4o-mini, and code checks every citation. Plain similarity search answers 16 of 16 answerable questions correctly; MMR, built for variety, answers 9. The gold set has 24 questions over five one-page CVs, so it shows the mechanism, not a general rate.
+
+### Method
+
+Chunks and questions become vectors with MiniLM. Similarity search ranks chunks by cosine similarity:
+
+$$ \cos(q, d) = \frac{q \cdot d}{\lVert q \rVert\, \lVert d \rVert} $$
+
+q is the question’s vector and d a chunk’s. The 6 highest go to the model, numbered.
+
+MMR picks chunks one at a time and trades relevance against variety:
+
+$$ \text{next} = \underset{d \in C \setminus S}{\mathrm{arg\,max}} \Big[ \lambda \cos(q, d) - (1 - \lambda) \max_{d' \in S} \cos(d, d') \Big] $$
+
+C holds the 20 best candidates and S the chunks already picked. λ = 1 is plain relevance; the results here use λ = 0.5.
+
+Every sentence must cite a numbered passage that exists and belongs to the person it names. A failing answer goes back once, then is rejected.
+
+Evidence recall asks whether retrieval finds every passage that proves the answer:
+
+$$ \text{evidence recall@}k = \frac{1}{|Q|} \sum_{q \in Q} \mathbf{1}\left[ E_q \subseteq \text{top}_k(q) \right] $$
+
+E_q is the set of proving passages for question q, marked in the gold set. This measure calls no model.
+
+### The numbers as a table
+
+| Measure | Similarity search | MMR |
+| --- | --- | --- |
+| Passage with the answer retrieved | 16 of 16 | 9 of 16 |
+| Correct answers | 16 of 16 | 9 of 16 |
+| Refused although the answer is there | 0 of 16 | 5 of 16 |
+| Correct refusals | 7 of 8 | 8 of 8 |
+
+With a second model, gpt-6-luna, similarity search answers 16 of 16 and MMR 9 of 16.
+
+### A step further
+
+Variety drops nine passages that hold an answer, and seven questions lose their evidence. That is the whole gap between 16 and 9 correct answers.
+
+This analysis calls no model. For each answerable question it asks whether every proving passage was retrieved, across k and λ.
+
+At k = 6 and λ = 0.5, MMR drops 41 chunks that similarity keeps. 9 hold a proving passage, and 7 questions lose their evidence.
+
+That is the whole gap between 16 and 9 correct answers. The variety MMR adds comes from other people’s CVs.
+
+Raising λ to 0.75 recovers most of it: 88% at k = 6. With 10 chunks in the index, these shares describe this index only.
+
+Similarity finds every proving passage from k = 6; MMR needs the whole index
+
+*16 answerable questions, 10 chunks in the index, MiniLM embeddings. Retrieval only, no model calls.*
+
+[The analysis and its test](https://github.com/estherkadosh/cv-search-rag/blob/main/retrieval_sweep.py)
+
+### Limits
+
+- The checks prove a citation exists, not that it supports the sentence.
+- Every PDF is one page long, so the page number is always 1.
+- The mode is chosen on the same 24 questions it is reported on.
+- 6 of 10 chunks are retrieved, so the model sees 60% of the collection.
+
+### References
+
+1. Carbonell and Goldstein (1998). The use of MMR, diversity-based reranking for reordering documents and producing summaries. SIGIR 1998. [Link](https://doi.org/10.1145/290941.291025)
+2. Lewis et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS 2020. [Link](https://arxiv.org/abs/2005.11401)
+3. Reimers and Gurevych (2019). Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. EMNLP 2019. [Link](https://arxiv.org/abs/1908.10084)
+4. Wang et al. (2020). MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers. NeurIPS 2020. [Link](https://arxiv.org/abs/2002.10957)
+
+## Questions
+
+**How often does each retrieval mode answer correctly?** Plain similarity search answers 16 of 16 answerable questions correctly, and MMR answers 9 of 16. The gold set has 24 questions over five one-page CVs, so it shows the mechanism, not a general rate.
+
+**Why does MMR answer fewer questions?** MMR trades relevance for variety. At k = 6 and λ = 0.5 it drops 41 chunks that similarity keeps. 9 of them hold a proving passage, and 7 questions lose their evidence. The variety it adds comes from other people's CVs.
+
+**What do the citation checks prove?** That every sentence cites a numbered passage that exists and belongs to the person it names. A failing answer goes back once, then is rejected. The checks prove a citation exists, not that it supports the sentence.
+
+**What should a company do differently?** Measure retrieval on its own, before the model, with the proving passages marked in the gold set. Choose variety only when answers are spread over many documents. Check citations in code, so the model does not grade itself.
+
+---
+
+# Ticket Search
+
+Address: https://www.estherkadosh.com/projects/search/llm-rerank-eval
+Published: December 2026
+Topic: Language and search
+Author: Esther Kadosh
+
+A two-step search that finds the right customer complaint, even when the customer used other words.
+
+**In short.** An LLM reranker puts every right ticket in the top five when it may read 15 candidates. The test uses 21 Hebrew support tickets and 10 queries. Recall@5 rises from 0.783 with keyword search (BM25) alone to 1.000 after reranking, for about $0.067 per 1,000 queries. Ten queries and one annotator leave the size of the gain uncertain.
+
+*One real search. The right complaints have an amber frame, and the model lifts them to the top.*
+
+## What I built
+
+- A fast word search over customer complaints in Hebrew, followed by a language model that improves the order.
+- An exam: ten customer messages, each with the complaints that a person marked as right.
+- Two small apps that show what the word search missed and how the model changed the list.
+- A price tag: what the model costs for every 1,000 searches.
+
+## Background
+
+A customer writes “my order is late”. The right answer hides in an older complaint that says “the parcel never came”. The two share no word, so an ordinary search misses it.
+
+A language model understands that both mean the same. But letting it read every complaint for every question is slow and costs money. So many search systems work in two steps. A fast search makes a short list, and the model puts the best ones on top.
+
+One question stays open. How long should the short list be? If it is too short, the right complaint never reaches the model. If it is too long, every search costs more.
+
+## How it works
+
+1. **Search**BM25, a classic word search, ranks all 21 complaints.
+2. **Shorten**The first 5, 10 or 15 go to a language model.
+3. **Reorder**The model returns them in a better order. If its reply is broken, the old order stays.
+4. **Grade**How many of the right complaints reach the first five places?
+
+## What came out
+
+- **100%** Right complaints in the first five; When the model reads a list of 15.
+- **78%** With the word search alone; The same ten customer messages.
+- **7 cents** The model’s price for 1,000 searches; With a list of 15, at December 2026 prices.
+
+The longer the list, the more right tickets on top
+
+*10 queries over 21 tickets, mean of 3 runs, gpt-6-luna. The dashed line is BM25 alone.*
+
+How to read the chart: further to the right, the model reads a longer list. The line climbs until every right complaint is in the first five.
+
+## What it means
+
+The model can only reorder what the first search hands over. So the length of the list decides the result, and a longer list costs cents. Ten messages show the direction, not the exact size of the gain.
+
+## Words on this page
+
+- **Ticket** One customer message that a support team has to answer.
+- **Query** A new customer message, for which the search looks for similar tickets.
+- **BM25** A classic formula that ranks texts by the words they share with the question. Rare words count more.
+- **Language model** A program that has learned from huge amounts of text to read and write. Here gpt-6-luna, by OpenAI.
+- **Reranker** A second step that puts the first results in a better order.
+- **Recall@5** Of all the right results, the share that appears in the first five places.
+- **MRR** A grade for how high the first right result stands. 1 means that it is always first.
+
+## The full analysis: method, tests, limits and sources
+
+**The question.** Does an LLM reranker put the right ticket in the top five? Yes, if the model may read enough. With 15 tickets to read, all the right ones reach the top five. Keyword search alone brings 78%.
+
+### Results in numbers
+
+- **1.000** Recall@5 after reranking 15 candidates; BM25 alone: 0.783. 10 queries, 21 tickets.
+- **1.000** MRR@5 after reranking; BM25 alone: 0.767. The same at N = 5, 10 and 15.
+- **3 of 3** Runs with identical scores; Repeats with identical scores, gpt-6-luna at temperature 0.
+
+### What to remember
+
+A reranker can only reorder what the first stage hands it. The gain comes from handing it more candidates, at a fraction of a cent per hundred queries.
+
+### So what
+
+- Give the reranker enough candidates to find what the keywords missed.
+- Report an interval with every gain measured on a handful of queries.
+- Price the model per thousand queries before arguing about it. Here it is under ten cents.
+
+### Why it matters
+
+Readers look at the first few results. A relevant ticket in sixth place is a missed answer.
+
+Keyword search misses rephrased complaints. A language model reads meaning, but every call costs money and time.
+
+### How it works
+
+A keyword search ranks 21 support tickets. A language model reads the first 5, 10 or 15 and puts them in a new order. The score is the share of the right tickets that reach the top five, over ten test queries.
+
+*Two-stage retrieval*
+
+### Abstract
+
+Does an LLM reranker put the right support ticket in the top five, and at what cost? BM25 ranks 21 Hebrew tickets, the top N go to gpt-6-luna to be reordered, and a paired bootstrap over 10 queries gives intervals. With 15 candidates, Recall@5 rose from 0.783 to 1.000, a gain of +0.217 (95% interval 0.083 to 0.350), for about $0.067 per 1,000 queries. Ten queries and one annotator make the intervals wide: the direction is clear, the size is not.
+
+### Method
+
+BM25 scores each ticket d against a query q from word counts:
+
+$$ \text{BM25}(q, d) = \sum_{w \in q} \text{IDF}(w)\, \frac{f(w, d)\,(k_1 + 1)}{f(w, d) + k_1 \left(1 - b + b\, \frac{|d|}{\text{avgdl}}\right)} $$
+
+f(w, d) counts the word in the ticket, |d| is its length and IDF rewards rare words. Here k1 = 1.5 and b = 0.75.
+
+The model sees the top N and returns their IDs in order. Two measures score the result:
+
+$$ \text{Recall@5} = \frac{|\text{relevant} \cap \text{top 5}|}{|\text{relevant}|}, \qquad \text{MRR@5} = \frac{1}{\text{rank of the first relevant}} $$
+
+MRR@5 is zero when no relevant ticket reaches the top five. Both are averaged over the queries.
+
+Each query has two scores, with and without the reranker. The paired bootstrap keeps them together:
+
+$$ \Delta^{*} = \frac{1}{m} \sum_{i=1}^{m} \left( s^{\text{rerank}}_{q^{*}_i} - s^{\text{BM25}}_{q^{*}_i} \right) $$
+
+Draw m = 10 queries with replacement and take the mean gain. Repeat 10,000 times; the middle 95% of the gains is the interval.
+
+$$ \text{cost} = \frac{T_{\text{in}}\, c_{\text{in}} + T_{\text{out}}\, c_{\text{out}}}{10^{6}} $$
+
+T counts the tokens of the exact prompt and of a five-ID reply. At December 2026 prices, c is 0.10 USD in and 0.50 USD out per million tokens.
+
+### The numbers as a table
+
+| Candidates | Recall@5, BM25 | Recall@5, best possible | Recall@5, reranked | MRR@5, BM25 | MRR@5, reranked |
+| --- | --- | --- | --- | --- | --- |
+| 5 | 0.783 | 0.783 | 0.783 | 0.767 | 1.000 |
+| 10 | 0.783 | 0.900 | 0.900 | 0.767 | 1.000 |
+| 15 | 0.783 | 1.000 | 1.000 | 0.767 | 1.000 |
+
+### A step further
+
+With only ten queries, the gain is clear of chance only when the model reads 15 tickets. That costs about 7 cents per 1,000 queries.
+
+Ten queries are few, so every gain gets an interval. The bootstrap resamples queries and keeps each query’s two scores together.
+
+At N = 5 the reranker cannot raise recall: it only reorders what BM25 found. It still lifts MRR@5 by +0.233 (interval 0.050 to 0.417).
+
+At N = 10 the recall interval, 0.000 to 0.233, touches zero. At N = 15 it does not: 0.083 to 0.350.
+
+The money is small. At N = 15 the model reads 593 input tokens a query, about $0.067 per 1,000 queries. Here the limit is the candidate pool, not the bill.
+
+The recall gain clears zero only with 15 candidates
+
+*Paired bootstrap over 10 queries, 10,000 resamples. Right: model cost per 1,000 queries, from tokens of the exact prompts.*
+
+[The analysis and its test](https://github.com/estherkadosh/llm-rerank-eval/blob/main/uncertainty.py)
+
+### Limits
+
+- With 15 candidates, the model reads 71% of the collection.
+- Some relevant tickets score zero in BM25 and enter by list order.
+- The gold labels come from one annotator.
+- 10 queries show the shape of the effect, not its size.
+- The reranker cannot add a ticket that BM25 did not hand over.
+
+### References
+
+1. Robertson and Zaragoza (2009). The Probabilistic Relevance Framework: BM25 and Beyond. Foundations and Trends in Information Retrieval 3, 333–389. [Link](https://doi.org/10.1561/1500000019)
+2. Nogueira and Cho (2019). Passage Re-ranking with BERT. arXiv:1901.04085. [Link](https://arxiv.org/abs/1901.04085)
+3. Sun et al. (2023). Is ChatGPT Good at Search? Investigating Large Language Models as Re-Ranking Agents. EMNLP 2023. [Link](https://aclanthology.org/2023.emnlp-main.923/)
+4. Efron and Tibshirani (1993). An Introduction to the Bootstrap. Chapman and Hall.
+
+## Questions
+
+**How much does the reranker improve Recall@5?** With 15 candidates, Recall@5 rises from 0.783 to 1.000, a gain of +0.217 with a 95% interval of 0.083 to 0.350. The interval comes from a paired bootstrap over 10 queries.
+
+**Why does the reranker not raise recall with 5 candidates?** A reranker can only reorder what BM25 hands it. At N = 5 it cannot raise recall, but it still lifts MRR@5 by +0.233, with an interval of 0.050 to 0.417.
+
+**What does the reranker cost?** At N = 15 the model reads 593 input tokens a query, about $0.067 per 1,000 queries. Here the limit is the candidate pool, not the bill.
+
+**What should a company do differently?** Give the reranker enough candidates to find what the keywords missed. Report an interval with every gain measured on a handful of queries. Price the model per thousand queries before arguing about it: here it is under ten cents.
+
+---
+
+# AI Newsroom
+
+Address: https://www.estherkadosh.com/projects/agents/news-desk-agents
+Published: December 2026
+Topic: AI agents
+Author: Esther Kadosh
+
+A team of four AI agents that finds the day’s news, writes an article, checks it and builds the page.
+
+**In short.** Two AI agents should stop arguing when a person is cheaper than another round. If a person costs as much as ten rounds, the best limit is eight. Every rejection is evidence: after two of them, a third round passes only 1 time in 4. The rule assumes the chance stays the same in every round.
+
+*The team. The editor can send the article back to the writer.*
+
+## What I built
+
+- Four AI agents with one job each: researcher, writer, editor and publisher.
+- A review loop: the editor can send an article back with notes, for up to two rounds.
+- A safety gate in ordinary code: a page with an unknown link or a broken structure is never published.
+- A rule for the moment to stop arguing and call a person.
+
+## Background
+
+Ask one AI to write today’s news, and it can write a fluent article with invented facts. Real newsrooms solved this long ago, with roles. One person collects facts, another writes, and an editor refuses to print what nobody can prove.
+
+This project gives the same roles to four AI agents. The researcher may use only what the news feed returned. The writer may use only the researcher’s notes. The editor compares the two, and sends back anything without proof.
+
+Then a new problem appears. Two agents can argue for ever, and every round costs money. The team needs a rule: when is it cheaper to stop and call a person?
+
+## How it works
+
+1. **Research**The first agent reads the day’s headlines, picks one story and lists five to eight facts, each with its source.
+2. **Write**The second agent turns the facts into a short article.
+3. **Check**The third agent compares the article with the facts. Anything without proof goes back to the writer, with notes.
+4. **Publish**The fourth agent builds the page, with a label that says whether the article passed the check.
+
+## What came out
+
+- **1 in 4** Chance that a third round succeeds, after two rejections; A calculation. Before the first round it is 1 in 2.
+- **2 rounds** Best limit when a person costs as much as four rounds; A calculation too. When a person costs ten rounds, it is eight.
+- **½ cent** The model’s price for one full run; Measured over twelve runs, at December 2026 prices.
+
+When to stop depends on the price of a person
+
+*Expected cost in rounds, a round costing 1, with nothing known in advance about the pass chance. Limits 2 and 3 tie when a person costs four rounds.*
+
+How to read the chart: the lowest point of each line is the cheapest moment to stop.
+
+## What it means
+
+Every rejection makes the next approval less likely. So give every loop between AI agents a limit, and decide in advance when a person takes over.
+
+## Words on this page
+
+- **Language model** A program that has learned from huge amounts of text to read and write.
+- **AI agent** A language model with a job, rules and tools, such as a search.
+- **CrewAI** A free toolkit for building teams of AI agents.
+- **Feedback loop** Work that goes back to the previous step until it is good enough.
+- **News feed** A list of headlines that a program can read.
+- **Structured output** An answer in fixed fields, such as “approved: no”, that code can read.
+- **Expected cost** The average cost over many runs.
+
+## The full analysis: method, tests, limits and sources
+
+**The question.** When should two AI agents stop arguing? Every rejection makes the next approval less likely. The best moment to stop is the price of a person, counted in rounds, minus two.
+
+### Results in numbers
+
+Each rejection lowers the chance of a pass, so a longer limit stops paying after a few rounds.
+
+- **1 in 4** Chance that a third round passes after two rejections; Before the first round it is 1 in 2.
+- **2 rounds** The best limit when a person costs four rounds; A round costs 1. At ten rounds for a person, the best limit is 8.
+- **No ceiling** Expected rounds without a limit; The harmonic sum 1 + 1/2 + 1/3 + … keeps growing.
+
+### What to remember
+
+Every rejection makes the next approval less likely. Stop when a person is cheaper than another round.
+
+### So what
+
+- Give every review loop a limit and a label for each exit.
+- Price the handoff to a person in rounds, and set the limit from that price.
+- Keep a log of how often drafts pass: it tells you how much patience the loop deserves.
+
+### Why it matters
+
+Agent systems often add a reviewer, a second model that checks the first. The reviewer needs a rule for when to stop.
+
+A loop with no limit can run up the bill. A loop that ends without a label hides how it ended.
+
+### How it works
+
+An AI writer sends a draft to an AI editor, who approves it or sends it back with notes. Nothing is known in advance about how often drafts pass, so every rejection is a sign that the next round may fail too. The rule compares the price of one more round with the price of a person.
+
+*Editor loop*
+
+### Abstract
+
+When should an editor agent stop sending a draft back? Every rejection is also evidence that the next round will fail. If nothing is known about the pair in advance, the chance that the next round passes is 1 in R + 2 after R rejections. So the best limit is the price of a person, counted in rounds, minus two. The rule assumes that the chance stays the same from round to round.
+
+### Method
+
+The routing rule is one function, tested without a model:
+
+$$ \text{next}(a, r) = \begin{cases} \text{publish} & a \\ \text{revise} & \neg a,\ r < L \\ \text{publish, marked “round limit”} & \neg a,\ r \ge L \end{cases} $$
+
+a is the editor’s verdict, r the round and L = 2 the limit. An unreadable verdict counts as a no.
+
+Nothing is known in advance, so every pass chance p from 0 to 1 is equally likely. Each rejection shifts the odds:
+
+$$ P(\text{next passes} \mid R \text{ rejections}) = \frac{\int_0^1 p\,(1-p)^R\,dp}{\int_0^1 (1-p)^R\,dp} = \frac{1}{R+2} $$
+
+R counts the rejections so far. Before the first round the chance is 1 in 2; after two rejections it is 1 in 4.
+
+A round costs c and handing the draft to a person costs h. A limit of L rounds then costs, on average:
+
+$$ C(L) = c\left(1 + \frac{1}{2} + \dots + \frac{1}{L}\right) + \frac{h}{L+1} $$
+
+Round k happens with chance 1/k, and all L rounds fail with chance 1/(L + 1).
+
+One more round pays while its expected saving is larger than its price:
+
+$$ \frac{h}{L+2} > c \quad\Longrightarrow\quad L^{*} = \left\lceil \frac{h}{c} \right\rceil - 2,\ \text{never below } 0 $$
+
+At L*, the next round would save exactly its price or less. Ties go to the shorter limit.
+
+### The numbers as a table
+
+| Limit | Expected rounds | Reach the limit | Cost, person = 4 rounds | Cost, person = 10 rounds |
+| --- | --- | --- | --- | --- |
+| 1 | 1.00 | 50% | 3.00 | 6.00 |
+| 2 | 1.50 | 33% | 2.83 | 4.83 |
+| 3 | 1.83 | 25% | 2.83 | 4.33 |
+| 5 | 2.28 | 17% | 2.95 | 3.95 |
+| 8 | 2.72 | 11% | 3.16 | 3.83 |
+| 10 | 2.93 | 9% | 3.29 | 3.84 |
+
+### A step further
+
+If the pair has a record, use it. After three passes and one failure, the best limit rises from 2 rounds to 10.
+
+A log of earlier loops replaces the guess. With s passes and f failures seen before, the chance that the next round passes after R rejections is P = (s + 1) ÷ (s + f + 2 + R).
+
+The best limit becomes L* = ⌈(s + 1)·h/c⌉ − s − f − 2.
+
+With a person at four rounds, no history gives a limit of 2. Three passes and one failure give 10. One pass and three failures give 2.
+
+A log of past rounds sets the limit better than a guess.
+
+[The analysis and its test](https://github.com/estherkadosh/news-desk-agents/blob/main/stopping_rule.py)
+
+### Limits
+
+- Editor approval is a model's opinion, not a fact check.
+- A wrong claim that is also in the research notes will pass.
+- The rule assumes that the chance does not change between rounds. A writer that learns from the notes would deserve more rounds.
+
+### References
+
+1. Madaan et al. (2023). Self-Refine: Iterative Refinement with Self-Feedback. NeurIPS 2023. [Link](https://arxiv.org/abs/2303.17651)
+2. Anthropic (2024). Building effective agents. [Link](https://www.anthropic.com/research/building-effective-agents)
+3. Zabell (1989). The rule of succession. Erkenntnis 31, 283–321. [Link](https://doi.org/10.1007/BF01236567)
+4. CrewAI documentation. [Link](https://docs.crewai.com/)
+
+## Questions
+
+**When should the editor stop sending a draft back?** When a person costs less than another round. With nothing known in advance, the best limit is the price of a person, counted in rounds, minus two. That is 2 rounds when a person costs four, and 8 when a person costs ten.
+
+**Why does each rejection lower the chance of a pass?** Every rejection is evidence that the next round will fail. With every pass chance equally likely at the start, the chance after R rejections is 1 in R + 2. That is 1 in 2 before the first round and 1 in 4 after two rejections.
+
+**What happens when the loop has no limit?** The expected number of rounds has no ceiling, because the harmonic sum 1 + 1/2 + 1/3 + … keeps growing. A loop with no limit can run up the bill.
+
+**What should a company do differently?** Give every review loop a limit and a label for each exit. Price the handoff to a person in rounds, and set the limit from that price. Keep a log of how often drafts pass: it tells you how much patience the loop deserves.
+
+---
+
+# ErrorFlow Grid
 
 Address: https://www.estherkadosh.com/projects/agents/errorflow-grid
 Published: December 2026
-Topic: Agents and decisions
+Topic: AI agents
 Author: Esther Kadosh
 
-10,000 agents copy their neighbours. Up to 83% failing, copying heals the group. Beyond that point, the failures take over.
+A simulation of 10,000 agents that copy each other. It finds the point where mistakes take over the whole group.
 
 **In short.** Copying turns a few failures into a takeover once 83.4% of the agents are failing (95% interval 82.3% to 84.2%, 20 seeds per level). Below that level, copying heals the group. The simulation has 10,000 grid agents that copy their neighbours, fail at random and get repaired by probes. They are not language models.
 
-## Results
+*The same rule, two endings. Dark squares are healthy, and each colour is one kind of fault.*
+
+## What I built
+
+- A world of 10,000 simple agents on a board. Each one is healthy or has one of five faults.
+- A repair crew with a budget that grows when there are too many faults and shrinks when there are few.
+- 720 runs from 36 starting points, set up so that anyone can repeat them and get the same numbers.
+- An experiment in the browser: choose how many agents start with a fault, and watch.
+
+## Background
+
+AI systems are often built from several agents that pass work to one another. When one of them makes a mistake, the next one may believe it and pass it on. Rumours in an office work the same way.
+
+This project asks the question in the simplest possible world. Picture a board with 10,000 squares. In every round, each square looks at its neighbours and copies what most of them do. Some squares are faulty from the start. Who wins?
+
+The squares follow fixed rules and use no language model. That is on purpose: when every rule is known, the answer can be checked with simple arithmetic.
+
+## How it works
+
+1. **Start**A chosen share of the agents gets one of five faults.
+2. **Copy**In every round, each agent takes the most common state among itself and its four neighbours.
+3. **Repeat**Twenty rounds, twenty runs, from each of 36 starting points.
+4. **Repair**In a second series, the crew repairs groups of faulty agents while new faults keep appearing.
+
+## What came out
+
+- **83%** The tipping point; Below it, copying heals the group. Above it, the mistakes take over.
+- **5 of 6** The same point, from simple arithmetic; With five kinds of fault, healthy stops being the largest group at 83.3%.
+- **13 in 100** The limit of repair; Above this rate of new faults in every round, no budget holds the faults near 10%.
+
+Above five sixths, copying makes things worse
+
+*100 × 100 grid, 20 copying steps, no new failures and no repairs. Mean of 20 seeds per starting level, with the lowest and highest seed.*
+
+How to read the chart: under the dashed line the group got better, above it the group got worse. The lines cross at 83%.
+
+## What it means
+
+Copying makes the largest group larger, whatever it is. For a chain of AI agents this is only an analogy, but a useful one. Protect the quality of the first inputs, because repair has a limit.
+
+## Words on this page
+
+- **Agent** Here, one square on the board that follows fixed rules. In AI, a program that acts on its own toward a goal.
+- **Simulation** A small world inside the computer, where one experiment can be repeated hundreds of times.
+- **Tipping point** The level at which the result flips.
+- **Run and step** A run is one play of the simulation from start to end. A step is one round of copying inside it.
+- **Seed** The number that starts the chance in a program. The same seed gives the same run.
+- **95% interval** The range in which the true value most likely lies.
+
+## The full analysis: method, tests, limits and sources
+
+**The question.** When does copying turn a few failures into a takeover? 10,000 agents copy their neighbours. Up to 83% failing, copying heals the group. Beyond that point, the failures take over.
+
+### Results in numbers
 
 With 20 seeds at each of 36 starting levels, the turn is sharp.
 
@@ -145,21 +965,15 @@ With 20 seeds at each of 36 starting levels, the turn is sharp.
 - **k ÷ (k + 1)** Where the turn sits for k error types; 74.8% with three, 80.1% with four, 83.4% with five.
 - **p_error ≤ 0.13** Where the controller can hold 10%; Held: the last 200 steps average 12% failing or less. With a budget ten times smaller, up to 0.12.
 
-Copying turns a majority of failures into a takeover at five sixths
-
-*100 × 100 grid, 20 copying steps, no new failures and no repairs. Mean of 20 seeds per starting level, with the lowest and highest seed.*
-
-## What to remember
+### What to remember
 
 Copying does not create a tipping point. It amplifies the largest state, so failures take over where healthy stops being the largest: five sixths.
 
-## So what
+### So what
 
 - In a chain of agents that copy each other, the share of bad inputs at the start matters more than any later fix.
 - Measure a controller where it acts. Failures born in one step set a floor that no repair budget can lower.
 - Test a heavy tail against other shapes before calling it criticality.
-
-## Details
 
 ### Why it matters
 
@@ -282,655 +1096,179 @@ No repair budget pushes the failing share below p_error
 
 ---
 
-# When should two AI agents stop arguing?
+# Decision Lab
 
-Address: https://www.estherkadosh.com/projects/agents/news-desk-agents
+Address: https://www.estherkadosh.com/projects/agents/decision-lab
 Published: December 2026
-Topic: Agents and decisions
+Topic: AI agents
 Author: Esther Kadosh
 
-Every rejection makes the next approval less likely. The best moment to stop is the price of a person, counted in rounds, minus two.
+A small test world for decisions. It measures what a wrong assumption costs an agent, and what it costs to learn with no map at all.
 
-**In short.** Two AI agents should stop arguing at the price of a person, counted in rounds, minus two. Every rejection is evidence. After R rejections, the chance that the next round passes is 1 in R + 2. After two rejections, a third round passes 1 time in 4. The rule assumes the chance stays the same in every round.
+**In short.** A wrong model of its world costs an agent ten times the risk. On a grid where three steps in ten slide sideways, a planner that assumes no slips steps on a pit in 63% of its walks. A planner that knows the slip rate: 6%. The chances are solved exactly, on small grids with chosen rewards.
 
-## Results
+*Two routes to the star. The blue agent thinks the floor is dry and walks right beside the pits.*
 
-Each rejection lowers the chance of a pass, so a longer limit stops paying after a few rounds.
+## What I built
 
-- **1 in 4** Chance that a third round passes after two rejections; Before the first round it is 1 in 2.
-- **2 rounds** The best limit when a person costs four rounds; A round costs 1. At ten rounds for a person, the best limit is 8.
-- **No ceiling** Expected rounds without a limit; The harmonic sum 1 + 1/2 + 1/3 + … keeps growing.
+- Small worlds on a grid, with a start, a goal, pits and moves that can fail.
+- Two planners with the same map. One knows that the floor is slippery, the other thinks it is dry.
+- A learner with no map, which improves only by trial and error.
+- Exact calculations of the risk, instead of averages over lucky and unlucky runs.
 
-The best limit is the price of a person, minus two rounds
+## Background
 
-*Expected cost in rounds, a round costing 1, with nothing known in advance about the pass chance. Limits 2 and 3 tie when a person costs four rounds.*
+Every plan rests on a picture of the world. A navigation app assumes that the road is open. A delivery robot assumes that the floor is dry. When the picture is wrong, the plan still looks perfect, until something falls into a hole.
 
-## What to remember
+There are two classic ways to choose a route. Planning is like reading a map before the trip. It is quick, but only as good as the map. Learning is like walking without a map and remembering what hurt. It is slow, but it needs no map.
 
-Every rejection makes the next approval less likely. Stop when a person is cheaper than another round.
+This project puts a price on both.
 
-## So what
+## How it works
 
-- Give every review loop a limit and a label for each exit.
-- Price the handoff to a person in rounds, and set the limit from that price.
-- Keep a log of how often drafts pass: it tells you how much patience the loop deserves.
+1. **Build**A grid with a row of pits along the shortest way to the goal.
+2. **Plan**One agent knows how often a step slides sideways. The other assumes that it never happens.
+3. **Learn**In a second world, an agent without a map tries, fails and improves.
+4. **Compare**For every route, the chance of stepping on a pit is calculated exactly.
 
-## Details
+## What came out
+
+- **63%** Risk of a pit, for the agent that thinks the floor is dry; When 3 steps in 10 slide sideways.
+- **6%** For the agent that knows; The same floor, a longer and safer route.
+- **3,678** Steps of trial and error; What the learner needs before it matches a planner.
+
+Knowing that the floor is slippery cuts the risk
+
+*Shortcut world, eight pits along the shortest path. Exact chance of stepping on a pit before the goal, by slip rate.*
+
+How to read the chart: the further right, the more slippery the floor. The gap between the lines is the price of the wrong assumption.
+
+## What it means
+
+Before trusting a plan, ask which assumption it rests on. Here a small error cost nothing, and a larger one made the risk ten times higher.
+
+## Words on this page
+
+- **Agent** Here, the program that walks through the grid and chooses each step.
+- **Model** Here, a picture of how the world reacts to each step.
+- **Planner** An agent that works out its route from the map before it moves.
+- **Value iteration** A way to plan. It works out, square by square, how good it is to stand there.
+- **Q-learning** A way to learn from trial and error, without a map.
+- **Reinforcement learning** Learning from rewards and penalties. Q-learning is one example.
+- **Slip rate** How often a step slides to the side.
+
+## The full analysis: method, tests, limits and sources
+
+**The question.** What does a wrong model cost an agent? When three steps in ten slide sideways, an agent that thinks the floor is dry steps on a pit in 63% of its walks. One that knows better: 6%.
+
+### Results in numbers
+
+Two planners cross the same shortcut beside a row of pits. One knows how often a move slides sideways, the other assumes it never does.
+
+- **63% → 6%** Chance of a pit, wrong model → right model; 30% slip rate. Exact from the transition model, not sampled.
+- **36 episodes** For the learner to match the planner; Median of 20 seeds, about 3,678 moves of trial and error. γ = 0.9, p = 0.8.
+- **22.53 vs 22.50** Sampled steps against the exact answer; 10,000 runs. The exact answer is 18 moves ÷ 0.8.
+
+### What to remember
+
+A model's errors are free until they are not. The wrong plan costs nothing at 5% slips, and 216 points a run at 40%.
+
+### So what
+
+- Before trusting a plan, ask which assumption it rests on and how often that assumption fails.
+- Measure the price of an assumption across its whole range, not at one point.
+- Learning from experience removes the model risk, but here it costs about 3,678 moves of trial and error.
 
 ### Why it matters
 
-Agent systems often add a reviewer, a second model that checks the first. The reviewer needs a rule for when to stop.
+Every agent that plans uses a model of what its actions do. When the model is wrong, the plan can look perfect and still fail.
 
-A loop with no limit can run up the bill. A loop that ends without a label hides how it ended.
+Learning without a model avoids that risk, but pays in experience. This exhibit measures both prices on the same worlds.
 
 ### How it works
 
-An AI writer sends a draft to an AI editor, who approves it or sends it back with notes. Nothing is known in advance about how often drafts pass, so every rejection is a sign that the next round may fail too. The rule compares the price of one more round with the price of a person.
+Two agents plan a route over a grid. One uses the true chance that a step slides sideways, the other assumes it never happens. Both then walk the same slippery floor. A third agent has no model at all and learns by trial and error.
 
-*Editor loop*
+*From a world to a measured policy*
 
 ### Abstract
 
-When should an editor agent stop sending a draft back? Every rejection is also evidence that the next round will fail. If nothing is known about the pair in advance, the chance that the next round passes is 1 in R + 2 after R rejections. So the best limit is the price of a person, counted in rounds, minus two. The rule assumes that the chance stays the same from round to round.
+What does an agent pay for a wrong model of its world? Value iteration plans with a model and Q-learning learns without one. Each policy's expected steps and pit chance are solved exactly, without sampling. At a 30% slip rate, a planner that ignores slips steps on a pit 63% of the time, against 6% for one that knows. The worlds are small and the rewards are chosen, so the numbers describe these grids only.
 
 ### Method
 
-The routing rule is one function, tested without a model:
+The world is a grid. A move goes where intended with probability p and slides sideways otherwise. Value iteration solves the Bellman equation:
 
-$$ \text{next}(a, r) = \begin{cases} \text{publish} & a \\ \text{revise} & \neg a,\ r < L \\ \text{publish, marked “round limit”} & \neg a,\ r \ge L \end{cases} $$
+$$ V(s) = \max_{a} \sum_{s'} P(s' \mid s, a) \left[ r(s, a, s') + \gamma V(s') \right] $$
 
-a is the editor’s verdict, r the round and L = 2 the limit. An unreadable verdict counts as a no.
+V(s) is the value of a cell, P the transition model, r the reward and γ the discount. The sweeps repeat until no value moves by more than a small tolerance.
 
-Nothing is known in advance, so every pass chance p from 0 to 1 is equally likely. Each rejection shifts the odds:
+The learner gets no model. After each move it updates one entry of its table:
 
-$$ P(\text{next passes} \mid R \text{ rejections}) = \frac{\int_0^1 p\,(1-p)^R\,dp}{\int_0^1 (1-p)^R\,dp} = \frac{1}{R+2} $$
+$$ Q(s, a) \leftarrow Q(s, a) + \eta \left[ r + \gamma \max_{a'} Q(s', a') - Q(s, a) \right] $$
 
-R counts the rejections so far. Before the first round the chance is 1 in 2; after two rejections it is 1 in 4.
+It nudges its estimate toward the reward plus the best estimate at the next cell, with step size η.
 
-A round costs c and handing the draft to a person costs h. A limit of L rounds then costs, on average:
+Policies are compared without sampling. For a fixed policy π, the expected steps to the goal solve a linear system:
 
-$$ C(L) = c\left(1 + \frac{1}{2} + \dots + \frac{1}{L}\right) + \frac{h}{L+1} $$
+$$ T(s) = 1 + \sum_{s'} P_{\pi}(s' \mid s)\, T(s'), \qquad T(\text{goal}) = 0 $$
 
-Round k happens with chance 1/k, and all L rounds fail with chance 1/(L + 1).
+The pit chance comes from a similar system on the same chain. Two policies then differ by their rules, not by luck.
 
-One more round pays while its expected saving is larger than its price:
+The price of a wrong model is the reward it gives up when moves really slip at rate σ:
 
-$$ \frac{h}{L+2} > c \quad\Longrightarrow\quad L^{*} = \left\lceil \frac{h}{c} \right\rceil - 2,\ \text{never below } 0 $$
+$$ \Delta(\sigma) = \mathbb{E}\left[ R \mid \pi_{\text{right}}, \sigma \right] - \mathbb{E}\left[ R \mid \pi_{\text{wrong}}, \sigma \right] $$
 
-At L*, the next round would save exactly its price or less. Ties go to the shorter limit.
+Both policies run in the same world. Only the model behind each plan differs.
 
 ### The numbers as a table
 
-| Limit | Expected rounds | Reach the limit | Cost, person = 4 rounds | Cost, person = 10 rounds |
+| Slip rate | Right model: steps | Right model: pit chance | Wrong model: steps | Wrong model: pit chance |
 | --- | --- | --- | --- | --- |
-| 1 | 1.00 | 50% | 3.00 | 6.00 |
-| 2 | 1.50 | 33% | 2.83 | 4.83 |
-| 3 | 1.83 | 25% | 2.83 | 4.33 |
-| 5 | 2.28 | 17% | 2.95 | 3.95 |
-| 8 | 2.72 | 11% | 3.16 | 3.83 |
-| 10 | 2.93 | 9% | 3.29 | 3.84 |
+| 0% | 11.0 | 0% | 11.0 | 0% |
+| 10% | 15.0 | 7% | 13.0 | 32% |
+| 20% | 17.8 | 14% | 15.5 | 51% |
+| 30% | 26.8 | 6% | 18.8 | 63% |
 
 ### A step further
 
-If the pair has a record, use it. After three passes and one failure, the best limit rises from 2 rounds to 10.
+Up to a 5% slip rate the wrong model costs nothing. At 20% it costs 74 points a run, at 40% 216.
 
-A log of earlier loops replaces the guess. With s passes and f failures seen before, the chance that the next round passes after R rejections is P = (s + 1) ÷ (s + f + 2 + R).
+Each run earns +100 at the goal, −1 a move and −100 for each pit visit. The price is the expected reward lost by planning as if moves never slip.
 
-The best limit becomes L* = ⌈(s + 1)·h/c⌉ − s − f − 2.
+Up to a 5% slip rate the price is zero. With γ = 0.9, the shortcut beside the pits is still the best route for both planners.
 
-With a person at four rounds, no history gives a limit of 2. Three passes and one failure give 10. One pass and three failures give 2.
+From 7.5% it grows: 24 points a run, then 74 at 20% and 216 at 40%. The more slips, the faster it grows.
 
-A log of past rounds sets the limit better than a guess.
+A wrong model costs nothing at 5% slips, then more and more
 
-[The analysis and its test](https://github.com/estherkadosh/news-desk-agents/blob/main/stopping_rule.py)
+*Shortcut world. Expected reward of the right-model planner minus the wrong-model planner, per run, solved exactly at 17 slip rates.*
 
-### Limits
-
-- Editor approval is a model's opinion, not a fact check.
-- A wrong claim that is also in the research notes will pass.
-- The rule assumes that the chance does not change between rounds. A writer that learns from the notes would deserve more rounds.
-
-### References
-
-1. Madaan et al. (2023). Self-Refine: Iterative Refinement with Self-Feedback. NeurIPS 2023. [Link](https://arxiv.org/abs/2303.17651)
-2. Anthropic (2024). Building effective agents. [Link](https://www.anthropic.com/research/building-effective-agents)
-3. Zabell (1989). The rule of succession. Erkenntnis 31, 283–321. [Link](https://doi.org/10.1007/BF01236567)
-4. CrewAI documentation. [Link](https://docs.crewai.com/)
-
-## Questions
-
-**When should the editor stop sending a draft back?** When a person costs less than another round. With nothing known in advance, the best limit is the price of a person, counted in rounds, minus two. That is 2 rounds when a person costs four, and 8 when a person costs ten.
-
-**Why does each rejection lower the chance of a pass?** Every rejection is evidence that the next round will fail. With every pass chance equally likely at the start, the chance after R rejections is 1 in R + 2. That is 1 in 2 before the first round and 1 in 4 after two rejections.
-
-**What happens when the loop has no limit?** The expected number of rounds has no ceiling, because the harmonic sum 1 + 1/2 + 1/3 + … keeps growing. A loop with no limit can run up the bill.
-
-**What should a company do differently?** Give every review loop a limit and a label for each exit. Price the handoff to a person in rounds, and set the limit from that price. Keep a log of how often drafts pass: it tells you how much patience the loop deserves.
-
----
-
-# Can a CV search answer only from what the CVs say?
-
-Address: https://www.estherkadosh.com/projects/search/cv-search-rag
-Published: December 2026
-Topic: Search and retrieval
-Author: Esther Kadosh
-
-Yes, if the search finds the right passage. Closest match answers 16 of 16 questions correctly. A search built for variety answers 9.
-
-**In short.** A CV search answers only from the CVs when the search finds the right passage. The test has 24 questions over five invented one-page CVs. Plain similarity search answers 16 of 16 answerable questions correctly; a search built for variety (MMR) answers 9. Code checks every citation; the gold set shows the mechanism, not a general rate.
-
-## Results
-
-- **16 of 16** Correct answers, similarity search; 16 questions whose answer is in the CVs.
-- **9 of 16** Correct answers, MMR; Same questions. MMR drops the passages that hold the answer.
-- **7 of 8** Correct refusals, similarity search; 8 questions with no answer in the CVs. MMR: 8 of 8.
-
-Similarity search finds the answer more often
-
-*24 questions over 5 invented CVs, gpt-4o-mini.*
-
-## What to remember
-
-Variety is a cost in retrieval when the answer sits in one document. MMR traded the proving passages for other people's CVs.
-
-## So what
-
-- Measure retrieval on its own, before the model, with the proving passages marked in the gold set.
-- Choose variety only when answers are spread over many documents.
-- Check citations in code, not in a prompt. The model should not grade itself.
-
-## Details
-
-### Why it matters
-
-A search over CVs must not move one person's experience onto another name. That error reads fluently and can cost someone a job.
-
-Retrieval decides what the model can see. If the proving passage is not retrieved, no prompt can save the answer.
-
-### How it works
-
-Five invented CVs are cut into ten passages. For each question the search hands six of them to a language model, which must cite a passage for every sentence. Code checks every citation. An answer that fails twice becomes a refusal.
-
-*Retrieval pipeline*
-
-### Abstract
-
-Can a CV search answer only from what the CVs say? 5 invented CVs become 10 chunks, the 6 closest go to gpt-4o-mini, and code checks every citation. Plain similarity search answers 16 of 16 answerable questions correctly; MMR, built for variety, answers 9. The gold set has 24 questions over five one-page CVs, so it shows the mechanism, not a general rate.
-
-### Method
-
-Chunks and questions become vectors with MiniLM. Similarity search ranks chunks by cosine similarity:
-
-$$ \cos(q, d) = \frac{q \cdot d}{\lVert q \rVert\, \lVert d \rVert} $$
-
-q is the question’s vector and d a chunk’s. The 6 highest go to the model, numbered.
-
-MMR picks chunks one at a time and trades relevance against variety:
-
-$$ \text{next} = \underset{d \in C \setminus S}{\mathrm{arg\,max}} \Big[ \lambda \cos(q, d) - (1 - \lambda) \max_{d' \in S} \cos(d, d') \Big] $$
-
-C holds the 20 best candidates and S the chunks already picked. λ = 1 is plain relevance; the results here use λ = 0.5.
-
-Every sentence must cite a numbered passage that exists and belongs to the person it names. A failing answer goes back once, then is rejected.
-
-Evidence recall asks whether retrieval finds every passage that proves the answer:
-
-$$ \text{evidence recall@}k = \frac{1}{|Q|} \sum_{q \in Q} \mathbf{1}\left[ E_q \subseteq \text{top}_k(q) \right] $$
-
-E_q is the set of proving passages for question q, marked in the gold set. This measure calls no model.
-
-### The numbers as a table
-
-| Measure | Similarity search | MMR |
-| --- | --- | --- |
-| Passage with the answer retrieved | 16 of 16 | 9 of 16 |
-| Correct answers | 16 of 16 | 9 of 16 |
-| Refused although the answer is there | 0 of 16 | 5 of 16 |
-| Correct refusals | 7 of 8 | 8 of 8 |
-
-With a second model, gpt-6-luna, similarity search answers 16 of 16 and MMR 9 of 16.
-
-### A step further
-
-Variety drops nine passages that hold an answer, and seven questions lose their evidence. That is the whole gap between 16 and 9 correct answers.
-
-This analysis calls no model. For each answerable question it asks whether every proving passage was retrieved, across k and λ.
-
-At k = 6 and λ = 0.5, MMR drops 41 chunks that similarity keeps. 9 hold a proving passage, and 7 questions lose their evidence.
-
-That is the whole gap between 16 and 9 correct answers. The variety MMR adds comes from other people’s CVs.
-
-Raising λ to 0.75 recovers most of it: 88% at k = 6. With 10 chunks in the index, these shares describe this index only.
-
-Similarity finds every proving passage from k = 6; MMR needs the whole index
-
-*16 answerable questions, 10 chunks in the index, MiniLM embeddings. Retrieval only, no model calls.*
-
-[The analysis and its test](https://github.com/estherkadosh/cv-search-rag/blob/main/retrieval_sweep.py)
+[The analysis and its test](https://github.com/estherkadosh/decision-lab/blob/main/decision_lab/experiments.py)
 
 ### Limits
 
-- The checks prove a citation exists, not that it supports the sentence.
-- Every PDF is one page long, so the page number is always 1.
-- The mode is chosen on the same 24 questions it is reported on.
-- 6 of 10 chunks are retrieved, so the model sees 60% of the collection.
+- Small worlds and tabular methods. Nothing here scales to large state spaces as written.
+- Rewards and penalties are chosen, not estimated. A pit costs 100 and the agent goes on.
+- 20 seeds per setting. The medians are stable, the tails are not.
+- The learner's route can drift after it is found, so the score is measured after every episode.
+- The learner in the browser draws its own random numbers, so its counts vary.
 
 ### References
 
-1. Carbonell and Goldstein (1998). The use of MMR, diversity-based reranking for reordering documents and producing summaries. SIGIR 1998. [Link](https://doi.org/10.1145/290941.291025)
-2. Lewis et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS 2020. [Link](https://arxiv.org/abs/2005.11401)
-3. Reimers and Gurevych (2019). Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. EMNLP 2019. [Link](https://arxiv.org/abs/1908.10084)
-4. Wang et al. (2020). MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers. NeurIPS 2020. [Link](https://arxiv.org/abs/2002.10957)
+1. Bellman (1957). Dynamic Programming. Princeton University Press.
+2. Watkins and Dayan (1992). Q-learning. Machine Learning 8, 279–292. [Link](https://doi.org/10.1007/BF00992698)
+3. Sutton and Barto (2018). Reinforcement Learning: An Introduction, second edition. MIT Press. [Link](http://incompleteideas.net/book/the-book-2nd.html)
 
 ## Questions
 
-**How often does each retrieval mode answer correctly?** Plain similarity search answers 16 of 16 answerable questions correctly, and MMR answers 9 of 16. The gold set has 24 questions over five one-page CVs, so it shows the mechanism, not a general rate.
+**What does a wrong model cost at a 30% slip rate?** A planner that ignores slips steps on a pit 63% of the time; one that knows the slip rate does so 6% of the time. Both chances are solved exactly from the transition model, not sampled.
 
-**Why does MMR answer fewer questions?** MMR trades relevance for variety. At k = 6 and λ = 0.5 it drops 41 chunks that similarity keeps. 9 of them hold a proving passage, and 7 questions lose their evidence. The variety it adds comes from other people's CVs.
+**Is learning without a model the safer choice?** It removes the risk of a wrong model but pays in experience. The learner needs a median of 36 episodes, about 3,678 moves of trial and error, to match the planner.
 
-**What do the citation checks prove?** That every sentence cites a numbered passage that exists and belongs to the person it names. A failing answer goes back once, then is rejected. The checks prove a citation exists, not that it supports the sentence.
+**When does a wrong model start to cost something?** Up to a 5% slip rate it costs nothing, because the shortcut beside the pits is still the best route for both planners. From 7.5% the price grows: 74 points a run at 20% and 216 at 40%.
 
-**What should a company do differently?** Measure retrieval on its own, before the model, with the proving passages marked in the gold set. Choose variety only when answers are spread over many documents. Check citations in code, so the model does not grade itself.
-
----
-
-# Does an LLM reranker put the right ticket in the top five?
-
-Address: https://www.estherkadosh.com/projects/search/llm-rerank-eval
-Published: December 2026
-Topic: Search and retrieval
-Author: Esther Kadosh
-
-Yes, if the model may read enough. With 15 tickets to read, all the right ones reach the top five. Keyword search alone brings 78%.
-
-**In short.** An LLM reranker puts every right ticket in the top five when it may read 15 candidates. The test uses 21 Hebrew support tickets and 10 queries. Recall@5 rises from 0.783 with keyword search (BM25) alone to 1.000 after reranking, for about $0.067 per 1,000 queries. Ten queries and one annotator leave the size of the gain uncertain.
-
-## Results
-
-- **1.000** Recall@5 after reranking 15 candidates; BM25 alone: 0.783. 10 queries, 21 tickets.
-- **1.000** MRR@5 after reranking; BM25 alone: 0.767. The same at N = 5, 10 and 15.
-- **3 of 3** Runs with identical scores; Repeats with identical scores, gpt-6-luna at temperature 0.
-
-Recall@5 grows with the candidate pool
-
-*10 queries over 21 tickets, mean of 3 runs, gpt-6-luna. The dashed line is BM25 alone.*
-
-## What to remember
-
-A reranker can only reorder what the first stage hands it. The gain comes from handing it more candidates, at a fraction of a cent per hundred queries.
-
-## So what
-
-- Give the reranker enough candidates to find what the keywords missed.
-- Report an interval with every gain measured on a handful of queries.
-- Price the model per thousand queries before arguing about it. Here it is under ten cents.
-
-## Details
-
-### Why it matters
-
-Readers look at the first few results. A relevant ticket in sixth place is a missed answer.
-
-Keyword search misses rephrased complaints. A language model reads meaning, but every call costs money and time.
-
-### How it works
-
-A keyword search ranks 21 support tickets. A language model reads the first 5, 10 or 15 and puts them in a new order. The score is the share of the right tickets that reach the top five, over ten test queries.
-
-*Two-stage retrieval*
-
-### Abstract
-
-Does an LLM reranker put the right support ticket in the top five, and at what cost? BM25 ranks 21 Hebrew tickets, the top N go to gpt-6-luna to be reordered, and a paired bootstrap over 10 queries gives intervals. With 15 candidates, Recall@5 rose from 0.783 to 1.000, a gain of +0.217 (95% interval 0.083 to 0.350), for about $0.067 per 1,000 queries. Ten queries and one annotator make the intervals wide: the direction is clear, the size is not.
-
-### Method
-
-BM25 scores each ticket d against a query q from word counts:
-
-$$ \text{BM25}(q, d) = \sum_{w \in q} \text{IDF}(w)\, \frac{f(w, d)\,(k_1 + 1)}{f(w, d) + k_1 \left(1 - b + b\, \frac{|d|}{\text{avgdl}}\right)} $$
-
-f(w, d) counts the word in the ticket, |d| is its length and IDF rewards rare words. Here k1 = 1.5 and b = 0.75.
-
-The model sees the top N and returns their IDs in order. Two measures score the result:
-
-$$ \text{Recall@5} = \frac{|\text{relevant} \cap \text{top 5}|}{|\text{relevant}|}, \qquad \text{MRR@5} = \frac{1}{\text{rank of the first relevant}} $$
-
-MRR@5 is zero when no relevant ticket reaches the top five. Both are averaged over the queries.
-
-Each query has two scores, with and without the reranker. The paired bootstrap keeps them together:
-
-$$ \Delta^{*} = \frac{1}{m} \sum_{i=1}^{m} \left( s^{\text{rerank}}_{q^{*}_i} - s^{\text{BM25}}_{q^{*}_i} \right) $$
-
-Draw m = 10 queries with replacement and take the mean gain. Repeat 10,000 times; the middle 95% of the gains is the interval.
-
-$$ \text{cost} = \frac{T_{\text{in}}\, c_{\text{in}} + T_{\text{out}}\, c_{\text{out}}}{10^{6}} $$
-
-T counts the tokens of the exact prompt and of a five-ID reply. At December 2026 prices, c is 0.10 USD in and 0.50 USD out per million tokens.
-
-### The numbers as a table
-
-| Candidates | Recall@5, BM25 | Recall@5, best possible | Recall@5, reranked | MRR@5, BM25 | MRR@5, reranked |
-| --- | --- | --- | --- | --- | --- |
-| 5 | 0.783 | 0.783 | 0.783 | 0.767 | 1.000 |
-| 10 | 0.783 | 0.900 | 0.900 | 0.767 | 1.000 |
-| 15 | 0.783 | 1.000 | 1.000 | 0.767 | 1.000 |
-
-### A step further
-
-With only ten queries, the gain is clear of chance only when the model reads 15 tickets. That costs about 7 cents per 1,000 queries.
-
-Ten queries are few, so every gain gets an interval. The bootstrap resamples queries and keeps each query’s two scores together.
-
-At N = 5 the reranker cannot raise recall: it only reorders what BM25 found. It still lifts MRR@5 by +0.233 (interval 0.050 to 0.417).
-
-At N = 10 the recall interval, 0.000 to 0.233, touches zero. At N = 15 it does not: 0.083 to 0.350.
-
-The money is small. At N = 15 the model reads 593 input tokens a query, about $0.067 per 1,000 queries. Here the limit is the candidate pool, not the bill.
-
-The recall gain clears zero only with 15 candidates
-
-*Paired bootstrap over 10 queries, 10,000 resamples. Right: model cost per 1,000 queries, from tokens of the exact prompts.*
-
-[The analysis and its test](https://github.com/estherkadosh/llm-rerank-eval/blob/main/uncertainty.py)
-
-### Limits
-
-- With 15 candidates, the model reads 71% of the collection.
-- Some relevant tickets score zero in BM25 and enter by list order.
-- The gold labels come from one annotator.
-- 10 queries show the shape of the effect, not its size.
-- The reranker cannot add a ticket that BM25 did not hand over.
-
-### References
-
-1. Robertson and Zaragoza (2009). The Probabilistic Relevance Framework: BM25 and Beyond. Foundations and Trends in Information Retrieval 3, 333–389. [Link](https://doi.org/10.1561/1500000019)
-2. Nogueira and Cho (2019). Passage Re-ranking with BERT. arXiv:1901.04085. [Link](https://arxiv.org/abs/1901.04085)
-3. Sun et al. (2023). Is ChatGPT Good at Search? Investigating Large Language Models as Re-Ranking Agents. EMNLP 2023. [Link](https://aclanthology.org/2023.emnlp-main.923/)
-4. Efron and Tibshirani (1993). An Introduction to the Bootstrap. Chapman and Hall.
-
-## Questions
-
-**How much does the reranker improve Recall@5?** With 15 candidates, Recall@5 rises from 0.783 to 1.000, a gain of +0.217 with a 95% interval of 0.083 to 0.350. The interval comes from a paired bootstrap over 10 queries.
-
-**Why does the reranker not raise recall with 5 candidates?** A reranker can only reorder what BM25 hands it. At N = 5 it cannot raise recall, but it still lifts MRR@5 by +0.233, with an interval of 0.050 to 0.417.
-
-**What does the reranker cost?** At N = 15 the model reads 593 input tokens a query, about $0.067 per 1,000 queries. Here the limit is the candidate pool, not the bill.
-
-**What should a company do differently?** Give the reranker enough candidates to find what the keywords missed. Report an interval with every gain measured on a handful of queries. Price the model per thousand queries before arguing about it: here it is under ten cents.
-
----
-
-# Does news sentiment predict tomorrow’s returns?
-
-Address: https://www.estherkadosh.com/projects/markets/news-signals
-Published: December 2026
-Topic: Markets and signals
-Author: Esther Kadosh
-
-On paper, yes. At the first moment you could really trade on the news, the gain is gone.
-
-**In short.** News sentiment predicts tomorrow’s returns only on paper. Qwen3-4B scores 131,148 articles about S&P 500 companies. A long-short portfolio on the daily tone reaches t = 2.16 from close to next close over 154 days. From the next open, the first price surely after the news, it is −0.68. The articles carry a date and no clock time.
-
-## Results
-
-A shift of a few hours turns a significant result into a leak.
-
-- **2.16** t-statistic, close to next close; 154 trading days, before costs.
-- **3.47** t-statistic, close to next open; Articles have no clock time, so news after the close leaks in.
-- **−0.68** t-statistic, next open to close; The first trade surely after the news. 154 trading days.
-
-The whole gain comes overnight
-
-*154 trading days, 2026-01-02 to 2026-08-13. Each day: long the top fifth by news tone, short the bottom fifth.*
-
-## What to remember
-
-A signal is only as good as the first moment you could trade on it. Moved to that moment, this one is gone.
-
-## So what
-
-- Ask when the information became public, then backtest from that moment.
-- Report a break-even cost next to any daily strategy. Here it is about 3.9 bp a trade.
-- Treat a t-statistic found after several tries as an idea to test on new days.
-
-## Details
-
-### Why it matters
-
-A backtest that looks significant is the cheapest way to lose money, first on paper and then for real.
-
-News tone is a popular signal, and the timing of the trade is the easiest thing to get wrong.
-
-### How it works
-
-A language model scores the tone of 131,148 articles about S&P 500 companies. Each day the test buys the 20% of stocks with the best news and sells the 20% with the worst. The same trades are then timed in four ways, from the close of the news day to a day later.
-
-*News to signal*
-
-### Abstract
-
-Does the tone of a day's news predict which S&P 500 stocks rise next? Qwen3-4B scores 131,148 articles, the scores become one signal per company per day, and a long-short portfolio trades on it at four different times. Close to close the result looks strong, t = 2.16 over 154 days; from the next open, the first price surely after the news, it is −0.68. Articles carry a date and no clock time, so the data cannot separate an overnight effect from a leak.
-
-### Method
-
-Each article gets a tone score s from −1 to +1. Per company and day, the scores are averaged with weights:
-
-$$ S_{c,t} = \frac{\sum_{a} w_a\, s_a}{\sum_{a} w_a}, \qquad w_a = q_{\text{src}(a)} \left( |s_a| + 0.1 \right) $$
-
-q is the source’s quality weight, from 1 to 3. Neutral articles count for little.
-
-Each day the test buys the top fifth by signal and sells the bottom fifth:
-
-$$ r^{\text{LS}}_t = \bar{r}_{\text{top fifth}} - \bar{r}_{\text{bottom fifth}} $$
-
-Each leg’s mean is weighted by coverage. The return runs over one of four windows: close to next close, close to next open, next open to next close, or one day later.
-
-$$ t = \frac{\bar{r}}{s_r / \sqrt{T}} $$
-
-T = 154 trading days. It assumes the days are independent.
-
-Neighbouring days can move together. The moving-block bootstrap resamples runs of b = 5 days:
-
-$$ \bar{r}^{*} = \frac{1}{T} \sum_{j=1}^{\lceil T/b \rceil} \sum_{u=0}^{b-1} r_{\tau_j + u} $$
-
-τ_j are random block starts, and the series is cut back to T days. Repeating it 10,000 times gives the interval.
-
-$$ c^{*} = \frac{\bar{r}}{4} $$
-
-Both legs open and close every day, so there are four trades. Any cost per trade above c* turns the mean negative.
-
-### The numbers as a table
-
-- **1.05** t-statistic with a 2 bp cost; Close to next close, 2 bp per trade. At 5 bp: −0.62.
-
-| Position held | Mean per day | t-statistic | Days with a gain |
-| --- | --- | --- | --- |
-| Close of the news day to next close | +15.5 bp | 2.16 | 56.5% |
-| Close of the news day to next open | +19.0 bp | 3.47 | 61.7% |
-| Next open to next close | −3.8 bp | −0.68 | 48.7% |
-| One day later, close to close | −13.8 bp | −2.28 | 39.0% |
-
-### A step further
-
-Traded at the next open, the result cannot be told apart from zero. And a cost of 0.04% a trade is enough to erase the gain at the close.
-
-The t-statistic treats days as independent. Resampling whole weeks keeps short-run dependence and widens the intervals.
-
-Close to close, the interval runs from −0.1 to +31.0 bp a day: it touches zero. A cost of 3.9 bp per trade erases its mean.
-
-Only the overnight window stays above zero, +6.5 to +32.1 bp. It is also the window that news after the close can leak into.
-
-From the next open, the interval is −13.4 to +5.3 bp. Nothing tradable is left to pay the costs.
-
-Traded at the next open, the interval straddles zero
-
-*154 trading days. Moving-block bootstrap, blocks of 5 days, 10,000 resamples. Right: cost per trade that brings the mean to zero.*
-
-[The analysis and its test](https://github.com/estherkadosh/news-signals-Esther/blob/main/src/intervals.py)
-
-### Limits
-
-- 154 days in one market period is a small sample.
-- Articles have a date but no clock time.
-- Weights, prompt and model are chosen on these same days.
-- The company list is one snapshot, so past members are missing.
-- 9 of 505 companies have no prices today.
-- A backtest is not a forecast or investment advice.
-
-### References
-
-1. Tetlock (2007). Giving Content to Investor Sentiment: The Role of Media in the Stock Market. Journal of Finance 62, 1139–1168. [Link](https://doi.org/10.1111/j.1540-6261.2007.01232.x)
-2. Künsch (1989). The Jackknife and the Bootstrap for General Stationary Observations. Annals of Statistics 17, 1217–1241. [Link](https://doi.org/10.1214/aos/1176347265)
-3. Harvey, Liu and Zhu (2016). … and the Cross-Section of Expected Returns. Review of Financial Studies 29, 5–68. [Link](https://doi.org/10.1093/rfs/hhv059)
-4. Qwen Team (2025). Qwen3 Technical Report. arXiv:2505.09388. [Link](https://arxiv.org/abs/2505.09388)
-
-## Questions
-
-**Does news sentiment predict tomorrow's returns?** Close to close the result looks strong, t = 2.16 over 154 days. Traded from the next open, the first price surely after the news, it is −0.68. Articles have no clock time, so news after the close leaks into the strong result.
-
-**Why does the overnight window look best?** Close to next open has a t-statistic of 3.47, but articles carry a date and no clock time. News published after the close leaks into that window.
-
-**What trading cost erases the signal?** Close to close, a cost of 3.9 bp per trade erases the mean, since both legs open and close every day. At 2 bp per trade the t-statistic falls to 1.05, and at 5 bp it is −0.62.
-
-**What should a company do differently?** Ask when the information became public, then backtest from that moment. Report a break-even cost next to any daily strategy; here it is about 3.9 bp a trade. Treat a t-statistic found after several tries as an idea to test on new days.
-
----
-
-# Which sentences of an earnings call can a reader skip?
-
-Address: https://www.estherkadosh.com/projects/markets/earnings-call-filter
-Published: December 2026
-Topic: Markets and signals
-Author: Esther Kadosh
-
-About one in ten. A small filter skips 82% of the stock phrases and keeps 98.9% of the real sentences.
-
-**In short.** A reader can skip about one sentence in ten of an earnings call: the stock phrases, such as welcomes, safe-harbour warnings, operator cues and thanks. On 171 public transcripts, a small filter catches 82.1% of that boilerplate and keeps 98.9% of the real sentences, macro-F1 0.921. The labels come from language models, not from people.
-
-## Results
-
-The filter is held to one rule. It may drop a stock phrase, but it must keep at least 96% of the real sentences.
-
-- **98.9%** Real sentences kept; 439 of the 444 real sentences in the test set. The floor is 96%.
-- **82.1%** Boilerplate caught; 46 of the 56 stock phrases in the test set.
-- **0.921** Macro-F1 on the test set; 95% bootstrap interval 0.878 to 0.957.
-
-Sentence embeddings do most of the work
-
-*Each feature set gets the same model and its own threshold, chosen on validation to keep 96% of real sentences. Test set: 500 sentences.*
-
-## What to remember
-
-About one sentence in ten of an earnings call is a stock phrase. A simple linear model can drop most of them and keep almost every real sentence.
-
-## So what
-
-- Filter before you score tone or feed a model. Prepared remarks are 21.1% boilerplate, against 8.0% in the questions and answers.
-- Set the error you cannot afford as a floor, then tune for the rest. Here, losing real content is that error.
-- Test on a company the model never saw before you trust it on a new one.
-
-## Details
-
-### Why it matters
-
-Analysts, search tools and language models all read these calls. Every stock phrase costs reading time and model tokens.
-
-A tone score that counts “thank you” as positive measures politeness, not the business.
-
-The cost is lopsided. Dropping one real sentence about guidance is worse than keeping ten welcomes.
-
-### How it works
-
-Two model judges, and a third when they disagree, label 2,500 sentences from 171 calls as real content or stock phrase. A small linear model learns from these labels and scores every sentence. The cut-off is chosen so that at least 96% of the real sentences stay.
-
-*From transcript to filter*
-
-### Abstract
-
-Earnings calls mix numbers, guidance and answers with stock phrases: welcomes, safe-harbour warnings, operator cues and thanks. This filter drops the stock phrases but must keep at least 96% of the real sentences. On 171 public transcripts it keeps 98.9% of real sentences and catches 82.1% of boilerplate, macro-F1 0.921. Of five models, the two linear ones come first.
-
-### Method
-
-Three model judges label each sampled sentence. Judges 1 and 2 are gpt-4o-mini at temperature 0 and 0.3; gpt-4o votes only when they disagree:
-
-$$ \hat{y} = \text{boilerplate} \iff \sum_{j=1}^{3} \mathbb{1}\left[ v_j = \text{boilerplate} \right] \ge 2 $$
-
-v_j is judge j’s vote. Judges 1 and 2 agree on 99.9% of the 2,500 sentences.
-
-Each sentence becomes one vector. MiniLM gives a vector h_t per token; the sentence vector is their mean, scaled to length 1:
-
-$$ e = \frac{\sum_{t} m_t\, h_t}{\left\lVert \sum_{t} m_t\, h_t \right\rVert} $$
-
-m_t is 1 for a real token and 0 for padding. The 384 numbers join 25 rule features and 6 speaker cues.
-
-The model gives each sentence a boilerplate score s between 0 and 1. A sentence is skipped when s reaches the threshold τ. Two rates measure the result:
-
-$$ R_{\text{real}}(\tau) = \frac{n_{\text{real}}(s < \tau)}{n_{\text{real}}}, \qquad R_{\text{bp}}(\tau) = \frac{n_{\text{bp}}(s \ge \tau)}{n_{\text{bp}}} $$
-
-n counts sentences of one kind by their gold label. R_real is the share of real sentences kept, R_bp the share of boilerplate caught. Raising τ helps the first and hurts the second.
-
-The threshold is chosen on the validation set, never on the test set:
-
-$$ \tau^{*} = \arg\max_{\tau} F_1^{\text{macro}}(\tau) \quad \text{subject to} \quad R_{\text{real}}(\tau) \ge 0.96 $$
-
-τ runs from 0.05 to 0.94 in steps of 0.01. Macro-F1 is the mean of the two classes’ F1 scores, so the rare class counts as much as the common one. Here τ* = 0.51.
-
-### The numbers as a table
-
-- **10.7%** Share of a call that is boilerplate; Mean over 171 calls, 6.5% to 17.1%. Prepared remarks: 21.1%.
-
-| Model at threshold 0.5 | Macro-F1 | Real kept | Boilerplate caught |
-| --- | --- | --- | --- |
-| Linear SVM, calibrated | 0.921 | 98.9% | 82.1% |
-| Logistic regression | 0.916 | 96.9% | 92.9% |
-| Random forest | 0.861 | 99.8% | 60.7% |
-| Gradient boosting | 0.856 | 99.6% | 60.7% |
-| Naive Bayes | 0.830 | 99.8% | 53.6% |
-
-Nine of these ten companies are on the [market map in the Lab](https://www.estherkadosh.com/lab/market-map), among the stocks that move like technology.
-
-### A step further
-
-On a company it never saw, the filter still keeps at least 96% of the real sentences in nine cases out of ten.
-
-A test set from the same ten companies can flatter a model. So each company in turn is left out of training and used as the test.
-
-Real content kept stays at or above the 96% floor for 9 companies. CSCO drops to 95.6%. Boilerplate caught varies more: the median is 78.8%, the lowest 56.0% (INTC).
-
-Resampling the test set 2,000 times gives a macro-F1 interval of 0.878 to 0.957. Without the speaker cues the score is 0.906, inside that interval.
-
-So speaker cues are a lead, not a proven gain. They caught 4 more boilerplate sentences out of 56.
-
-On a company it never saw, the floor holds 9 times in 10
-
-*Each row: trained on the other nine companies, threshold chosen on their validation sentences, tested on the 250 sentences of this one.*
-
-[The analysis and its test](https://github.com/estherkadosh/earnings-call-filter/blob/main/callfilter/models.py)
-
-### Limits
-
-- Ten large technology companies, 2016 to 2020. Banks or retailers may use other stock phrases.
-- Language models made the labels with one rubric. Their agreement is not proof that the labels are right.
-- The test set holds 56 boilerplate sentences, so one sentence moves boilerplate recall by about two points.
-- In the gold set every operator sentence is boilerplate. The speaker cues get that part for free.
-
-### References
-
-1. Roozen and Lelli (2021). Stock Values and Earnings Call Transcripts: a Sentiment Analysis Dataset. DataverseNL, CC0 1.0. [Link](https://doi.org/10.34894/TJE0D0)
-2. Reimers and Gurevych (2019). Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. arXiv:1908.10084. [Link](https://arxiv.org/abs/1908.10084)
-3. Wang, Wei, Dong, Bao, Yang and Zhou (2020). MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers. arXiv:2002.10957. [Link](https://arxiv.org/abs/2002.10957)
-4. Gilardi, Alizadeh and Kubli (2023). ChatGPT Outperforms Crowd-Workers for Text-Annotation Tasks. arXiv:2303.15056. [Link](https://arxiv.org/abs/2303.15056)
-
-## Questions
-
-**How well does the filter keep real sentences?** On 171 public transcripts it keeps 98.9% of real sentences, 439 of the 444 in the test set, above the 96% floor. It catches 82.1% of boilerplate, and macro-F1 is 0.921.
-
-**How much of a call is boilerplate?** 10.7% on average over 171 calls, from 6.5% to 17.1%. Prepared remarks are 21.1% boilerplate, against 8.0% in the questions and answers.
-
-**Does the filter work on a company it never saw?** Each company in turn is left out of training and used as the test. Real content kept stays at or above the 96% floor for 9 companies, and CSCO drops to 95.6%. Boilerplate caught varies more, with a median of 78.8%.
-
-**What should a company do differently?** Filter before you score tone or feed a model. Set the error you cannot afford as a floor, then tune for the rest; here, losing real content is that error. Test on a company the model never saw before you trust it on a new one.
+**What should a company do differently?** Before trusting a plan, ask which assumption it rests on and how often that assumption fails. Measure the price of that assumption across its whole range, not at one point. Here a wrong model is free at 5% slips and costs 216 points a run at 40%.
 
 ---
 
@@ -1029,7 +1367,7 @@ If it passes, you’ve earned some of the confidence you already had. If you can
 2. [Becker et al. · Early-2025 AI and Experienced Open-Source Developers (2025)](https://arxiv.org/abs/2507.09089)
 3. [Perry et al. · Do Users Write More Insecure Code with AI Assistants? (CCS 2023)](https://doi.org/10.1145/3576915.3623157)
 
-Related project: [Does news sentiment predict tomorrow’s returns?](https://www.estherkadosh.com/projects/markets/news-signals)
+Related project: [News Signals](https://www.estherkadosh.com/projects/markets/news-signals)
 
 ## Questions
 
@@ -1139,7 +1477,7 @@ The number may be higher than you hoped. It’s still the first one in the serie
 2. [Deslauriers et al. · Actual Learning Versus Feeling of Learning (PNAS 2019)](https://doi.org/10.1073/pnas.1821936116)
 3. [Roediger & Karpicke · Test-Enhanced Learning (Psychological Science, 2006)](https://doi.org/10.1111/j.1467-9280.2006.01693.x)
 
-Related project: [Does an LLM reranker put the right ticket in the top five?](https://www.estherkadosh.com/projects/search/llm-rerank-eval)
+Related project: [Ticket Search](https://www.estherkadosh.com/projects/search/llm-rerank-eval)
 
 ## Questions
 
@@ -1246,7 +1584,7 @@ If you manage a team, keep the log together for one week and read the lines alou
 2. [Noy & Zhang · Productivity Effects of Generative AI (Science, 2023)](https://doi.org/10.1126/science.adh2586)
 3. [Dell'Acqua et al. · Navigating the Jagged Technological Frontier (HBS, 2023)](https://www.hbs.edu/faculty/Pages/item.aspx?num=64700)
 
-Related project: [When should two AI agents stop arguing?](https://www.estherkadosh.com/projects/agents/news-desk-agents)
+Related project: [AI Newsroom](https://www.estherkadosh.com/projects/agents/news-desk-agents)
 
 ## Questions
 
@@ -1357,7 +1695,7 @@ And if you’re tired, close the computer. You don’t owe tomorrow two days’ 
 2. [Teresa Amabile · The Progress Principle (MindTools interview)](https://www.mindtools.com/a2s3f5g/the-progress-principle/)
 3. [Lally et al. · How Are Habits Formed (Eur. J. Social Psychology, 2010)](https://doi.org/10.1002/ejsp.674)
 
-Related project: [Does an LLM reranker put the right ticket in the top five?](https://www.estherkadosh.com/projects/search/llm-rerank-eval)
+Related project: [Ticket Search](https://www.estherkadosh.com/projects/search/llm-rerank-eval)
 
 ## Questions
 
@@ -1465,7 +1803,7 @@ If the two match, you’ve lost a few minutes and gained a fact. If they don’t
 2. [Wallat et al. · Correctness is not Faithfulness in RAG Attributions (2024)](https://arxiv.org/abs/2412.18004)
 3. [Lee et al. · The Impact of Generative AI on Critical Thinking (CHI 2025)](https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/)
 
-Related project: [Can a CV search answer only from what the CVs say?](https://www.estherkadosh.com/projects/search/cv-search-rag)
+Related project: [CV Search](https://www.estherkadosh.com/projects/search/cv-search-rag)
 
 ## Questions
 
@@ -1588,7 +1926,7 @@ Once a month, try one thing the old way. Learn a small skill from a single examp
 13. [Rumelhart, Hinton & Williams · Learning Representations by Back-Propagating Errors (Nature, 1986)](https://doi.org/10.1038/323533a0)
 14. [Schultz, Dayan & Montague · A Neural Substrate of Prediction and Reward (Science, 1997)](https://doi.org/10.1126/science.275.5306.1593)
 
-Related project: [What does a wrong model cost an agent?](https://www.estherkadosh.com/projects/agents/decision-lab)
+Related project: [Decision Lab](https://www.estherkadosh.com/projects/agents/decision-lab)
 
 ## Questions
 
@@ -1694,7 +2032,7 @@ Take one agent workflow you run today. For each handoff, write three things: who
 3. [Brynjolfsson, Li & Raymond · Generative AI at Work (NBER, 2023)](https://www.nber.org/papers/w31161)
 4. [Coase · The Nature of the Firm (Economica, 1937)](https://doi.org/10.1111/j.1468-0335.1937.tb00002.x)
 
-Related project: [When does copying turn a few failures into a takeover?](https://www.estherkadosh.com/projects/agents/errorflow-grid)
+Related project: [ErrorFlow Grid](https://www.estherkadosh.com/projects/agents/errorflow-grid)
 
 ## Questions
 
@@ -1755,7 +2093,7 @@ The title of [the paper](https://arxiv.org/abs/2604.16839) explains the name: He
 
 **Spreading activation.** To remember, the agent searches once, as before, and then it walks. The search finds the first memory. The strong links find the rest. This is the step from the cake to Dana.
 
-**Consolidation.** A second agent, which the authors call a Reflective Agent, looks for the busiest clusters in the network. It rewrites each of them as a short piece of general knowledge and keeps it in a separate store. In our example, two notes about Dana would become one fact about team meetings. I think of it as the machine’s night of sleep.
+**Consolidation.** A second agent, which the authors call a Reflective Agent, looks for the busiest clusters in the network. It rewrites each of them as a short piece of general knowledge and keeps it in a separate store. In our example, two notes about Dana would become one fact about team meetings. The authors compare it to what the brain does in its sleep.
 
 The authors tested HeLa-Mem on LoCoMo, a set of very long conversations with questions about them. It answered better than the systems it was compared with, in all four kinds of question, and it read less text to do so. That test asks about old conversations. It doesn’t measure thinking.
 
@@ -1796,7 +2134,7 @@ So choose one task that comes back every week. Write five notes about it and lin
 5. [Roediger & McDermott · Creating False Memories (J. Exp. Psychology, 1995)](https://doi.org/10.1037/0278-7393.21.4.803)
 6. [Bush · As We May Think (The Atlantic, 1945)](https://www.w3.org/History/1945/vbush/vbush6.shtml)
 
-Related project: [Can a CV search answer only from what the CVs say?](https://www.estherkadosh.com/projects/search/cv-search-rag)
+Related project: [CV Search](https://www.estherkadosh.com/projects/search/cv-search-rag)
 
 ## Questions
 

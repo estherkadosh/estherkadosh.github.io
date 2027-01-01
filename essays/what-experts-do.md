@@ -91,7 +91,7 @@ If you manage a team, keep the log together for one week and read the lines alou
 2. [Noy & Zhang · Productivity Effects of Generative AI (Science, 2023)](https://doi.org/10.1126/science.adh2586)
 3. [Dell'Acqua et al. · Navigating the Jagged Technological Frontier (HBS, 2023)](https://www.hbs.edu/faculty/Pages/item.aspx?num=64700)
 
-Related project: [When should two AI agents stop arguing?](https://www.estherkadosh.com/projects/agents/news-desk-agents)
+Related project: [AI Newsroom](https://www.estherkadosh.com/projects/agents/news-desk-agents)
 
 ## Questions
 

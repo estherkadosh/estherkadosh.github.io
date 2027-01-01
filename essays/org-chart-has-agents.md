@@ -90,7 +90,7 @@ Take one agent workflow you run today. For each handoff, write three things: who
 3. [Brynjolfsson, Li & Raymond · Generative AI at Work (NBER, 2023)](https://www.nber.org/papers/w31161)
 4. [Coase · The Nature of the Firm (Economica, 1937)](https://doi.org/10.1111/j.1468-0335.1937.tb00002.x)
 
-Related project: [When does copying turn a few failures into a takeover?](https://www.estherkadosh.com/projects/agents/errorflow-grid)
+Related project: [ErrorFlow Grid](https://www.estherkadosh.com/projects/agents/errorflow-grid)
 
 ## Questions
 

@@ -1,15 +1,72 @@
-# Does news sentiment predict tomorrow’s returns?
+# News Signals
 
 Address: https://www.estherkadosh.com/projects/markets/news-signals
-Published: December 2026
-Topic: Markets and signals
+Published: August 2026
+Analysis updated: December 2026
+Topic: Financial markets
 Author: Esther Kadosh
 
-On paper, yes. At the first moment you could really trade on the news, the gain is gone.
+A live app that ranks 505 large American companies by the tone of their news, from the best to the worst.
 
 **In short.** News sentiment predicts tomorrow’s returns only on paper. Qwen3-4B scores 131,148 articles about S&P 500 companies. A long-short portfolio on the daily tone reaches t = 2.16 from close to next close over 154 days. From the next open, the first price surely after the news, it is −0.68. The articles carry a date and no clock time.
 
-## Results
+The news in the app ends on 13 August 2026. The app runs on a free server that falls asleep. If it does, press “Yes, get this app back up” and wait a minute.
+
+*The live app. Every company gets a card with its score, its price chart and the news behind it.*
+
+## What I built
+
+- Programs that collect the news from five sources: 131,148 articles, from January 2024 to August 2026.
+- An article reader: a language model gives every article a score, from −1 (bad news for the company) to +1 (good news).
+- An app where anyone can open the ranking, see a company’s price next to its news, and read the headlines behind the score.
+- A test on real prices: could someone have earned money from the ranking?
+
+## Background
+
+Stock prices move when people learn something new. A company reports strong results, the news spreads, and the price rises. So the idea is tempting: let a computer read all the news, and buy the companies with the best of it.
+
+The catch is time. By the time an article is published, other people have read it too. A test on past prices can look wonderful only because it uses news that nobody could have known at that moment. The trap is well known, and still easy to miss.
+
+This project builds the whole chain, from the raw article to a ranking that anyone can open. Then it tries hard to break its own good result.
+
+## How it works
+
+1. **Collect**Five sources, one row per article, duplicates removed.
+2. **Read**Qwen3-4B, a small free language model, gives every article a score.
+3. **Rank**The scores of one company on one day become one number, and the app sorts the companies by it.
+4. **Test**Every trading day, the test buys the fifth of companies with the best news and sells the fifth with the worst. Then it repeats the same trades a few hours later.
+
+## What came out
+
+- **+23.9%** On paper, January to August 2026; Trading at the closing price of the same day, before fees.
+- **−5.9%** The same trades from the next morning; The first price that surely comes after the news.
+- **505** Companies in the ranking; Each with its score, its price and its headlines.
+
+The whole gain comes overnight
+
+*154 trading days, 2026-01-02 to 2026-08-13. Each day: long the top fifth by news tone, short the bottom fifth.*
+
+How to read the chart: bars to the right are gains, bars to the left are losses. A bar shorter than 2 could be luck. The amber bar is the first trade that surely comes after the news.
+
+## What it means
+
+The ranking shows which companies are in the news, and why. It does not predict prices: the gain is gone at the first moment when a person could surely have used the news.
+
+## Words on this page
+
+- **S&P 500** A list of about 500 of the largest companies on American stock exchanges.
+- **Sentiment** The tone of a text, from bad to good. Here it is a number between −1 and +1.
+- **Language model** A program that has learned from huge amounts of text to read and write.
+- **Long and short** Long means buying a stock and hoping that it rises. Short means selling a borrowed stock and hoping that it falls.
+- **Backtest** Trying a trading rule on past prices, to see what it would have earned.
+- **Open and close** The first and the last price of a trading day. From close to next open is the night.
+- **t-statistic** How far a result stands out from luck. Around 2 or more is usually taken seriously.
+
+## The full analysis: method, tests, limits and sources
+
+**The question.** Does news sentiment predict tomorrow’s returns? On paper, yes. At the first moment you could really trade on the news, the gain is gone.
+
+### Results in numbers
 
 A shift of a few hours turns a significant result into a leak.
 
@@ -17,21 +74,15 @@ A shift of a few hours turns a significant result into a leak.
 - **3.47** t-statistic, close to next open; Articles have no clock time, so news after the close leaks in.
 - **−0.68** t-statistic, next open to close; The first trade surely after the news. 154 trading days.
 
-The whole gain comes overnight
-
-*154 trading days, 2026-01-02 to 2026-08-13. Each day: long the top fifth by news tone, short the bottom fifth.*
-
-## What to remember
+### What to remember
 
 A signal is only as good as the first moment you could trade on it. Moved to that moment, this one is gone.
 
-## So what
+### So what
 
 - Ask when the information became public, then backtest from that moment.
 - Report a break-even cost next to any daily strategy. Here it is about 3.9 bp a trade.
 - Treat a t-statistic found after several tries as an idea to test on new days.
-
-## Details
 
 ### Why it matters
 

@@ -1,15 +1,69 @@
-# What does a wrong model cost an agent?
+# Decision Lab
 
 Address: https://www.estherkadosh.com/projects/agents/decision-lab
 Published: December 2026
-Topic: Agents and decisions
+Topic: AI agents
 Author: Esther Kadosh
 
-When three steps in ten slide sideways, an agent that thinks the floor is dry steps on a pit in 63% of its walks. One that knows better: 6%.
+A small test world for decisions. It measures what a wrong assumption costs an agent, and what it costs to learn with no map at all.
 
 **In short.** A wrong model of its world costs an agent ten times the risk. On a grid where three steps in ten slide sideways, a planner that assumes no slips steps on a pit in 63% of its walks. A planner that knows the slip rate: 6%. The chances are solved exactly, on small grids with chosen rewards.
 
-## Results
+*Two routes to the star. The blue agent thinks the floor is dry and walks right beside the pits.*
+
+## What I built
+
+- Small worlds on a grid, with a start, a goal, pits and moves that can fail.
+- Two planners with the same map. One knows that the floor is slippery, the other thinks it is dry.
+- A learner with no map, which improves only by trial and error.
+- Exact calculations of the risk, instead of averages over lucky and unlucky runs.
+
+## Background
+
+Every plan rests on a picture of the world. A navigation app assumes that the road is open. A delivery robot assumes that the floor is dry. When the picture is wrong, the plan still looks perfect, until something falls into a hole.
+
+There are two classic ways to choose a route. Planning is like reading a map before the trip. It is quick, but only as good as the map. Learning is like walking without a map and remembering what hurt. It is slow, but it needs no map.
+
+This project puts a price on both.
+
+## How it works
+
+1. **Build**A grid with a row of pits along the shortest way to the goal.
+2. **Plan**One agent knows how often a step slides sideways. The other assumes that it never happens.
+3. **Learn**In a second world, an agent without a map tries, fails and improves.
+4. **Compare**For every route, the chance of stepping on a pit is calculated exactly.
+
+## What came out
+
+- **63%** Risk of a pit, for the agent that thinks the floor is dry; When 3 steps in 10 slide sideways.
+- **6%** For the agent that knows; The same floor, a longer and safer route.
+- **3,678** Steps of trial and error; What the learner needs before it matches a planner.
+
+Knowing that the floor is slippery cuts the risk
+
+*Shortcut world, eight pits along the shortest path. Exact chance of stepping on a pit before the goal, by slip rate.*
+
+How to read the chart: the further right, the more slippery the floor. The gap between the lines is the price of the wrong assumption.
+
+## What it means
+
+Before trusting a plan, ask which assumption it rests on. Here a small error cost nothing, and a larger one made the risk ten times higher.
+
+## Words on this page
+
+- **Agent** Here, the program that walks through the grid and chooses each step.
+- **Model** Here, a picture of how the world reacts to each step.
+- **Planner** An agent that works out its route from the map before it moves.
+- **Value iteration** A way to plan. It works out, square by square, how good it is to stand there.
+- **Q-learning** A way to learn from trial and error, without a map.
+- **Reinforcement learning** Learning from rewards and penalties. Q-learning is one example.
+- **Slip rate** How often a step slides to the side.
+
+## The full analysis: method, tests, limits and sources
+
+**The question.** What does a wrong model cost an agent? When three steps in ten slide sideways, an agent that thinks the floor is dry steps on a pit in 63% of its walks. One that knows better: 6%.
+
+### Results in numbers
 
 Two planners cross the same shortcut beside a row of pits. One knows how often a move slides sideways, the other assumes it never does.
 
@@ -17,21 +71,15 @@ Two planners cross the same shortcut beside a row of pits. One knows how often a
 - **36 episodes** For the learner to match the planner; Median of 20 seeds, about 3,678 moves of trial and error. γ = 0.9, p = 0.8.
 - **22.53 vs 22.50** Sampled steps against the exact answer; 10,000 runs. The exact answer is 18 moves ÷ 0.8.
 
-Knowing the slip rate cuts the risk of a pit
-
-*Shortcut world, eight pits along the shortest path. Exact chance of stepping on a pit before the goal, by slip rate.*
-
-## What to remember
+### What to remember
 
 A model's errors are free until they are not. The wrong plan costs nothing at 5% slips, and 216 points a run at 40%.
 
-## So what
+### So what
 
 - Before trusting a plan, ask which assumption it rests on and how often that assumption fails.
 - Measure the price of an assumption across its whole range, not at one point.
 - Learning from experience removes the model risk, but here it costs about 3,678 moves of trial and error.
-
-## Details
 
 ### Why it matters
 
